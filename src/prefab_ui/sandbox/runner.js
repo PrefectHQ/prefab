@@ -111,6 +111,33 @@ for (const name of ["read", "write", "net"]) {
 
 console.error("pyodide:ready");
 
+// ── Error formatting ────────────────────────────────────────────────
+
+// Errors raised by generated code arrive as a full Python traceback.
+// Its last line is usually the most specific — except for multi-line
+// exceptions such as pydantic ValidationError, whose message ends with a
+// docs URL ("For further information visit ..."), so keeping only the
+// last line drops the exception type, the failing field, and the reason.
+// Keep the whole exception span instead: from the last line that starts
+// an exception to the end of the message. The main caller of generate_ui
+// is an LLM, and the error is the only thing it can correct from.
+const EXCEPTION_START = /^[A-Za-z_][\w.]*(Error|Exception|Warning)\b/;
+const MAX_ERROR_LENGTH = 2000;
+
+function formatSandboxError(err) {
+  const msg = String(err?.message || err);
+  const lines = msg.split(/\r?\n/).filter((l) => l.trim());
+  if (lines.length === 0) return msg;
+  let start = -1;
+  for (let i = 0; i < lines.length; i++) {
+    if (EXCEPTION_START.test(lines[i])) start = i;
+  }
+  const short =
+    start >= 0 ? lines.slice(start).join("\n") : lines[lines.length - 1];
+  if (short.length <= MAX_ERROR_LENGTH) return short;
+  return short.slice(0, MAX_ERROR_LENGTH) + "\n... (truncated)";
+}
+
 // ── Request loop ────────────────────────────────────────────────────
 
 for await (const line of readLines(Deno.stdin)) {
@@ -129,9 +156,6 @@ for await (const line of readLines(Deno.stdin)) {
     );
     realLog(JSON.stringify({ ...JSON.parse(resultStr), id: requestId }));
   } catch (err) {
-    const msg = String(err.message || err);
-    const lines = msg.split("\n").filter((l) => l.trim());
-    const short = lines[lines.length - 1] || msg;
-    realLog(JSON.stringify({ id: requestId, error: short }));
+    realLog(JSON.stringify({ id: requestId, error: formatSandboxError(err) }));
   }
 }
