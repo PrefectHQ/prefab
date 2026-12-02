@@ -173,6 +173,8 @@ with Column(gap=3):
 
 The list syntax `[action1, action2, ...]` works with any event handler: `on_click`, `on_change`, `on_submit`.
 
+You can also chain actions with the `|` operator. `on_click=SetState("loading", True) | CallTool("save") | SetState("loading", False)` is equivalent to passing the same three actions as a list. Both operands must be actions; chaining an action with anything else raises a `TypeError`.
+
 ## Callbacks: on_success and on_error
 
 Action lists handle the setup: things to do *before* or *alongside* an interaction. Callbacks handle the outcomes: things to do *after* an async action completes.
