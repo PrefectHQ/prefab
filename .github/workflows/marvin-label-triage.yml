@@ -24,32 +24,50 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      issues: write
-      pull-requests: write
+      issues: read
+      pull-requests: read
 
     steps:
       - name: Checkout base repository
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          persist-credentials: false
           repository: ${{ github.repository }}
           ref: ${{ github.event.repository.default_branch }}
 
-      - name: Generate Marvin App token
+      # Marvin reads untrusted issue and PR text, so it only gets a read-only
+      # token. It returns its label choice as structured output, and a later
+      # step validates and applies it with a separate write token.
+      - name: Generate Marvin read token
         id: marvin-token
-        uses: actions/create-github-app-token@v3.3.0
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3
         with:
           app-id: ${{ secrets.MARVIN_APP_ID }}
           private-key: ${{ secrets.MARVIN_APP_PRIVATE_KEY }}
-          owner: PrefectHQ
+          permission-contents: read
+          permission-issues: read
+          permission-pull-requests: read
+
+      - name: Read repository labels
+        id: repository-labels
+        shell: bash
+        env:
+          GH_TOKEN: ${{ steps.marvin-token.outputs.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          labels=$(gh api --paginate --slurp "repos/$REPO/labels?per_page=100" \
+            | jq -c 'add | map({name, description})')
+          printf 'labels=%s\n' "$labels" >> "$GITHUB_OUTPUT"
 
       - name: Set triage prompt
         id: triage-prompt
         run: |
-          cat >> $GITHUB_OUTPUT << 'EOF'
+          cat >> "$GITHUB_OUTPUT" << 'EOF'
           PROMPT<<PROMPT_END
-          You're an issue triage assistant for Prefab, a generative UI framework for building UIs with Python. Prefab provides a Python SDK of UI components (cards, tables, forms, charts, etc.) that render via a React/TypeScript renderer. Your task is to analyze issues/PRs and apply appropriate labels.
+          You're an issue triage assistant for Prefab, a generative UI framework for building UIs with Python. Prefab provides a Python SDK of UI components (cards, tables, forms, charts, etc.) that render via a React/TypeScript renderer. Your task is to analyze issues/PRs and choose appropriate labels.
 
-          IMPORTANT: Your ONLY action should be to apply labels using mcp__github__update_issue. DO NOT post any comments.
+          Return the label names to add in the structured labels array. Use only labels described below that already exist in the repository.
+          Return an empty array if you cannot retrieve the item or cannot classify it.
 
           Issue/PR Information:
           - REPO: ${{ github.repository }}
@@ -58,15 +76,15 @@ jobs:
 
           TRIAGE PROCESS:
 
-          1. Get available labels:
-             Run: `gh label list`
+          1. Read the available labels and descriptions in the repository:
+             ${{ steps.repository-labels.outputs.labels }}
 
           2. Retrieve issue/PR details using GitHub tools:
              - mcp__github__get_issue: Get the issue/PR details
              - mcp__github__get_issue_comments: Read any discussion
              - If the issue/PR mentions other issues (e.g., "fixes #123", "related to #456"), use mcp__github__get_issue to read those linked issues for additional context
 
-          3. Analyze and apply labels based on these guidelines:
+          3. Choose labels based on these guidelines:
 
           CORE CATEGORIES (apply EXACTLY ONE - these are mutually exclusive):
           - bug: Reports of broken functionality OR PRs that fix bugs
@@ -95,10 +113,6 @@ jobs:
           META LABELS (rarely needed):
           - dependencies: Only for dependabot PRs or issues specifically about package updates
           - duplicate: Only if clearly a duplicate of another open issue
-
-          4. Apply selected labels:
-             Use mcp__github__update_issue to apply your selected labels
-             DO NOT post any comments
           PROMPT_END
           EOF
 
@@ -106,7 +120,8 @@ jobs:
         run: rm -rf ~/.claude/.locks ~/.local/state/claude/locks || true
 
       - name: Run Marvin for Issue Triage
-        uses: anthropics/claude-code-action@v1.0.252
+        id: marvin
+        uses: anthropics/claude-code-action@c84e279f859e2591391e95bd309286eb111c345f # v1.0.284
         with:
           github_token: ${{ steps.marvin-token.outputs.token }}
           bot_name: "Marvin Context Protocol"
@@ -115,11 +130,58 @@ jobs:
           allowed_non_write_users: "*"
           allowed_bots: "marvin-context-protocol"
           claude_args: |
-            --allowedTools Bash(gh label list),mcp__github__get_issue,mcp__github__get_issue_comments,mcp__github__update_issue,mcp__github__get_pull_request_files
+            --allowedTools mcp__github__get_issue,mcp__github__get_issue_comments,mcp__github__get_pull_request_files
+            --json-schema '{"type":"object","properties":{"labels":{"type":"array","items":{"type":"string"},"maxItems":4}},"required":["labels"],"additionalProperties":false}'
           settings: |
             {
-              "model": "claude-sonnet-4-6",
-              "env": {
-                "GH_TOKEN": "${{ steps.marvin-token.outputs.token }}"
-              }
+              "model": "claude-sonnet-4-6"
             }
+
+      - name: Generate Marvin write token
+        id: marvin-write-token
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3
+        with:
+          app-id: ${{ secrets.MARVIN_APP_ID }}
+          private-key: ${{ secrets.MARVIN_APP_PRIVATE_KEY }}
+          permission-issues: write
+          permission-pull-requests: write
+
+      - name: Apply triage labels
+        env:
+          GH_TOKEN: ${{ steps.marvin-write-token.outputs.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number || github.event.pull_request.number || inputs.issue_number }}
+          REPOSITORY_LABELS: ${{ steps.repository-labels.outputs.labels }}
+          RESULT: ${{ steps.marvin.outputs.structured_output }}
+        run: |
+          if [[ ! "$NUMBER" =~ ^[0-9]+$ ]]; then
+            echo "::error::Issue or PR number must be numeric, got: $NUMBER"
+            exit 1
+          fi
+          labels=$(jq -er --argjson known "$REPOSITORY_LABELS" '
+            ($known | map(.name)) as $existing
+            | ["bug", "enhancement", "documentation", "maintenance"] as $core
+            | ($core + [
+                "python", "json", "renderer", "good first issue", "help wanted",
+                "invalid", "question", "dependencies", "duplicate"
+              ]) as $allowed
+            | .labels
+            | if type != "array" then error("Expected a labels array") else unique end
+            | if length > 4 or any(.[]; . as $label |
+                ($allowed | index($label)) == null or ($existing | index($label)) == null)
+              then error("Invalid triage label selection") else . end
+            | if length > 0 and ([.[] | select(. as $label | $core | index($label))] | length) != 1
+              then error("Expected exactly one category") else . end
+            | join("\n")
+          ' <<< "$RESULT")
+          if [[ -z "$labels" ]]; then
+            echo "Marvin returned no labels."
+            exit 0
+          fi
+          args=()
+          while IFS= read -r label; do
+            args+=(-f "labels[]=$label")
+          done <<< "$labels"
+          gh api --method POST "repos/$REPO/issues/$NUMBER/labels" "${args[@]}" > /dev/null
+          echo "Applied labels to #$NUMBER:"
+          printf '%s\n' "$labels"
