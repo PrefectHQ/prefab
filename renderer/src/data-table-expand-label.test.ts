@@ -19,6 +19,23 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
+async function render(node: ComponentNode, state: Record<string, unknown>) {
+  await act(async () =>
+    root.render(
+      createElement(
+        Suspense,
+        { fallback: null },
+        createElement(RenderNode, {
+          node,
+          state: createStateStore(state),
+          scope: {},
+          app: null,
+        }),
+      ),
+    ),
+  );
+}
+
 it("resolves the expand label against the row, not state, and tracks expansion", async () => {
   const node: ComponentNode = {
     type: "DataTable",
@@ -31,20 +48,7 @@ it("resolves the expand label against the row, not state, and tracks expansion",
     ],
     expandLabel: "crew member {{ name }}",
   };
-  await act(async () =>
-    root.render(
-      createElement(
-        Suspense,
-        { fallback: null },
-        createElement(RenderNode, {
-          node,
-          state: createStateStore({ name: "Zaphod" }),
-          scope: {},
-          app: null,
-        }),
-      ),
-    ),
-  );
+  await render(node, { name: "Zaphod" });
   const toggle = container.querySelector("button[aria-expanded]");
   expect(toggle?.getAttribute("aria-label")).toBe(
     "Expand crew member Arthur Dent",
@@ -57,4 +61,18 @@ it("resolves the expand label against the row, not state, and tracks expansion",
     "Collapse crew member Arthur Dent",
   );
   expect(toggle?.getAttribute("aria-expanded")).toBe("true");
+});
+
+it("accepts a null expand label from the wire and names the toggle generically", async () => {
+  await render(
+    {
+      type: "DataTable",
+      columns: [{ key: "name", header: "Name" }],
+      rows: [{ name: "Arthur Dent", _detail: { type: "Text" } }],
+      expandLabel: null,
+    },
+    {},
+  );
+  const toggle = container.querySelector("button[aria-expanded]");
+  expect(toggle?.getAttribute("aria-label")).toBe("Expand row");
 });

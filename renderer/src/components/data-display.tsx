@@ -67,7 +67,7 @@ interface DataTableProps extends AccessibleNameProps {
   paginated?: boolean;
   pageSize?: number;
   onRowClick?: (rowData: Record<string, unknown>) => void;
-  expandLabel?: string;
+  expandLabel?: string | null;
   className?: string;
 }
 
