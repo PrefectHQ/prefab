@@ -10,7 +10,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from prefab_ui.sandbox._pyodide import PyodideSandbox
+from prefab_ui.sandbox._pyodide import DENO_LOCK, RUNNER_JS, PyodideSandbox
 
 
 def test_stop_terminates_and_communicates_with_process() -> None:
@@ -211,6 +211,31 @@ async def test_startup_uses_packaged_lock_from_another_directory(
 
     assert result["view"]["content"] == "hello"
     assert not (tmp_path / "unrelated.lock").exists()
+
+
+def test_runner_has_no_deno_land_dependencies() -> None:
+    """Sandbox start-up must not fetch anything from deno.land (#569)."""
+    assert "deno.land" not in RUNNER_JS.read_text()
+    lock = json.loads(DENO_LOCK.read_text())
+    assert "remote" not in lock
+    assert "deno.land" not in DENO_LOCK.read_text()
+
+
+@pytest.mark.timeout(120)
+@pytest.mark.skipif(shutil.which("deno") is None, reason="Deno not installed")
+async def test_cold_start_fetches_no_deno_land_modules(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    deno_dir = tmp_path / "deno-cache"
+    monkeypatch.setenv("DENO_DIR", str(deno_dir))
+
+    async with PyodideSandbox() as sandbox:
+        result = await sandbox.run(
+            'from prefab_ui.components import Text\nview = Text("hello")'
+        )
+
+    assert result["view"]["content"] == "hello"
+    assert not (deno_dir / "remote" / "https" / "deno.land").exists()
 
 
 @pytest.mark.timeout(120)
