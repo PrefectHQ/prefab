@@ -136,3 +136,40 @@ describe("date/time pipes", () => {
     expect(evaluate("d | date", { d: "not-a-date" })).toBe("not-a-date");
   });
 });
+
+describe("locale-aware pipes", () => {
+  const locale = "de-DE";
+  const date = new Date("2025-01-15T14:30:00");
+
+  it("formats numbers and compact values", () => {
+    expect(evaluate("n | number:2", { n: 1234.5 }, locale)).toBe("1.234,50");
+    expect(evaluate("n | compact:1", { n: 1800000 }, locale)).toBe(
+      new Intl.NumberFormat(locale, {
+        notation: "compact",
+        maximumFractionDigits: 1,
+      }).format(1800000),
+    );
+  });
+
+  it("formats dates, times, and combined datetimes", () => {
+    const state = { date: "2025-01-15T14:30:00", time: "14:30:00" };
+    expect(evaluate("date | date:short", state, locale)).toBe("15.1.2025");
+    expect(evaluate("date | date:long", state, locale)).toBe(
+      date.toLocaleDateString(locale, {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      }),
+    );
+    expect(evaluate("time | time", state, locale)).toBe("14:30");
+    expect(evaluate("date | datetime", state, locale)).toBe(
+      date.toLocaleString(locale, {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+      }),
+    );
+  });
+});

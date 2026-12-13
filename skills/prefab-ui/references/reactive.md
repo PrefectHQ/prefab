@@ -35,6 +35,8 @@ quantity > 0                          # {{ quantity > 0 }}
 Pipe methods: `.currency()`, `.percent()`, `.compact()`, `.date()`,
 `.upper()`, `.lower()`, `.truncate(N)`, `.length()`, `.join(sep)`.
 
+Set `PrefabApp(locale="es-CL")` to format reactive numbers, compact values, currency, dates, and times for that locale. For example, `(price * quantity).currency("CLP")` formats a total in Chilean pesos. The default is `en-US`.
+
 ### F-strings with Rx
 
 Python f-strings work naturally with Rx. When Python evaluates
@@ -56,13 +58,25 @@ Text(f"Hello {STATE.name}, {STATE.count} items")  # {{ 'Hello ' + name + ', ' + 
 
 ## STATE
 
-For keys defined elsewhere (e.g. by `result_key` on `CallTool`):
+For keys defined elsewhere (e.g. by `SetState` in a `CallTool` success callback):
 
 ```python
 from prefab_ui.components import STATE
 
 Text(f"Total: {STATE.items.length()}")   # {{ items | length }}
 ```
+
+## State for dynamic Slot content
+
+For a Python fragment that will be loaded into a `Slot`, import
+`auto_name_namespace` from `prefab_ui.rx` and build the fragment inside
+`with auto_name_namespace("detail_panel"):`. Pick a different namespace for
+each independent fragment. `.rx` and actions targeting those components use
+the generated names automatically. Give components the same explicit `name`
+when they should share app state. Reuse the namespace and construction order
+to keep generated state keys across replacements. Pass the tree to `SetState`
+by reference, such as `SetState("detail_view", RESULT)` from a tool or Fetch
+callback. Literal dictionary values are interpolated before the Slot mounts.
 
 ## ForEach
 

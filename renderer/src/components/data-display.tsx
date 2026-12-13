@@ -12,6 +12,7 @@ import {
   type AccessibleNameProps,
 } from "../accessibility";
 import { interpolateString } from "../interpolation";
+import { useStateContext } from "../state-context";
 import {
   globalFilter as dataTableGlobalFilter,
   nextSortAction,
@@ -55,8 +56,12 @@ interface DataTableColumnSpec {
 }
 
 /** Format a cell value using the expression pipe system. */
-function formatCellValue(value: unknown, format: string): unknown {
-  return interpolateString(`{{ _v | ${format} }}`, { _v: value });
+function formatCellValue(
+  value: unknown,
+  format: string,
+  locale?: string,
+): unknown {
+  return interpolateString(`{{ _v | ${format} }}`, { _v: value }, locale);
 }
 
 interface DataTableProps extends AccessibleNameProps {
@@ -94,6 +99,7 @@ export function PrefabDataTable({
     [rows],
   );
 
+  const locale = useStateContext()?.getLocale();
   const dataColumns = useMemo<ColumnDef<Record<string, unknown>>[]>(() => {
     const cols: ColumnDef<Record<string, unknown>>[] = [];
 
@@ -105,7 +111,7 @@ export function PrefabDataTable({
           if (!row.getCanExpand()) return null;
           const isExpanded = row.getIsExpanded();
           const name = expandLabel
-            ? String(interpolateString(expandLabel, row.original))
+            ? String(interpolateString(expandLabel, row.original, locale))
             : "row";
           return (
             <button
@@ -179,7 +185,7 @@ export function PrefabDataTable({
             return renderNode(value);
           }
           if (spec.format !== undefined && value != null) {
-            return formatCellValue(value, spec.format);
+            return formatCellValue(value, spec.format, locale);
           }
           return value != null ? String(value) : "";
         },
@@ -192,7 +198,7 @@ export function PrefabDataTable({
     }
 
     return cols;
-  }, [columnSpecs, renderNode, hasExpandableRows, expandLabel]);
+  }, [columnSpecs, renderNode, hasExpandableRows, expandLabel, locale]);
 
   const table = useReactTable({
     data: rows,

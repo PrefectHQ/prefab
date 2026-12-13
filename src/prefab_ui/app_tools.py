@@ -216,11 +216,9 @@ class AppTool(BaseModel):
             # stay absent, allowing the backend's defaults to take effect.
             action: dict[str, Any] = {
                 "action": "toolCall",
-                "tool": resolved.name,
                 "arguments": "{{ $event }}",
             }
-            if resolved.unwrap_result:
-                action["unwrapResult"] = True
+            resolved._apply_to(action)
             if on_success is not None:
                 action["onSuccess"] = on_success
             if on_error is not None:
@@ -228,4 +226,4 @@ class AppTool(BaseModel):
             data["actions"] = action
         if not self.bind:
             data.pop("bind", None)
-        return _coerce_rx(data)  # type: ignore[return-value]  # ty:ignore[invalid-return-type]
+        return _coerce_rx(data)  # type: ignore[return-value]  # ty:ignore[invalid-explicit-return]

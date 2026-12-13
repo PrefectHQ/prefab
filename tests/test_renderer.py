@@ -154,3 +154,48 @@ class TestGenerativeCsp:
         csp = get_generative_renderer_csp(mode="bundled")
         assert "https://cdn.jsdelivr.net" in csp["resource_domains"]
         assert "https://pypi.org" in csp["connect_domains"]
+
+
+@pytest.mark.parametrize("mode", ["cdn", "bundled", None])
+def test_default_renderer_head(mode, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("PREFAB_RENDERER_URL", "http://localhost:4173")
+    head = get_renderer_html(mode).split("<script", 1)[0]
+    assert head.count("<title>") == 1
+    assert "<title>Prefab</title>" in head
+    assert 'rel="icon"' not in head
+    assert "prefab-display-modes" not in head
+
+
+@pytest.mark.parametrize("mode", ["cdn", "bundled", None])
+def test_configured_renderer_head(mode, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("PREFAB_RENDERER_URL", "http://localhost:4173")
+    page = get_renderer_html(
+        mode,
+        display_modes=["fullscreen", "inline", "fullscreen"],
+        title="A & <B>",
+        icon="data:image/svg+xml,%3Csvg%2F%3E",
+    )
+    head = page.split("<script", 1)[0]
+    assert head.count("<title>") == 1
+    assert "<title>A &amp; &lt;B&gt;</title>" in head
+    assert '<link rel="icon" href="data:image/svg+xml,%3Csvg%2F%3E">' in head
+    assert '<meta name="prefab-display-modes" content="fullscreen,inline">' in head
+
+
+def test_renderer_icon_without_custom_title():
+    head = get_renderer_html("cdn", icon="data:image/png;base64,AAAA")
+    assert "<title>Prefab</title>" in head
+    assert 'rel="icon"' in head
+    assert "prefab-display-modes" not in head
+
+
+@pytest.mark.parametrize("modes", [[], ["unknown"]])
+def test_invalid_display_modes(modes):
+    with pytest.raises(ValueError, match="inline"):
+        get_renderer_html("cdn", display_modes=modes)
+
+
+@pytest.mark.parametrize("icon", ["https://example.org/icon.png", "data:image/,"])
+def test_renderer_rejects_non_image_icons(icon):
+    with pytest.raises(ValueError, match="image data URI"):
+        get_renderer_html("cdn", icon=icon)

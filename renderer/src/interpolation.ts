@@ -40,6 +40,7 @@ function extractSoleExpr(template: string): string | null {
 export function interpolateString(
   template: string,
   data: Record<string, unknown>,
+  locale?: string,
 ): unknown {
   if (!template.includes("{{")) return template;
 
@@ -47,7 +48,7 @@ export function interpolateString(
   const soleExpr = extractSoleExpr(template);
   if (soleExpr !== null) {
     try {
-      const result = evaluate(soleExpr, data);
+      const result = evaluate(soleExpr, data, locale);
       if (result === undefined) return template;
       return result;
     } catch {
@@ -77,7 +78,7 @@ export function interpolateString(
 
     const expr = template.slice(start + 2, end).trim();
     try {
-      const value = evaluate(expr, data);
+      const value = evaluate(expr, data, locale);
       if (value !== undefined) {
         result += String(value);
       }
@@ -98,10 +99,11 @@ export function interpolateString(
 export function interpolateProps(
   props: Record<string, unknown>,
   data: Record<string, unknown>,
+  locale?: string,
 ): Record<string, unknown> {
   const result: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(props)) {
-    result[key] = interpolateValue(value, data);
+    result[key] = interpolateValue(value, data, locale);
   }
   return result;
 }
@@ -109,13 +111,28 @@ export function interpolateProps(
 function interpolateValue(
   value: unknown,
   data: Record<string, unknown>,
+  locale?: string,
 ): unknown {
-  if (typeof value === "string") return interpolateString(value, data);
+  if (typeof value === "string") return interpolateString(value, data, locale);
   if (Array.isArray(value)) {
-    return value.map((item) => interpolateValue(item, data));
+    return value.map((item) => interpolateValue(item, data, locale));
   }
   if (typeof value === "object" && value !== null) {
-    return interpolateProps(value as Record<string, unknown>, data);
+    return interpolateProps(value as Record<string, unknown>, data, locale);
   }
   return value;
+}
+
+/** Resolve a plain dot-path used as a ForEach source. */
+export function resolvePath(
+  path: string,
+  data: Record<string, unknown>,
+): unknown {
+  const parts = path.split(".");
+  let current: unknown = data;
+  for (const part of parts) {
+    if (current == null || typeof current !== "object") return undefined;
+    current = (current as Record<string, unknown>)[part];
+  }
+  return current;
 }

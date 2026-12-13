@@ -2,7 +2,7 @@
  * Field and ChoiceCard wrappers.
  *
  * Field: plain <div> that groups label + control + error, propagates
- * data-invalid via CSS cascade.
+ * disabled and invalid states to its controls.
  *
  * ChoiceCard: Field subclass wrapped in a <label> for click-anywhere-
  * to-toggle behavior, with a bordered card appearance.
@@ -14,12 +14,32 @@ import {
 } from "../accessibility";
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { FieldContext } from "../field-context";
 
 interface PrefabFieldProps extends AccessibleNameProps {
   invalid?: boolean;
   disabled?: boolean;
   className?: string;
   children?: React.ReactNode;
+}
+
+function useFieldState(invalid = false, disabled = false) {
+  const parent = React.useContext(FieldContext);
+  const [errorIds, setErrorIds] = React.useState<string[]>([]);
+  const registerError = React.useCallback((id: string) => {
+    setErrorIds((ids) => [...ids, id]);
+    return () => setErrorIds((ids) => ids.filter((current) => current !== id));
+  }, []);
+
+  return React.useMemo(
+    () => ({
+      invalid,
+      disabled: disabled || !!parent?.disabled,
+      errorIds,
+      registerError,
+    }),
+    [invalid, disabled, parent?.disabled, errorIds, registerError],
+  );
 }
 
 export function PrefabField({
@@ -29,16 +49,19 @@ export function PrefabField({
   children,
   ...accessibleName
 }: PrefabFieldProps) {
+  const field = useFieldState(invalid, disabled);
   return (
-    <div
-      {...getAccessibleNameProps(accessibleName)}
-      data-slot="field"
-      data-invalid={invalid || undefined}
-      data-disabled={disabled || undefined}
-      className={cn("pf-field group/field flex flex-col gap-1.5", className)}
-    >
-      {children}
-    </div>
+    <FieldContext.Provider value={field}>
+      <div
+        {...getAccessibleNameProps(accessibleName)}
+        data-slot="field"
+        data-invalid={field.invalid || undefined}
+        data-disabled={field.disabled || undefined}
+        className={cn("pf-field group/field flex flex-col gap-1.5", className)}
+      >
+        {children}
+      </div>
+    </FieldContext.Provider>
   );
 }
 
@@ -49,23 +72,27 @@ export function PrefabChoiceCard({
   children,
   ...accessibleName
 }: PrefabFieldProps) {
+  const field = useFieldState(invalid, disabled);
   return (
-    <label
-      {...getAccessibleNameProps(accessibleName)}
-      className="pf-field-label"
-    >
-      <div
-        data-slot="field"
-        data-invalid={invalid || undefined}
-        data-disabled={disabled || undefined}
-        className={cn(
-          "pf-field group/field flex items-center justify-between gap-2",
-          className,
-        )}
+    <FieldContext.Provider value={field}>
+      <label
+        {...getAccessibleNameProps(accessibleName)}
+        data-disabled={field.disabled || undefined}
+        className="pf-field-label"
       >
-        {children}
-      </div>
-    </label>
+        <div
+          data-slot="field"
+          data-invalid={field.invalid || undefined}
+          data-disabled={field.disabled || undefined}
+          className={cn(
+            "pf-field group/field flex items-center justify-between gap-2",
+            className,
+          )}
+        >
+          {children}
+        </div>
+      </label>
+    </FieldContext.Provider>
   );
 }
 
@@ -120,13 +147,22 @@ export function PrefabFieldContent({
 }
 
 export function PrefabFieldError({
+  id: explicitId,
   className,
   children,
   ...accessibleName
-}: PrefabFieldTextProps) {
+}: PrefabFieldTextProps & { id?: string }) {
+  const field = React.useContext(FieldContext);
+  const generatedId = React.useId();
+  const id = explicitId ?? generatedId;
+  const registerError = field?.registerError;
+  React.useLayoutEffect(() => registerError?.(id), [registerError, id]);
+
   return (
     <p
       {...getAccessibleNameProps(accessibleName)}
+      id={id}
+      hidden={!field?.invalid}
       className={cn("pf-field-error", className)}
     >
       {children}

@@ -36,6 +36,11 @@ class TestPrefabAppToJson:
         assert result["view"]["children"][0]["type"] == "Text"
         assert "state" not in result
 
+    def test_locale_stays_separate_from_client_state(self):
+        app = PrefabApp(locale="es-CL", state={"locale": "unrelated"})
+        assert app.to_json()["locale"] == "es-CL"
+        assert app.to_json()["state"] == {"locale": "unrelated"}
+
     def test_state_only(self):
         app = PrefabApp(state={"x": 1})
         result = app.to_json()
@@ -87,6 +92,12 @@ class TestPrefabAppFromJson:
         assert ":root { --primary: red; }" in result["css"]
         assert result["stylesheets"] == ["https://example.com/style.css"]
         assert result["mode"] == "dark"
+
+    def test_round_trip_and_override_locale(self):
+        wire = {"view": {"type": "Text", "content": "hi"}, "locale": "es-CL"}
+        assert PrefabApp.from_json(wire).to_json()["locale"] == "es-CL"
+        assert PrefabApp.from_json(wire, locale="de-DE").to_json()["locale"] == "de-DE"
+        assert "locale" not in PrefabApp.from_json({**wire, "locale": 42}).to_json()
 
     def test_invalid_wire_mode_is_ignored(self):
         wire = {
@@ -275,6 +286,13 @@ class TestPrefabAppValidation:
 
 
 class TestPrefabAppHtml:
+    @pytest.mark.parametrize("mode", ["bundled", "cdn"])
+    def test_single_page_title(self, mode):
+        app = PrefabApp(view=Text("Hi"), title="Sales & <Returns>")
+        head = app.html(renderer_mode=mode).split("<script", 1)[0]
+        assert head.count("<title>") == 1
+        assert "<title>Sales &amp; &lt;Returns&gt;</title>" in head
+
     def test_produces_valid_html(self):
         app = PrefabApp(view=Text(content="hi"))
         html = app.html()
@@ -283,7 +301,7 @@ class TestPrefabAppHtml:
         assert '<div id="root"' in html
 
     def test_contains_baked_in_data(self):
-        app = PrefabApp(view=Text(content="hi"), state={"x": 1})
+        app = PrefabApp(view=Text(content="hi"), state={"x": 1}, locale="es-CL")
         html = app.html()
         assert '<script id="prefab:initial-data" type="application/json">' in html
         # Parse the baked-in JSON — css/stylesheets/mode are stripped (they're in <head>)
