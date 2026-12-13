@@ -129,6 +129,15 @@ with Row(gap=2, align="center"):
     Badge("3 items")
 ```
 
+Responsive `Grid(columns={...})` breakpoints use viewport width. Use
+`Grid(min_column_width="10rem", gap=4)` when cards should reflow based on the
+width of a sidebar, panel, or embedded region.
+
+For right-to-left content, scope the CSS direction to the section with
+`Div(css_class="[direction:rtl] text-start border-s-2 ps-4")`. Use logical
+start and end utilities for spacing. Check keyboard behavior and popups
+separately when using interactive components.
+
 ### Card Patterns
 
 Two patterns — don't mix them in a single Card:

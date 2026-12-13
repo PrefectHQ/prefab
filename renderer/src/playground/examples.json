@@ -1115,9 +1115,9 @@
     "code": "from prefab_ui.components import Div, Grid, GridItem, Text\n\nwith Grid(columns=3, gap=4):\n    with GridItem(row_span=2):\n        Div(css_class=\"bg-blue-500 rounded-md h-full min-h-24 flex items-center justify-center\",\n            children=[Text(\"Tall\", css_class=\"text-white font-semibold\")])\n    Div(css_class=\"bg-emerald-500 rounded-md h-10\")\n    Div(css_class=\"bg-amber-500 rounded-md h-10\")\n    Div(css_class=\"bg-emerald-500 rounded-md h-10\")\n    Div(css_class=\"bg-amber-500 rounded-md h-10\")"
   },
   {
-    "title": "Python icon=\"python\"",
+    "title": "Auto-fit Grid icon=\"python\"",
     "category": "Components",
-    "code": "from prefab_ui.components import Div, Grid\n\nwith Grid(min_column_width=\"10rem\", gap=4):\n    for _ in range(6):\n        Div(css_class=\"bg-emerald-500 rounded-md h-10\")"
+    "code": "from prefab_ui.components import Div, Grid, Text\n\nwith Div(css_class=\"w-full max-w-sm\"):\n    with Grid(min_column_width=\"10rem\", gap=4):\n        for label in (\"Open\", \"In progress\", \"Done\"):\n            Text(label, css_class=\"rounded-md border p-3\")"
   },
   {
     "title": "Grid",
@@ -2878,6 +2878,11 @@
     "title": "Css",
     "category": "Styling",
     "code": "from prefab_ui.css import Hover, FocusVisible, Md, Lg\n\nCard(css_class=[\n    \"p-3 text-sm transition-shadow\",\n    Md(\"p-6 text-base\"),\n    Lg(\"p-8 text-lg\"),\n    Hover(\"shadow-lg\"),\n    FocusVisible(\"ring-2 ring-primary\"),\n])"
+  },
+  {
+    "title": "Right-to-left Section icon=\"python\"",
+    "category": "Styling",
+    "code": "from prefab_ui.components import Badge, Column, Div, Row, Text\n\nwith Div(css_class=\"[direction:rtl] text-start border-s-2 ps-4\"):\n    with Column(gap=2):\n        with Row(gap=2, align=\"center\"):\n            Text(\"الإشعارات\", bold=True)\n            Badge(\"جديد\")\n        Text(\"لديك رسالة جديدة.\")"
   },
   {
     "title": "Themes",

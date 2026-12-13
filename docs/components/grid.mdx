@@ -329,30 +329,34 @@ For explicit row/column placement (pinning items to exact coordinates), use [Das
 
 ## Auto-fill Columns
 
-Set `min_column_width` instead of `columns` to let CSS Grid automatically fit as many columns as possible, each at least the given width. Drag the handle to see the grid reflow.
+Set `min_column_width` to fit as many columns as the grid has room for, each at least the given width. This works in a sidebar or embed whose content area is narrower than the viewport. Drag the preview handle to see the cards reflow.
 
-<ComponentPreview resizable json={{"view":{"cssClass":"gap-4","type":"Grid","minColumnWidth":"10rem","children":[{"cssClass":"bg-emerald-500 rounded-md h-10","type":"Div"},{"cssClass":"bg-emerald-500 rounded-md h-10","type":"Div"},{"cssClass":"bg-emerald-500 rounded-md h-10","type":"Div"},{"cssClass":"bg-emerald-500 rounded-md h-10","type":"Div"},{"cssClass":"bg-emerald-500 rounded-md h-10","type":"Div"},{"cssClass":"bg-emerald-500 rounded-md h-10","type":"Div"}]}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgRGl2LCBHcmlkCgp3aXRoIEdyaWQobWluX2NvbHVtbl93aWR0aD0iMTByZW0iLCBnYXA9NCk6CiAgICBmb3IgXyBpbiByYW5nZSg2KToKICAgICAgICBEaXYoY3NzX2NsYXNzPSJiZy1lbWVyYWxkLTUwMCByb3VuZGVkLW1kIGgtMTAiKQo">
+<ComponentPreview resizable json={{"view":{"cssClass":"w-full max-w-sm","type":"Div","children":[{"cssClass":"gap-4","type":"Grid","minColumnWidth":"10rem","children":[{"cssClass":"rounded-md border p-3","content":"Open","type":"Text"},{"cssClass":"rounded-md border p-3","content":"In progress","type":"Text"},{"cssClass":"rounded-md border p-3","content":"Done","type":"Text"}]}]}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgRGl2LCBHcmlkLCBUZXh0Cgp3aXRoIERpdihjc3NfY2xhc3M9InctZnVsbCBtYXgtdy1zbSIpOgogICAgd2l0aCBHcmlkKG1pbl9jb2x1bW5fd2lkdGg9IjEwcmVtIiwgZ2FwPTQpOgogICAgICAgIGZvciBsYWJlbCBpbiAoIk9wZW4iLCAiSW4gcHJvZ3Jlc3MiLCAiRG9uZSIpOgogICAgICAgICAgICBUZXh0KGxhYmVsLCBjc3NfY2xhc3M9InJvdW5kZWQtbWQgYm9yZGVyIHAtMyIpCg">
 <CodeGroup>
-```python Python icon="python"
-from prefab_ui.components import Div, Grid
+```python Auto-fit Grid icon="python"
+from prefab_ui.components import Div, Grid, Text
 
-with Grid(min_column_width="10rem", gap=4):
-    for _ in range(6):
-        Div(css_class="bg-emerald-500 rounded-md h-10")
+with Div(css_class="w-full max-w-sm"):
+    with Grid(min_column_width="10rem", gap=4):
+        for label in ("Open", "In progress", "Done"):
+            Text(label, css_class="rounded-md border p-3")
 ```
 ```json Protocol icon="brackets-curly"
 {
   "view": {
-    "cssClass": "gap-4",
-    "type": "Grid",
-    "minColumnWidth": "10rem",
+    "cssClass": "w-full max-w-sm",
+    "type": "Div",
     "children": [
-      {"cssClass": "bg-emerald-500 rounded-md h-10", "type": "Div"},
-      {"cssClass": "bg-emerald-500 rounded-md h-10", "type": "Div"},
-      {"cssClass": "bg-emerald-500 rounded-md h-10", "type": "Div"},
-      {"cssClass": "bg-emerald-500 rounded-md h-10", "type": "Div"},
-      {"cssClass": "bg-emerald-500 rounded-md h-10", "type": "Div"},
-      {"cssClass": "bg-emerald-500 rounded-md h-10", "type": "Div"}
+      {
+        "cssClass": "gap-4",
+        "type": "Grid",
+        "minColumnWidth": "10rem",
+        "children": [
+          {"cssClass": "rounded-md border p-3", "content": "Open", "type": "Text"},
+          {"cssClass": "rounded-md border p-3", "content": "In progress", "type": "Text"},
+          {"cssClass": "rounded-md border p-3", "content": "Done", "type": "Text"}
+        ]
+      }
     ]
   }
 }
@@ -367,6 +371,8 @@ Pass a dictionary of breakpoints to `columns` for precise control at specific vi
 ```python
 Grid(columns={"default": 1, "md": 2, "lg": 3})
 ```
+
+These breakpoints use the viewport width even when the grid sits inside a narrower container. Use [`min_column_width`](#auto-fill-columns) when the number of columns should follow the space available to the grid.
 
 See [Responsive Layout Props](/styling/css#responsive-layout-props) for responsive `gap`, `css_class`, and the `Responsive` helper.
 
