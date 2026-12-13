@@ -67,6 +67,62 @@ The field that names each category is the **axis**. Cartesian charts (bar, line,
 
 `data` can also be a live state key instead of a literal list. Pass an `Rx` or a `{{ key }}` string to bind the chart to data that a server action loads at runtime, and the chart re-renders whenever that key changes.
 
+## Charts from tables
+
+`BarChart`, `LineChart`, and `AreaChart` accept a pandas DataFrame, a Polars
+DataFrame, or a dictionary of equal-length column sequences as `data`.
+You can also omit `series` on a list of row dictionaries to infer both the
+category axis and numeric series.
+
+<ComponentPreview json={{"view":{"type":"BarChart","data":[{"product":"A","revenue":100,"cost":80},{"product":"B","revenue":200,"cost":120},{"product":"C","revenue":150,"cost":90}],"series":[{"dataKey":"revenue"},{"dataKey":"cost"}],"xAxis":"product","height":300,"stacked":false,"horizontal":false,"barRadius":4,"showLegend":true,"showTooltip":true,"animate":true,"showGrid":true,"showYAxis":true,"valueFormat":"auto"}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cy5jaGFydHMgaW1wb3J0IEJhckNoYXJ0CgpCYXJDaGFydChkYXRhPXsKICAgICJwcm9kdWN0IjogWyJBIiwgIkIiLCAiQyJdLAogICAgInJldmVudWUiOiBbMTAwLCAyMDAsIDE1MF0sCiAgICAiY29zdCI6IFs4MCwgMTIwLCA5MF0sCn0pCg">
+<CodeGroup>
+```python icon="python"
+from prefab_ui.components.charts import BarChart
+
+BarChart(data={
+    "product": ["A", "B", "C"],
+    "revenue": [100, 200, 150],
+    "cost": [80, 120, 90],
+})
+```
+```json Protocol icon="brackets-curly"
+{
+  "view": {
+    "type": "BarChart",
+    "data": [
+      {"product": "A", "revenue": 100, "cost": 80},
+      {"product": "B", "revenue": 200, "cost": 120},
+      {"product": "C", "revenue": 150, "cost": 90}
+    ],
+    "series": [{"dataKey": "revenue"}, {"dataKey": "cost"}],
+    "xAxis": "product",
+    "height": 300,
+    "stacked": false,
+    "horizontal": false,
+    "barRadius": 4,
+    "showLegend": true,
+    "showTooltip": true,
+    "animate": true,
+    "showGrid": true,
+    "showYAxis": true,
+    "valueFormat": "auto"
+  }
+}
+```
+</CodeGroup>
+</ComponentPreview>
+
+Prefab uses a named single-level pandas index when its name is distinct from the columns.
+Otherwise it uses the first column of text or dates, then the first column.
+A table with one numeric column plots that column without category labels.
+Each remaining column with numeric values becomes a series in column order.
+Missing values are skipped during inference, and boolean and mixed-type
+columns are excluded.
+
+Set `x_axis` to choose a category key, or pass `series` to choose series and
+control their labels and colors. With reactive data, provide `series` because
+the rows are available only in the renderer.
+
 ## ChartSeries
 
 A `ChartSeries` describes one drawn series. `data_key` is the only required field — it names the row field to plot. `label` sets the legend and tooltip text, and `color` overrides the automatic palette with any CSS color or theme variable.

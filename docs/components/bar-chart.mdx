@@ -287,16 +287,18 @@ BarChart(
 ## API Reference
 
 <Card icon="code" title="BarChart Parameters">
-<ParamField body="data" type="list[dict] | str" required>
-  Data as a list of dicts, or a `{{ field }}` interpolation reference.
+<ParamField body="data" type="rows | columns | DataFrame | RxStr" required>
+  Row records, equal-length column sequences, a pandas or Polars DataFrame,
+  or a reactive reference.
 </ParamField>
 
-<ParamField body="series" type="list[ChartSeries]" required>
-  Series definitions — each becomes a group of bars on the chart.
+<ParamField body="series" type="list[ChartSeries]">
+  Series definitions for each group of bars.
+  Omit for [inference from literal data](/components/charts#charts-from-tables).
 </ParamField>
 
 <ParamField body="x_axis" type="str | None" default="None">
-  Data key for x-axis category labels.
+  Data key for x-axis category labels. Inferred for DataFrames, column dictionaries, and automatically selected series.
 </ParamField>
 
 <ParamField body="x_axis_label" type="RxStr | None" default="None">

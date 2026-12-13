@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from prefab_ui.components.base import Component
+from prefab_ui.components.charts._data import _prepare_chart_data
 from prefab_ui.components.charts._shared import (
     ChartSeries,
     ChartValueFormat,
@@ -15,7 +16,14 @@ from prefab_ui.components.charts._shared import (
 from prefab_ui.rx import RxStr
 
 
-class BarChart(Component):
+class _InferableChart(Component):
+    @model_validator(mode="before")
+    @classmethod
+    def _normalize_data(cls, value: Any) -> Any:
+        return _prepare_chart_data(value)
+
+
+class BarChart(_InferableChart):
     """Bar chart with one or more series.
 
     Each series is a `ChartSeries(data_key=..., label=..., color=...)`
@@ -23,9 +31,9 @@ class BarChart(Component):
     field in each data row to plot.
 
     Args:
-        data: Row data or reactive interpolation reference.
-        series: Series to render as bars.
-        x_axis: Data key for x-axis labels.
+        data: Row records, column sequences, a DataFrame, or a reactive reference.
+        series: Series to render as bars. Omit to infer numeric columns from literal data.
+        x_axis: Key for category labels. Inferred for a DataFrame, column data, or inferred series.
         x_axis_label: Human-readable title for the category axis.
         y_axis_label: Human-readable value-axis title, hidden when `show_y_axis=False`.
         height: Chart height in pixels, or a reactive expression resolving to pixels.
@@ -112,17 +120,17 @@ class BarChart(Component):
         super().model_post_init(__context)
 
 
-class LineChart(Component):
+class LineChart(_InferableChart):
     """Line chart with one or more series.
 
     Series are defined with `ChartSeries` from
     `prefab_ui.components.charts`.
 
     Args:
-        data: Row data or reactive interpolation reference.
+        data: Row records, column sequences, a DataFrame, or a reactive reference.
         series: Series to render as lines, or a sole `{{ ... }}` template
-            (e.g. a visibility-filtered list from state).
-        x_axis: Data key for x-axis labels.
+            (e.g. a visibility-filtered list from state). Omit to infer numeric columns from literal data.
+        x_axis: Key for category labels. Inferred for a DataFrame, column data, or inferred series.
         x_axis_label: Human-readable title for the category axis.
         y_axis_label: Human-readable value-axis title, hidden when `show_y_axis=False`.
         height: Chart height in pixels, or a reactive expression resolving to pixels.
@@ -208,16 +216,16 @@ class LineChart(Component):
         super().model_post_init(__context)
 
 
-class AreaChart(Component):
+class AreaChart(_InferableChart):
     """Area chart with one or more series.
 
     Series are defined with `ChartSeries` from
     `prefab_ui.components.charts`.
 
     Args:
-        data: Row data or reactive interpolation reference.
-        series: Series to render as areas.
-        x_axis: Data key for x-axis labels.
+        data: Row records, column sequences, a DataFrame, or a reactive reference.
+        series: Series to render as areas. Omit to infer numeric columns from literal data.
+        x_axis: Key for category labels. Inferred for a DataFrame, column data, or inferred series.
         height: Chart height in pixels, or a reactive expression resolving to pixels.
         stacked: Stack areas instead of overlaying.
         curve: Line interpolation style ("linear", "smooth", or "step").

@@ -31,6 +31,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field, model_validator
 
 from prefab_ui.actions import Action
+from prefab_ui.components._tabular import _dataframe_records
 from prefab_ui.components.base import Component, _merge_css_classes
 from prefab_ui.rx import Rx, RxStr
 
@@ -198,16 +199,16 @@ class DataTable(Component):
             return data
         if rows is None or isinstance(rows, (str, Rx)):
             return data
-        if hasattr(rows, "columns") and hasattr(rows, "to_dict"):
-            if hasattr(rows, "to_dicts"):
-                data["rows"] = rows.to_dicts()
-            else:
-                data["rows"] = rows.to_dict(orient="records")
-            if not data.get("columns"):
-                data["columns"] = [
-                    {"key": str(col), "header": str(col)} for col in rows.columns
-                ]
-        return data
+        frame = _dataframe_records(rows)
+        if frame is None:
+            return data
+        records, columns = frame
+        result = {**data, "rows": records}
+        if not result.get("columns"):
+            result["columns"] = [
+                {"key": str(col), "header": str(col)} for col in columns
+            ]
+        return result
 
     columns: list[DataTableColumn] = Field(description="Column definitions")
     rows: list[dict[str, Any] | ExpandableRow] | str | Rx = Field(
