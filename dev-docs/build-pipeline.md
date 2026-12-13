@@ -50,7 +50,13 @@ Set `PREFAB_RENDERER_URL` to load from a custom URL (e.g. local `vite preview` s
 ### Python API
 
 ```python
-get_renderer_html(mode: Literal["cdn", "bundled"] | None = None) -> str
+get_renderer_html(
+    mode: RendererMode | None = None,
+    *,
+    display_modes: list[DisplayMode] | None = None,
+    title: str | None = None,
+    icon: str | None = None,
+) -> str
 ```
 
 Resolution when `mode=None`:
@@ -58,6 +64,10 @@ Resolution when `mode=None`:
 2. `PREFAB_BUNDLED_RENDERER=1` env var → bundled `app.html`
 3. Dev version → bundled (auto-fallback)
 4. Default → CDN stub pinned to `__version__`
+
+Renderer options are written to the HTML head. The MCP bridge reads
+`display_modes` to build its initialization capabilities. Hosts can read
+`title` and `icon` without starting the renderer.
 
 The same `mode` kwarg is on `get_renderer_head()`, `get_renderer_csp()`, `get_generative_renderer_html()`, and `get_generative_renderer_csp()`.
 

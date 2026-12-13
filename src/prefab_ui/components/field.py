@@ -1,8 +1,8 @@
 """Composable form field components.
 
 Field groups a label, control, and error message into a single unit. Its
-main job is validation styling — when `invalid` is set, all text inside
-turns red automatically via CSS cascade.
+invalid state highlights the field, exposes the validation error to
+assistive technology, and shows its FieldError messages.
 
 ChoiceCard is a Field subclass that renders as a bordered, clickable card.
 Clicking anywhere on the card toggles the wrapped control (Switch, Checkbox,
@@ -41,14 +41,13 @@ from prefab_ui.rx import RxStr
 class Field(ContainerComponent):
     """Composable form field wrapper.
 
-    Groups a label, control, and error message. Propagates `data-invalid`
-    to all children via CSS cascade so labels turn red, controls get error
-    styling, and error messages appear — without wiring each individually.
+    Groups a label, control, and error message. Invalid fields highlight their
+    controls and associate them with the visible FieldError messages.
 
     Args:
         invalid: Whether the field is in an error state. Accepts reactive
             expressions like `Rx("!email")`.
-        disabled: Whether the field is dimmed and non-interactive.
+        disabled: Prevent interaction with the controls inside the field.
 
     **Example:**
 
@@ -78,7 +77,7 @@ class ChoiceCard(Field):
 
     Args:
         invalid: Whether the card is in an error state.
-        disabled: Whether the card is dimmed and non-interactive.
+        disabled: Dim the card and prevent interaction with its toggle.
 
     **Example:**
 
@@ -92,7 +91,7 @@ class ChoiceCard(Field):
     """
 
     # Pydantic subclasses specialize the wire discriminator, not mutable state.
-    type: Literal["ChoiceCard"] = "ChoiceCard"  # ty: ignore[invalid-attribute-override]
+    type: Literal["ChoiceCard"] = "ChoiceCard"  # ty: ignore[incompatible-attribute-override]
 
 
 class FieldTitle(Component):
@@ -167,7 +166,7 @@ class FieldContent(ContainerComponent):
 
 
 class FieldError(Component):
-    """Error message text for invalid fields.
+    """Error message shown and announced with controls in an invalid field.
 
     Args:
         content: Error message text.

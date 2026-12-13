@@ -57,6 +57,21 @@ export const openLinkSchema = z.object({
   ...actionCallbacks,
 });
 
+export const readResourceSchema = z.object({
+  action: z.literal("readResource"),
+  uri: z.string(),
+  ...actionCallbacks,
+});
+
+export const downloadFileSchema = z.object({
+  action: z.literal("downloadFile"),
+  filename: z.string(),
+  mimeType: z.string().optional(),
+  data: z.string().optional(),
+  url: z.string().optional(),
+  ...actionCallbacks,
+});
+
 export const requestDisplayModeSchema = z.object({
   action: z.literal("requestDisplayMode"),
   mode: z.enum(["inline", "fullscreen", "pip"]),
@@ -117,6 +132,12 @@ export const closeOverlaySchema = z.object({
   ...actionCallbacks,
 });
 
+export const focusSchema = z.object({
+  action: z.literal("focus"),
+  targetId: z.string().min(1),
+  ...actionCallbacks,
+});
+
 export const openFilePickerSchema = z.object({
   action: z.literal("openFilePicker"),
   accept: z.string().optional(),
@@ -162,6 +183,8 @@ export const actionSchema = z.discriminatedUnion("action", [
   sendMessageSchema,
   updateContextSchema,
   openLinkSchema,
+  readResourceSchema,
+  downloadFileSchema,
   requestDisplayModeSchema,
   setStateSchema,
   toggleStateSchema,
@@ -169,6 +192,7 @@ export const actionSchema = z.discriminatedUnion("action", [
   popStateSchema,
   showToastSchema,
   closeOverlaySchema,
+  focusSchema,
   openFilePickerSchema,
   fetchSchema,
   setIntervalSchema,
@@ -185,6 +209,8 @@ export const HANDLED_ACTIONS = new Set([
   "sendMessage",
   "updateContext",
   "openLink",
+  "readResource",
+  "downloadFile",
   "requestDisplayMode",
   "setState",
   "toggleState",
@@ -192,6 +218,7 @@ export const HANDLED_ACTIONS = new Set([
   "popState",
   "showToast",
   "closeOverlay",
+  "focus",
   "openFilePicker",
   "fetch",
   "setInterval",
@@ -208,6 +235,8 @@ export const ACTION_SCHEMA_REGISTRY: Record<string, z.ZodType> = {
   sendMessage: sendMessageSchema,
   updateContext: updateContextSchema,
   openLink: openLinkSchema,
+  readResource: readResourceSchema,
+  downloadFile: downloadFileSchema,
   requestDisplayMode: requestDisplayModeSchema,
   setState: setStateSchema,
   toggleState: toggleStateSchema,
@@ -215,6 +244,7 @@ export const ACTION_SCHEMA_REGISTRY: Record<string, z.ZodType> = {
   popState: popStateSchema,
   showToast: showToastSchema,
   closeOverlay: closeOverlaySchema,
+  focus: focusSchema,
   openFilePicker: openFilePickerSchema,
   fetch: fetchSchema,
   setInterval: setIntervalSchema,
@@ -225,6 +255,8 @@ export type ToolCallWire = z.infer<typeof toolCallSchema>;
 export type SendMessageWire = z.infer<typeof sendMessageSchema>;
 export type UpdateContextWire = z.infer<typeof updateContextSchema>;
 export type OpenLinkWire = z.infer<typeof openLinkSchema>;
+export type ReadResourceWire = z.infer<typeof readResourceSchema>;
+export type DownloadFileWire = z.infer<typeof downloadFileSchema>;
 export type RequestDisplayModeWire = z.infer<typeof requestDisplayModeSchema>;
 export type SetStateWire = z.infer<typeof setStateSchema>;
 export type ToggleStateWire = z.infer<typeof toggleStateSchema>;

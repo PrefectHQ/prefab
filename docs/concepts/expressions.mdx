@@ -440,6 +440,21 @@ with Card():
 
 `percent` multiplies by 100 before formatting. A value of `0.756` becomes `75.6%`, not `0.756%`. `number` and `currency` produce locale-formatted output (en-US by default). `compact` uses compact notation to abbreviate large numbers: `1800000` becomes `1.8M`, `470000` becomes `470K`, and small values like `42` pass through unchanged. The optional decimals argument controls precision.
 
+### Formatting locale
+
+Set a language tag on `PrefabApp` to format reactive values for your audience. For example, `es-CL` displays a total of 320000 Chilean pesos as `$320.000`.
+
+```python
+from prefab_ui.app import PrefabApp
+from prefab_ui.components import Slider, Text
+
+with PrefabApp(locale="es-CL") as app:
+    quantity = Slider(min=1, max=5, value=2, name="quantity")
+    Text(f"Total: {(quantity.rx * 160_000).currency('CLP')}")
+```
+
+The locale applies to `number`, `compact`, `currency`, `date`, `time`, and `datetime`, including pipes used to format chart or table values. The renderer uses `en-US` when the locale is omitted or the browser cannot use the tag. The currency pipe uses its currency code, and dates and times use the browser's time zone.
+
 ### Date and Time
 
 <ComponentPreview json={{"view":{"type":"Card","children":[{"type":"CardHeader","children":[{"type":"CardTitle","content":"Team Standup"},{"type":"CardDescription","content":"{{ starts | date:long }}"}]},{"type":"CardContent","children":[{"cssClass":"gap-2 items-center","type":"Row","children":[{"type":"Badge","label":"{{ starts | time }}","variant":"outline"},{"content":"{{ starts | datetime }}","type":"Text"}]}]}]}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgKAogICAgU1RBVEUgYXMgc3RhdGUsIEJhZGdlLCBDYXJkLCBDYXJkQ29udGVudCwgQ2FyZERlc2NyaXB0aW9uLAogICAgQ2FyZEhlYWRlciwgQ2FyZFRpdGxlLCBSb3csIFRleHQsCikKCgp3aXRoIENhcmQoKToKICAgIHdpdGggQ2FyZEhlYWRlcigpOgogICAgICAgIENhcmRUaXRsZSgiVGVhbSBTdGFuZHVwIikKICAgICAgICBDYXJkRGVzY3JpcHRpb24oc3RhdGUuc3RhcnRzLmRhdGUoImxvbmciKSkKICAgIHdpdGggQ2FyZENvbnRlbnQoKToKICAgICAgICB3aXRoIFJvdyhnYXA9MiwgYWxpZ249ImNlbnRlciIpOgogICAgICAgICAgICBCYWRnZShzdGF0ZS5zdGFydHMudGltZSgpLCB2YXJpYW50PSJvdXRsaW5lIikKICAgICAgICAgICAgVGV4dChzdGF0ZS5zdGFydHMuZGF0ZXRpbWUoKSkK">

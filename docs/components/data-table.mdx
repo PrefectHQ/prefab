@@ -685,6 +685,58 @@ DataTable(
 </CodeGroup>
 </ComponentPreview>
 
+### Bulk row selection
+
+Use a `Checkbox` in each row and give it a `name` based on the row’s stable ID. Store the flags separately from the rows so a checkbox keeps its state when the row is sorted, filtered out, or shown on a different page. Bind `rows` to a state key so checking a box keeps the same row data and page position.
+
+This example sends the selected order IDs, including selections on other pages, to a bulk endpoint. The custom pipe reads the selection flags and returns an array.
+
+```python
+from prefab_ui import PrefabApp
+from prefab_ui.actions import Fetch
+from prefab_ui.components import Button, Checkbox, DataTable, DataTableColumn
+
+orders = [
+    ("ord_101", "Alder"),
+    ("ord_102", "Dahlia"),
+    ("ord_103", "Birch"),
+    ("ord_104", "Cedar"),
+]
+rows = [
+    {
+        "order": name,
+        "select": Checkbox(
+            name=f"selected.{order_id}", aria_label=f"Select {name}"
+        ).to_json(),
+    }
+    for order_id, name in orders
+]
+selection = {order_id: False for order_id, _ in orders}
+
+with PrefabApp(
+    state={"orders": rows, "selected": selection},
+    js_pipes={
+        "selected_ids": "(flags) => Object.keys(flags).filter((id) => flags[id])"
+    },
+) as app:
+    DataTable(
+        columns=[
+            DataTableColumn(key="select", header="Select"),
+            DataTableColumn(key="order", header="Order", sortable=True),
+        ],
+        rows="{{ orders }}",
+        search=True,
+        paginated=True,
+        page_size=2,
+    )
+    Button(
+        "Archive selected",
+        on_click=Fetch.post("/orders/archive", body={"ids": "{{ selected | selected_ids }}"}),
+    )
+```
+
+Use unique identifier-style keys such as `ord_101` for the checkbox state paths. If the source IDs contain punctuation, map them to stable state keys and convert them back to source IDs when building the request. For a manually composed table, use [the same checkbox pattern inside a TableCell](/components/table#bulk-row-selection).
+
 ## From DataFrame
 
 Pass a pandas or polars DataFrame directly as `rows`. Columns auto-generate from the DataFrame's column names — each column in the DataFrame becomes a `DataTableColumn` with `key` and `header` set to the column name.

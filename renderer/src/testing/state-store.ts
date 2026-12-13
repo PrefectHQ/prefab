@@ -8,11 +8,15 @@
 
 import type { StateStore } from "../state";
 import { getByPath, setByPath } from "../state";
+import { resolveLocale } from "../locale";
 
 export function createStateStore(
   initial?: Record<string, unknown>,
+  initialLocale?: unknown,
 ): StateStore {
   let state: Record<string, unknown> = { ...(initial ?? {}) };
+
+  const locale = resolveLocale(initialLocale);
 
   return {
     get(key: string): unknown {
@@ -20,6 +24,9 @@ export function createStateStore(
     },
     getAll(): Record<string, unknown> {
       return state;
+    },
+    getLocale(): string {
+      return locale;
     },
     set(key: string, value: unknown): void {
       state = key.includes(".")

@@ -20,10 +20,12 @@ import {
 } from "@/ui/popover";
 
 import type { DateRange } from "react-day-picker";
+import { getFieldControlProps, type FieldControlProps } from "../field-context";
 
 // ── Calendar ────────────────────────────────────────────────────────────
 
 interface PrefabCalendarProps extends AccessibleNameProps {
+  disabled?: boolean;
   mode?: "single" | "range" | "multiple";
   value?: string;
   onSelect?: (value: unknown) => void;
@@ -32,6 +34,7 @@ interface PrefabCalendarProps extends AccessibleNameProps {
 
 export function PrefabCalendar({
   mode = "single",
+  disabled,
   value,
   onSelect,
   className,
@@ -80,6 +83,8 @@ export function PrefabCalendar({
     return (
       <ShadcnCalendar
         {...getAccessibleNameProps(accessibleName)}
+        disabled={disabled}
+        disableNavigation={disabled}
         mode="range"
         numberOfMonths={2}
         defaultMonth={defaultMonth}
@@ -110,6 +115,8 @@ export function PrefabCalendar({
     return (
       <ShadcnCalendar
         {...getAccessibleNameProps(accessibleName)}
+        disabled={disabled}
+        disableNavigation={disabled}
         mode="multiple"
         defaultMonth={defaultMonth}
         selected={selected as Date[]}
@@ -127,6 +134,8 @@ export function PrefabCalendar({
   return (
     <ShadcnCalendar
       {...getAccessibleNameProps(accessibleName)}
+      disabled={disabled}
+      disableNavigation={disabled}
       mode="single"
       defaultMonth={defaultMonth}
       selected={selected as Date | undefined}
@@ -140,7 +149,8 @@ export function PrefabCalendar({
 
 // ── DatePicker ──────────────────────────────────────────────────────────
 
-interface PrefabDatePickerProps extends AccessibleNameProps {
+interface PrefabDatePickerProps extends FieldControlProps {
+  disabled?: boolean;
   placeholder?: string;
   value?: string;
   onSelect?: (value: unknown) => void;
@@ -149,12 +159,14 @@ interface PrefabDatePickerProps extends AccessibleNameProps {
 
 export function PrefabDatePicker({
   placeholder = "Pick a date",
+  disabled,
   value,
   onSelect,
   className,
   ...accessibleName
 }: PrefabDatePickerProps) {
   const [open, setOpen] = useState(false);
+  if (disabled && open) setOpen(false);
 
   const selectedDate = useMemo(() => {
     if (!value) return undefined;
@@ -172,7 +184,8 @@ export function PrefabDatePicker({
   return (
     <ShadcnPopover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
-        {...getAccessibleNameProps(accessibleName)}
+        {...getFieldControlProps(accessibleName)}
+        disabled={disabled}
         className={cn(
           "pf-button pf-button-variant-outline pf-button-size-default w-full justify-between text-left font-normal",
           !selectedDate && "text-muted-foreground",

@@ -11,7 +11,7 @@ from prefab_ui.actions.mcp import (
     SendMessage,
     UpdateContext,
 )
-from prefab_ui.app import PrefabApp, ResolvedTool, _tool_resolver
+from prefab_ui.app import PrefabApp, ResolvedTool, ToolGateway, _tool_resolver
 from prefab_ui.components import Button
 
 
@@ -182,3 +182,102 @@ class TestRequestDisplayModeSerialization:
     def test_all_modes(self, mode: str):
         a = RequestDisplayMode(mode)
         assert a.model_dump()["mode"] == mode
+
+
+def test_read_resource_callback():
+    from prefab_ui.actions import SetState
+    from prefab_ui.rx import RESULT
+
+    action = actions.ReadResource(
+        "doc://{{ id }}", on_success=SetState("blocks", RESULT)
+    )
+    assert Button("Read", on_click=action).to_json()["onClick"] == {
+        "action": "readResource",
+        "uri": "doc://{{ id }}",
+        "onSuccess": {"action": "setState", "key": "blocks", "value": "{{ $result }}"},
+    }
+
+
+def test_download_tool_result():
+    from prefab_ui.rx import RESULT
+
+    action = CallTool(
+        "report",
+        on_success=actions.DownloadFile(
+            filename="sales.pdf",
+            mime_type="application/pdf",
+            data=RESULT.pdf,
+        ),
+    )
+    assert Button("Save", on_click=action).to_json()["onClick"]["onSuccess"] == {
+        "action": "downloadFile",
+        "filename": "sales.pdf",
+        "mimeType": "application/pdf",
+        "data": "{{ $result.pdf }}",
+    }
+
+
+@pytest.mark.parametrize(
+    "sources", [{}, {"url": "https://example.com", "data": "YQ=="}]
+)
+def test_download_requires_one_source(sources):
+    with pytest.raises(ValueError, match="exactly one"):
+        actions.DownloadFile(filename="report.pdf", **sources)
+
+
+def test_gateway_serialization_is_scoped_and_preserves_callbacks():
+    app = PrefabApp(
+        view=Button(
+            "Save",
+            on_click=CallTool(
+                "save",
+                arguments={"name": "{{ name }}"},
+                on_success=actions.SetState("saved", "{{ $result }}"),
+            ),
+        )
+    )
+    direct = app.to_json()
+    wire = app.to_json(
+        tool_resolver=lambda name: ResolvedTool(
+            f"contacts/{name}", unwrap_result=True, call_via=ToolGateway("execute")
+        )
+    )
+    assert wire["view"]["children"][0]["onClick"] == {
+        "action": "toolCall",
+        "tool": "execute",
+        "arguments": {"tool_id": "contacts/save", "arguments": {"name": "{{ name }}"}},
+        "unwrapResult": True,
+        "onSuccess": {"action": "setState", "key": "saved", "value": "{{ $result }}"},
+    }
+    assert direct["view"]["children"][0]["onClick"]["tool"] == "save"
+    assert app.to_json() == direct
+
+
+def test_gateway_callable_with_no_arguments_and_custom_parameters():
+    def refresh() -> None:
+        pass
+
+    app = PrefabApp(view=Button("Refresh", on_click=CallTool(refresh)))
+
+    def resolver(ref: object) -> ResolvedTool:
+        assert ref is refresh
+        return ResolvedTool(
+            "reports.refresh",
+            call_via=ToolGateway(
+                "dispatch", tool_id_param="id", arguments_param="params"
+            ),
+        )
+
+    wire = app.to_json(tool_resolver=resolver)
+    assert wire["view"]["children"][0]["onClick"] == {
+        "action": "toolCall",
+        "tool": "dispatch",
+        "arguments": {"id": "reports.refresh", "params": {}},
+    }
+
+
+def test_gateway_requires_two_distinct_nonempty_parameter_names():
+    with pytest.raises(ValueError, match="distinct"):
+        ToolGateway("execute", tool_id_param="arguments")
+    with pytest.raises(ValueError, match="empty"):
+        ToolGateway("execute", arguments_param=" ")

@@ -83,6 +83,7 @@ function readInitialData(): {
   keyBindings: KeyBindings;
   tools?: unknown;
   mode?: string;
+  locale?: unknown;
 } | null {
   const el = document.getElementById("prefab:initial-data");
   if (!el?.textContent) return null;
@@ -101,6 +102,7 @@ function readInitialData(): {
       keyBindings: (data.keyBindings ?? {}) as KeyBindings,
       tools: data.tools,
       mode,
+      locale: data.locale,
     };
   } catch {
     console.error("[Prefab] Failed to parse baked-in initial data");
@@ -117,7 +119,7 @@ export function App() {
     INITIAL?.defs ?? {},
   );
   const [, setIsStreaming] = useState(false);
-  const state = useStateStore(INITIAL?.state);
+  const state = useStateStore(INITIAL?.state, INITIAL?.locale);
   const appRef = useRef(bridge.app);
   const forcedModeRef = useRef<string | undefined>(INITIAL?.mode);
   const toolsRef = useRef<unknown>(INITIAL?.tools);
@@ -204,6 +206,7 @@ export function App() {
       applyMode(mode, bridge.app?.getHostContext()?.theme);
 
       clearAllIntervals();
+      state.setLocale(structured.locale);
       const currentHost = state.get("$host");
       state.reset(
         currentHost != null ? { ...stateData, $host: currentHost } : stateData,
@@ -219,7 +222,7 @@ export function App() {
     },
     // Store methods are stable and read the live ref. Depending on the wrapper
     // object would resubscribe on every state update.
-    [state.get, state.reset],
+    [state.get, state.reset, state.setLocale],
   );
 
   // Handle Pyodide execution result from partial/complete code
@@ -231,6 +234,7 @@ export function App() {
         syncInlineCss(result.css);
         syncStylesheets(result.stylesheets);
         applyMode(mode, bridge.app?.getHostContext()?.theme);
+        state.setLocale(result.locale);
         setTree(result.tree);
         setIsStreaming(true);
         if (result.state) {
@@ -245,7 +249,7 @@ export function App() {
         bridge.tools?.replace(toolsRef.current, state);
       }
     },
-    [state.get, state.reset],
+    [state.get, state.reset, state.setLocale],
   );
 
   const handleHostContext = useCallback(

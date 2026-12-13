@@ -8,9 +8,30 @@
  */
 
 import type { App } from "@modelcontextprotocol/ext-apps";
+import {
+  getAccessibleNameProps,
+  type AccessibleNameProps,
+} from "./accessibility";
+import { interpolateProps } from "./interpolation";
 import { executeActions, type ActionSpec } from "./actions";
 import type { StateStore } from "./state";
+import type { FocusTarget } from "./focus-scope";
 import type { OverlayCloseFn } from "./overlay-context";
+/** Resolve naming metadata for children consumed by compound components. */
+export function childAccessibleNameProps(
+  child: { type: string; ariaLabel?: unknown; ariaLabelledBy?: unknown },
+  ctx: Record<string, unknown>,
+  locale: string,
+): AccessibleNameProps {
+  const names = interpolateProps(
+    { ariaLabel: child.ariaLabel, ariaLabelledBy: child.ariaLabelledBy },
+    ctx,
+    locale,
+  );
+  return getAccessibleNameProps(
+    mapProps(child.type, names) as AccessibleNameProps,
+  );
+}
 
 /** Props that carry action specs (serialized from Python Action types). */
 export const ACTION_PROPS = new Set([
@@ -63,6 +84,7 @@ export function bindActions(
   state: StateStore,
   scope: Record<string, unknown>,
   overlayClose?: OverlayCloseFn,
+  focusTarget?: FocusTarget,
 ): Record<string, unknown> {
   const bound = { ...props };
 
@@ -120,6 +142,8 @@ export function bindActions(
         undefined,
         scope,
         overlayClose,
+        undefined,
+        { focusTarget },
       );
     };
   }

@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import Field
 
 from prefab_ui.actions.base import Action
-from prefab_ui.rx import RxStr
+from prefab_ui.rx import Rx, RxStr
 
 
 class ShowToast(Action):
@@ -45,3 +45,17 @@ class CloseOverlay(Action):
     """Close the nearest ancestor overlay (Dialog or Popover)."""
 
     action: Literal["closeOverlay"] = "closeOverlay"
+
+
+class Focus(Action):
+    """Move keyboard focus to a rendered control by its component ID."""
+
+    action: Literal["focus"] = "focus"
+    target_id: Annotated[str, Field(min_length=1)] | Rx = Field(
+        alias="targetId", description="ID of the control to focus"
+    )
+
+    def __init__(self, target_id: RxStr | None = None, **kwargs: Any) -> None:
+        if target_id is not None:
+            kwargs["target_id"] = target_id
+        super().__init__(**kwargs)

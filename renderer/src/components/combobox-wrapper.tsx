@@ -20,6 +20,7 @@ import {
   type AccessibleNameProps,
 } from "../accessibility";
 import { usePortalContainer } from "../portal-container";
+import { getFieldControlProps, type FieldControlProps } from "../field-context";
 
 interface ComboboxItemData extends AccessibleNameProps {
   value: string;
@@ -33,7 +34,7 @@ interface ComboboxGroupData extends AccessibleNameProps {
   items: ComboboxItemData[];
 }
 
-interface PrefabComboboxProps extends AccessibleNameProps {
+interface PrefabComboboxProps extends FieldControlProps {
   placeholder?: string;
   searchPlaceholder?: string;
   name?: string;
@@ -94,6 +95,10 @@ export function PrefabCombobox({
   // Controlled open state for shadow DOM compatibility
   const [open, setOpen] = React.useState(false);
   const [inputValue, setInputValue] = React.useState("");
+  if (disabled && open) {
+    setOpen(false);
+    setInputValue("");
+  }
 
   // In shadow DOM, Base UI fires spurious close events from 'outside-press'
   // and 'focus-out' due to event retargeting. We suppress those and handle
@@ -164,8 +169,8 @@ export function PrefabCombobox({
       disabled={disabled}
     >
       <ComboboxPrimitive.Trigger
-        {...getAccessibleNameProps(accessibleName)}
-        aria-invalid={invalid || undefined}
+        {...getFieldControlProps(accessibleName)}
+        aria-invalid={invalid || accessibleName["aria-invalid"] || undefined}
         disabled={disabled}
         className={cn(
           "pf-button pf-button-variant-outline pf-button-size-default pf-combobox-trigger w-full justify-between font-normal",

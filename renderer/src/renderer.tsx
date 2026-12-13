@@ -10,29 +10,19 @@
  *   - $event is injected by action handlers only (see actions.ts)
  */
 
-import {
-  getAccessibleNameProps,
-  type AccessibleNameProps,
-} from "./accessibility";
 import type { App } from "@modelcontextprotocol/ext-apps";
-import React, { useEffect, useRef, type ReactNode } from "react";
+import type { AccessibleNameProps } from "./accessibility";
+import React, { useContext, useRef, type ReactNode } from "react";
+import { applyFieldState, FieldContext } from "./field-context";
+import { FocusScope, useFocusTarget } from "./focus-scope";
 
-/** Fire an action callback once on mount. Renders children transparently. */
-function MountEffect({
-  onMount,
-  children,
-}: {
-  onMount: () => void;
-  children: ReactNode;
-}) {
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    onMount();
-  }, []);
-  return <>{children}</>;
-}
+import { MountEffect } from "./mount-effect";
 import { REGISTRY } from "./components/registry";
-import { interpolateProps, interpolateString } from "./interpolation";
+import {
+  interpolateProps,
+  interpolateString,
+  resolvePath,
+} from "./interpolation";
 import type { StateStore } from "./state";
 import { bindNamedValueChange, withStateUpdate } from "./state-change-handler";
 import { StateContext } from "./state-context";
@@ -41,15 +31,12 @@ import { RenderProvider } from "./render-context";
 import { evaluateCondition } from "./conditions";
 import { validateNode } from "./validation";
 import { ValidationError } from "./components/validation-error";
-import {
-  collectComponentState,
-  autoAssignName,
-  resetAutoNameCounter,
-} from "./auto-name";
+import { collectComponentState, AutoNames } from "./auto-name";
 import {
   ITEM_CHILD_TYPES,
   SELECT_GROUP_FIELDS,
   bindActions,
+  childAccessibleNameProps,
   isRawProp,
   mapProps,
   filterInternalProps,
@@ -74,19 +61,7 @@ interface RenderNodeProps {
   renderElement?: (element: React.ReactElement) => ReactNode;
 }
 
-/** Resolve naming metadata for children consumed by compound components. */
-function childAccessibleNameProps(
-  child: ComponentNode,
-  ctx: Record<string, unknown>,
-): AccessibleNameProps {
-  const names = interpolateProps(
-    { ariaLabel: child.ariaLabel, ariaLabelledBy: child.ariaLabelledBy },
-    ctx,
-  );
-  return getAccessibleNameProps(
-    mapProps(child.type, names) as AccessibleNameProps,
-  );
-}
+const AutoNameContext = React.createContext<AutoNames | null>(null);
 
 /** Render a single node from the JSON component tree. */
 export function RenderNode({
@@ -97,6 +72,12 @@ export function RenderNode({
   renderElement,
 }: RenderNodeProps) {
   const overlayClose = useOverlayClose();
+  const field = useContext(FieldContext);
+  const names = useContext(AutoNameContext);
+  const controlId = React.useId();
+  const focusTarget = useFocusTarget();
+
+  const locale = state.getLocale();
 
   // $ref resolution: inline a defined template before any other processing
   if ("$ref" in node && typeof node["$ref"] === "string") {
@@ -121,7 +102,7 @@ export function RenderNode({
     const letBindings = node["let"] as Record<string, unknown> | undefined;
     if (letBindings) {
       const ctx = { ...state.getAll(), ...newScope };
-      const evaluated = interpolateProps(letBindings, ctx) as Record<
+      const evaluated = interpolateProps(letBindings, ctx, locale) as Record<
         string,
         unknown
       >;
@@ -186,13 +167,21 @@ export function RenderNode({
   const interpolated = interpolateProps(
     applyRawPropDefaults(type, propsToInterpolate),
     ctx,
+    locale,
   );
 
   // Re-attach raw action specs, then bind them to event handlers.
   // bindActions captures the current scope so action execution can
   // resolve both scope vars ($index, $item) and event vars ($event).
   const withActions = { ...interpolated, ...rawActionSpecs };
-  const bound = bindActions(withActions, app, state, scope, overlayClose);
+  const bound = bindActions(
+    withActions,
+    app,
+    state,
+    scope,
+    overlayClose,
+    focusTarget,
+  );
 
   // Map Python prop names to React/shadcn prop names
   const mapped = mapProps(type, bound);
@@ -215,11 +204,12 @@ export function RenderNode({
 
   // Filter internal props before passing to component
   const finalProps = filterInternalProps(mapped);
+  applyFieldState(type, finalProps, field);
 
   // Auto-assign name to stateful components when missing.
   // This mirrors Python's eager name generation so protocol/JSON authors
   // don't need to supply names manually.
-  autoAssignName(type, finalProps);
+  names?.assign(type, finalProps, controlId);
 
   // --- Custom child handling: Combobox with groups/separators ---
   // Combobox children may include ComboboxGroup, ComboboxLabel,
@@ -237,25 +227,29 @@ export function RenderNode({
       for (const child of children) {
         if (child.type === "ComboboxGroup" && child.children) {
           const group: (typeof groups)[number] = {
-            ...childAccessibleNameProps(child, ctx),
+            ...childAccessibleNameProps(child, ctx, locale),
             items: [],
           };
           for (const gc of child.children) {
             if (gc.type === "ComboboxLabel" && "label" in gc) {
-              group.labelNames = childAccessibleNameProps(gc, ctx);
+              group.labelNames = childAccessibleNameProps(gc, ctx, locale);
               const val = gc.label;
               group.label = (
-                typeof val === "string" ? interpolateString(val, ctx) : val
+                typeof val === "string"
+                  ? interpolateString(val, ctx, locale)
+                  : val
               ) as string;
             } else if (gc.type === "ComboboxOption") {
               const item: Record<string, unknown> = {
-                ...childAccessibleNameProps(gc, ctx),
+                ...childAccessibleNameProps(gc, ctx, locale),
               };
               for (const field of ["value", "label", "disabled"]) {
                 if (field in gc) {
                   const val = gc[field];
                   item[field] =
-                    typeof val === "string" ? interpolateString(val, ctx) : val;
+                    typeof val === "string"
+                      ? interpolateString(val, ctx, locale)
+                      : val;
                 }
               }
               group.items.push(item);
@@ -273,16 +267,22 @@ export function RenderNode({
       for (const child of children) {
         if (child.type === "ComboboxSeparator") {
           separatorIndices.push(items.length);
-          separatorNames[items.length] = childAccessibleNameProps(child, ctx);
+          separatorNames[items.length] = childAccessibleNameProps(
+            child,
+            ctx,
+            locale,
+          );
         } else if (child.type === "ComboboxOption") {
           const item: Record<string, unknown> = {
-            ...childAccessibleNameProps(child, ctx),
+            ...childAccessibleNameProps(child, ctx, locale),
           };
           for (const field of ["value", "label", "disabled"]) {
             if (field in child) {
               const val = child[field];
               item[field] =
-                typeof val === "string" ? interpolateString(val, ctx) : val;
+                typeof val === "string"
+                  ? interpolateString(val, ctx, locale)
+                  : val;
             }
           }
           items.push(item);
@@ -329,13 +329,15 @@ export function RenderNode({
     if (hasStructured) {
       const extractItem = (child: ComponentNode) => {
         const item: Record<string, unknown> = {
-          ...childAccessibleNameProps(child, ctx),
+          ...childAccessibleNameProps(child, ctx, locale),
         };
         for (const field of SELECT_GROUP_FIELDS) {
           if (field in child) {
             const val = child[field];
             item[field] =
-              typeof val === "string" ? interpolateString(val, ctx) : val;
+              typeof val === "string"
+                ? interpolateString(val, ctx, locale)
+                : val;
           }
         }
         return item;
@@ -350,18 +352,18 @@ export function RenderNode({
           let labelNames: AccessibleNameProps | undefined;
           for (const gc of child.children ?? []) {
             if (gc.type === "SelectLabel") {
-              labelNames = childAccessibleNameProps(gc, ctx);
+              labelNames = childAccessibleNameProps(gc, ctx, locale);
               const rawLabel = gc.label;
               groupLabel =
                 typeof rawLabel === "string"
-                  ? (interpolateString(rawLabel, ctx) as string)
+                  ? (interpolateString(rawLabel, ctx, locale) as string)
                   : undefined;
             } else if (gc.type === "SelectOption") {
               groupItems.push(extractItem(gc));
             }
           }
           selectChildren.push({
-            ...childAccessibleNameProps(child, ctx),
+            ...childAccessibleNameProps(child, ctx, locale),
             _type: "group",
             labelNames,
             label: groupLabel,
@@ -369,17 +371,17 @@ export function RenderNode({
           });
         } else if (child.type === "SelectSeparator") {
           selectChildren.push({
-            ...childAccessibleNameProps(child, ctx),
+            ...childAccessibleNameProps(child, ctx, locale),
             _type: "separator",
           });
         } else if (child.type === "SelectLabel") {
           const rawLabel = child.label;
           const label =
             typeof rawLabel === "string"
-              ? (interpolateString(rawLabel, ctx) as string)
+              ? (interpolateString(rawLabel, ctx, locale) as string)
               : undefined;
           selectChildren.push({
-            ...childAccessibleNameProps(child, ctx),
+            ...childAccessibleNameProps(child, ctx, locale),
             _type: "label",
             label,
           });
@@ -392,13 +394,15 @@ export function RenderNode({
       const fields = ITEM_CHILD_TYPES[type];
       const items = children.map((child) => {
         const item: Record<string, unknown> = {
-          ...childAccessibleNameProps(child, ctx),
+          ...childAccessibleNameProps(child, ctx, locale),
         };
         for (const field of fields) {
           if (field in child) {
             const val = child[field];
             item[field] =
-              typeof val === "string" ? interpolateString(val, ctx) : val;
+              typeof val === "string"
+                ? interpolateString(val, ctx, locale)
+                : val;
           }
         }
         return item;
@@ -493,7 +497,7 @@ export function RenderNode({
   const COMPOUND_TYPES = new Set(["Tabs", "Accordion", "Pages"]);
   if (COMPOUND_TYPES.has(type) && children) {
     const panels = children.map((child, i) => ({
-      ...childAccessibleNameProps(child, ctx),
+      ...childAccessibleNameProps(child, ctx, locale),
       title: (child.title as string) ?? `Item ${i + 1}`,
       value: (child.value as string) ?? (child.title as string) ?? `item-${i}`,
       disabled: (child.disabled as boolean) ?? false,
@@ -533,13 +537,14 @@ export function RenderNode({
   // parent's layout (e.g., Row gap applies between iterated items).
   if (type === "ForEach" && children) {
     const key = (rawProps.key ?? rawProps.itemKey) as string | undefined;
-    const source = key ? interpolateString(key, ctx) : [];
+    const source = key ? interpolateString(key, ctx, locale) : [];
     // A sole template already resolves to an array. Plain and dynamically
     // interpolated paths retain their lookup semantics; other strings can be
     // expressions, such as the unwrapped key produced by a filtered Rx.
     const items =
       typeof source === "string"
-        ? (resolve(source, ctx) ?? interpolateString(`{{ ${source} }}`, ctx))
+        ? (resolvePath(source, ctx) ??
+          interpolateString(`{{ ${source} }}`, ctx, locale))
         : source;
     if (!Array.isArray(items)) return null;
 
@@ -554,10 +559,11 @@ export function RenderNode({
             Record<string, unknown> | undefined;
           if (forEachLet) {
             const letCtx = { ...state.getAll(), ...itemScope };
-            const evaluated = interpolateProps(forEachLet, letCtx) as Record<
-              string,
-              unknown
-            >;
+            const evaluated = interpolateProps(
+              forEachLet,
+              letCtx,
+              locale,
+            ) as Record<string, unknown>;
             itemScope = { ...itemScope, ...evaluated };
           }
           return children.map((child, childIdx) => (
@@ -583,7 +589,7 @@ export function RenderNode({
     const ctx2 = { ...state.getAll(), ...scope };
     if (cases) {
       for (const c of cases) {
-        if (evaluateCondition(c.when, ctx2)) {
+        if (evaluateCondition(c.when, ctx2, locale)) {
           return (
             <>
               {c.children?.map((child, i) => (
@@ -660,7 +666,7 @@ export function RenderNode({
   let childScope = scope;
   const letBindings = rawProps.let as Record<string, unknown> | undefined;
   if (letBindings) {
-    const evaluated = interpolateProps(letBindings, ctx) as Record<
+    const evaluated = interpolateProps(letBindings, ctx, locale) as Record<
       string,
       unknown
     >;
@@ -695,17 +701,6 @@ export function RenderNode({
   );
 }
 
-/** Resolve a dot-path (duplicated from interpolation for ForEach). */
-function resolve(path: string, data: Record<string, unknown>): unknown {
-  const parts = path.split(".");
-  let current: unknown = data;
-  for (const part of parts) {
-    if (current == null || typeof current !== "object") return undefined;
-    current = (current as Record<string, unknown>)[part];
-  }
-  return current;
-}
-
 /**
  * Top-level tree renderer.
  */
@@ -720,9 +715,6 @@ export function RenderTree({
   state: StateStore;
   app: App | null;
 }) {
-  // Reset auto-name counter so names are deterministic per render pass.
-  resetAutoNameCounter();
-
   // Seed state from component initial values on first render so
   // expressions like {{ slider-1 }} resolve before the user interacts.
   const seeded = useRef(false);
@@ -740,9 +732,13 @@ export function RenderTree({
   );
   return (
     <StateContext.Provider value={state}>
-      <RenderProvider renderNode={renderNodeFn}>
-        <RenderNode node={tree} scope={scope} state={state} app={app} />
-      </RenderProvider>
+      <AutoNameContext.Provider value={new AutoNames()}>
+        <RenderProvider renderNode={renderNodeFn}>
+          <FocusScope>
+            <RenderNode node={tree} scope={scope} state={state} app={app} />
+          </FocusScope>
+        </RenderProvider>
+      </AutoNameContext.Provider>
     </StateContext.Provider>
   );
 }

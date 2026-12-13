@@ -36,6 +36,8 @@ from prefab_ui.actions.fetch import Fetch
 from prefab_ui.actions.file import FileUpload, OpenFilePicker
 from prefab_ui.actions.mcp import (
     CallTool,
+    DownloadFile,
+    ReadResource,
     RequestDisplayMode,
     SendMessage,
     UpdateContext,
@@ -43,7 +45,7 @@ from prefab_ui.actions.mcp import (
 from prefab_ui.actions.navigation import OpenLink
 from prefab_ui.actions.state import AppendState, PopState, SetState, ToggleState
 from prefab_ui.actions.timing import SetInterval
-from prefab_ui.actions.ui import CloseOverlay, ShowToast
+from prefab_ui.actions.ui import CloseOverlay, Focus, ShowToast
 
 __all__ = [
     "Action",
@@ -51,12 +53,15 @@ __all__ = [
     "CallHandler",
     "CallTool",
     "CloseOverlay",
+    "DownloadFile",
     "Fetch",
     "FileUpload",
+    "Focus",
     "InvokeAppTool",
     "OpenFilePicker",
     "OpenLink",
     "PopState",
+    "ReadResource",
     "RequestDisplayMode",
     "SendMessage",
     "SetInterval",

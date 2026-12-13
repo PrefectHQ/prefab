@@ -7,6 +7,11 @@ import {
 } from "./executor";
 
 describe("Pyodide executor result normalization", () => {
+  it("preserves the locale emitted by the Python app", () => {
+    expect(normalizeExecuteResult({ locale: "es-CL" }).locale).toBe("es-CL");
+    expect(normalizeExecuteResult({ locale: 42 }).locale).toBeUndefined();
+  });
+
   it("preserves app tools for the standalone playground", () => {
     const tools = [
       {
