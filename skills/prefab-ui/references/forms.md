@@ -88,6 +88,10 @@ Form.from_model(Contact, on_submit=CallTool("create_contact"))
 # generates: arguments={"data": {"name": "{{ name }}", "email": "{{ email }}", ...}}
 ```
 
+## Field validation
+
+Wrap the control and its `FieldError` messages in a `Field(invalid=...)`. The error appears while the field is invalid and the control references it for assistive technology. `Field(disabled=True)` disables descendant form controls. `ChoiceCard(disabled=True)` disables its toggle.
+
 ## Manual Forms
 
 For full control, compose Field, Input, Select, etc. directly:

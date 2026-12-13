@@ -7,14 +7,11 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import {
-  getAccessibleNameProps,
-  type AccessibleNameProps,
-} from "../accessibility";
+import { getFieldControlProps, type FieldControlProps } from "../field-context";
 import { useIcon } from "@/lib/icons";
 import { readFiles, filterByAccept } from "../file-utils";
 
-interface PrefabDropZoneProps extends AccessibleNameProps {
+interface PrefabDropZoneProps extends FieldControlProps {
   icon?: string;
   label?: string;
   description?: string;
@@ -108,9 +105,10 @@ export function PrefabDropZone({
 
   return (
     <div
-      {...getAccessibleNameProps(accessibleName)}
+      {...getFieldControlProps(accessibleName)}
       role="button"
       tabIndex={disabled ? -1 : 0}
+      aria-disabled={disabled || undefined}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
       onDragOver={handleDragOver}

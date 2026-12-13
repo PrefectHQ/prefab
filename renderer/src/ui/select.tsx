@@ -18,13 +18,15 @@ const SelectCloseContext = React.createContext<{
 function Select({
   onValueChange,
   onOpenChange,
+  disabled,
   open: openProp,
   ...props
 }: Omit<SelectPrimitive.Root.Props<string>, "onValueChange"> & {
   onValueChange?: (value: string) => void
 }) {
   const [openInternal, setOpenInternal] = React.useState(false)
-  const open = openProp ?? openInternal
+  if (disabled && openInternal) setOpenInternal(false)
+  const open = !disabled && (openProp ?? openInternal)
 
   const handleOpenChange: NonNullable<
     SelectPrimitive.Root.Props<string>["onOpenChange"]
@@ -46,6 +48,7 @@ function Select({
       <SelectPrimitive.Root
         data-slot="select"
         open={open}
+        disabled={disabled}
         onOpenChange={handleOpenChange}
         onValueChange={
           onValueChange
