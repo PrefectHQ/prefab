@@ -1,8 +1,10 @@
 import { useCallback, useMemo, useRef, useState } from "react";
+import { DEFAULT_LOCALE, resolveLocale } from "./locale";
 
 export interface StateStore {
   get(key: string): unknown;
   getAll(): Record<string, unknown>;
+  getLocale(): string;
   set(key: string, value: unknown): void;
   merge(values: Record<string, unknown>): void;
   reset(initial?: Record<string, unknown>): void;
@@ -127,12 +129,24 @@ export function setByPath(
  * Without the ref, the setInterval action would read stale state and see
  * `seconds` as undefined.
  */
-export function useStateStore(initial?: Record<string, unknown>): StateStore {
+export function useStateStore(
+  initial?: Record<string, unknown>,
+  initialLocale?: unknown,
+): StateStore & { setLocale(locale: unknown): void } {
   const [state, setState] = useState<Record<string, unknown>>(() => ({
     ...(initial ?? {}),
   }));
   const stateRef = useRef(state);
   stateRef.current = state;
+
+  const localeRef = useRef<string>(undefined);
+  if (localeRef.current === undefined) {
+    localeRef.current = resolveLocale(initialLocale);
+  }
+  const getLocale = useCallback(() => localeRef.current ?? DEFAULT_LOCALE, []);
+  const setLocale = useCallback((locale: unknown) => {
+    localeRef.current = resolveLocale(locale);
+  }, []);
 
   const commit = useCallback((next: Record<string, unknown>) => {
     stateRef.current = next;
@@ -177,7 +191,7 @@ export function useStateStore(initial?: Record<string, unknown>): StateStore {
   }, []);
 
   return useMemo(
-    () => ({ get, getAll, set, merge, reset }),
-    [get, getAll, set, merge, reset],
+    () => ({ get, getAll, getLocale, setLocale, set, merge, reset }),
+    [get, getAll, getLocale, setLocale, set, merge, reset],
   );
 }

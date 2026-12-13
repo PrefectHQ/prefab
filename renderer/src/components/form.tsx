@@ -31,6 +31,7 @@ import {
 import { Checkbox as ShadcnCheckbox } from "@/ui/checkbox";
 import { Switch as ShadcnSwitch } from "@/ui/switch";
 import { Label } from "@/ui/label";
+import { getFieldControlProps, type FieldControlProps } from "../field-context";
 
 /* ------------------------------------------------------------------ */
 /*  Label                                                             */
@@ -57,8 +58,7 @@ export function PrefabLabel({
 /*  Standalone Radio (outside a RadioGroup)                           */
 /* ------------------------------------------------------------------ */
 
-interface PrefabRadioProps extends AccessibleNameProps {
-  id?: string;
+interface PrefabRadioProps extends FieldControlProps {
   option: string;
   label?: string;
   value?: boolean;
@@ -82,7 +82,7 @@ export function PrefabRadio({
   return (
     <div className={cn("flex items-center space-x-2", className)}>
       <input
-        {...getAccessibleNameProps(accessibleName)}
+        {...getFieldControlProps(accessibleName)}
         type="radio"
         id={id}
         name={name}
@@ -150,7 +150,7 @@ interface SelectLabelEntry extends AccessibleNameProps {
 type SelectChildEntry =
   SelectGroupData | SelectItemEntry | SelectSeparatorEntry | SelectLabelEntry;
 
-interface PrefabSelectProps extends AccessibleNameProps {
+interface PrefabSelectProps extends FieldControlProps {
   placeholder?: string;
   name?: string;
   size?: "sm" | "default";
@@ -232,10 +232,10 @@ export function PrefabSelect({
   return (
     <ShadcnSelect {...controlProps} disabled={disabled} name={name}>
       <SelectTrigger
-        {...getAccessibleNameProps(accessibleName)}
+        {...getFieldControlProps(accessibleName)}
         className={className}
         size={size}
-        aria-invalid={invalid || undefined}
+        aria-invalid={invalid || accessibleName["aria-invalid"] || undefined}
       >
         <SelectValue placeholder={placeholder}>
           {selectedLabel || null}
@@ -282,8 +282,8 @@ export function PrefabSelect({
 /*  RadioGroup                                                        */
 /* ------------------------------------------------------------------ */
 
-interface PrefabRadioGroupProps extends AccessibleNameProps {
-  id?: string;
+interface PrefabRadioGroupProps extends FieldControlProps {
+  disabled?: boolean;
   name?: string;
   className?: string;
   value?: string;
@@ -293,8 +293,8 @@ interface PrefabRadioGroupProps extends AccessibleNameProps {
 }
 
 export function PrefabRadioGroup({
-  id,
   name,
+  disabled,
   className,
   value,
   onValueChange,
@@ -310,27 +310,36 @@ export function PrefabRadioGroup({
 
   return (
     <ShadcnRadioGroup
-      id={id}
-      {...getAccessibleNameProps(accessibleName)}
+      {...getFieldControlProps(accessibleName)}
       {...controlProps}
+      disabled={disabled}
       className={className}
       name={name}
     >
       {_items.map((item) => (
-        <RadioOption key={item.option} item={item} />
+        <RadioOption
+          key={item.option}
+          item={item}
+          aria-invalid={accessibleName["aria-invalid"]}
+          aria-describedby={accessibleName["aria-describedby"]}
+        />
       ))}
     </ShadcnRadioGroup>
   );
 }
 
 /** Keep DOM identity independent of state names and option values. */
-function RadioOption({ item }: { item: RadioItemData }) {
+function RadioOption({
+  item,
+  ...validation
+}: FieldControlProps & { item: RadioItemData }) {
   const generatedId = React.useId();
   const id = item.id ?? generatedId;
   return (
     <div className="flex items-center space-x-2">
       <RadioGroupItem
         {...getAccessibleNameProps(item)}
+        {...validation}
         value={item.option}
         disabled={item.disabled}
         id={id}
@@ -348,7 +357,7 @@ function RadioOption({ item }: { item: RadioItemData }) {
 /*  Checkbox                                                          */
 /* ------------------------------------------------------------------ */
 
-interface PrefabCheckboxProps extends AccessibleNameProps {
+interface PrefabCheckboxProps extends FieldControlProps {
   label?: string;
   value?: boolean;
   name?: string;
@@ -359,6 +368,7 @@ interface PrefabCheckboxProps extends AccessibleNameProps {
 }
 
 export function PrefabCheckbox({
+  id: explicitId,
   label,
   value,
   name,
@@ -367,7 +377,8 @@ export function PrefabCheckbox({
   onCheckedChange,
   ...accessibleName
 }: PrefabCheckboxProps) {
-  const id = name ? `checkbox-${name}` : undefined;
+  const generatedId = React.useId();
+  const id = explicitId ?? (name ? `checkbox-${name}` : generatedId);
 
   // Keep local state for standalone uncontrolled usage. When value is
   // supplied, it remains authoritative even if a handler restores it.
@@ -383,8 +394,10 @@ export function PrefabCheckbox({
 
   const checkbox = (
     <ShadcnCheckbox
-      {...getAccessibleNameProps(accessibleName)}
+      {...getFieldControlProps(accessibleName)}
       id={id}
+      nativeButton
+      render={<button type="button" />}
       checked={value ?? internal}
       onCheckedChange={handleChange}
       disabled={disabled}
@@ -411,7 +424,7 @@ export function PrefabCheckbox({
 /*  Switch                                                            */
 /* ------------------------------------------------------------------ */
 
-interface PrefabSwitchProps extends AccessibleNameProps {
+interface PrefabSwitchProps extends FieldControlProps {
   label?: string;
   value?: boolean;
   size?: "sm" | "default";
@@ -423,6 +436,7 @@ interface PrefabSwitchProps extends AccessibleNameProps {
 }
 
 export function PrefabSwitch({
+  id: explicitId,
   label,
   value,
   size,
@@ -432,7 +446,8 @@ export function PrefabSwitch({
   onCheckedChange,
   ...accessibleName
 }: PrefabSwitchProps) {
-  const id = name ? `switch-${name}` : undefined;
+  const generatedId = React.useId();
+  const id = explicitId ?? (name ? `switch-${name}` : generatedId);
 
   // Keep local state for standalone uncontrolled usage. A supplied value
   // remains authoritative when a change handler overrides the interaction.
@@ -448,8 +463,10 @@ export function PrefabSwitch({
 
   const switchEl = (
     <ShadcnSwitch
-      {...getAccessibleNameProps(accessibleName)}
+      {...getFieldControlProps(accessibleName)}
       id={id}
+      nativeButton
+      render={<button type="button" />}
       checked={value ?? internal}
       onCheckedChange={handleChange}
       disabled={disabled}

@@ -196,6 +196,36 @@ with Table():
 </CodeGroup>
 </ComponentPreview>
 
+## Bulk row selection
+
+Put a `Checkbox` inside a `TableCell` and name it using the row’s stable ID. Label it with the row’s visible name so users can identify the checkbox independently of its position.
+
+The [DataTable bulk selection recipe](/components/data-table#bulk-row-selection) sets up the selection state and request. Replace its `DataTable` with the following markup to use a manually composed table with the same `orders` and bulk action.
+
+```python
+from prefab_ui.components import (
+    Checkbox,
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+)
+
+with Table():
+    with TableHeader():
+        with TableRow():
+            TableHead("Select")
+            TableHead("Order")
+    with TableBody():
+        for order_id, name in orders:
+            with TableRow():
+                with TableCell():
+                    Checkbox(name=f"selected.{order_id}", aria_label=f"Select {name}")
+                TableCell(name)
+```
+
 ## API Reference
 
 <Card icon="code" title="Table Parameters">

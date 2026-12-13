@@ -25,6 +25,8 @@ from prefab_ui.actions.fetch import Fetch
 from prefab_ui.actions.file import OpenFilePicker
 from prefab_ui.actions.mcp import (
     CallTool,
+    DownloadFile,
+    ReadResource,
     RequestDisplayMode,
     SendMessage,
     UpdateContext,
@@ -32,7 +34,7 @@ from prefab_ui.actions.mcp import (
 from prefab_ui.actions.navigation import OpenLink
 from prefab_ui.actions.state import AppendState, PopState, SetState, ToggleState
 from prefab_ui.actions.timing import SetInterval
-from prefab_ui.actions.ui import CloseOverlay, ShowToast
+from prefab_ui.actions.ui import CloseOverlay, Focus, ShowToast
 from prefab_ui.components import __all__ as component_names
 from prefab_ui.components.base import Component, ContainerComponent
 from prefab_ui.components.charts import (
@@ -56,6 +58,8 @@ ALL_ACTION_CLASSES: list[type[Action]] = [
     InvokeAppTool,
     CallHandler,
     CallTool,
+    DownloadFile,
+    ReadResource,
     RequestDisplayMode,
     SendMessage,
     UpdateContext,
@@ -66,6 +70,7 @@ ALL_ACTION_CLASSES: list[type[Action]] = [
     PopState,
     ShowToast,
     CloseOverlay,
+    Focus,
     OpenFilePicker,
     Fetch,
     SetInterval,
@@ -132,7 +137,9 @@ _M = TypeVar("_M", bound=BaseModel)
 
 
 _MINIMAL_OVERRIDES: dict[str, dict[str, Any]] = {
+    "DownloadFile": {"data": "aGk="},
     "Embed": {"url": "https://example.com"},
+    "Focus": {"target_id": "example"},
 }
 
 

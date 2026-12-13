@@ -100,3 +100,56 @@ Each line reads as a single concern — base styles, medium breakpoint, large br
 ## Responsive Layout Props
 
 Layout props like `columns` and `gap` accept a separate `Responsive` helper that translates values into the right Tailwind classes — see [Responsive Columns](/components/grid#responsive-columns) for an example.
+
+## Right-to-left sections
+
+Set `[direction:rtl]` on the container that holds right-to-left content. Use `text-start` for text alignment and logical spacing utilities such as `ps-4` for start padding and `border-s-2` for a border on the start edge. In a right-to-left section, those start edges are on the right.
+
+<ComponentPreview json={{"view":{"cssClass":"[direction:rtl] text-start border-s-2 ps-4","type":"Div","children":[{"cssClass":"gap-2","type":"Column","children":[{"cssClass":"gap-2 items-center","type":"Row","children":[{"cssClass":"font-bold","content":"\u0627\u0644\u0625\u0634\u0639\u0627\u0631\u0627\u062a","type":"Text"},{"type":"Badge","label":"\u062c\u062f\u064a\u062f","variant":"default"}]},{"content":"\u0644\u062f\u064a\u0643 \u0631\u0633\u0627\u0644\u0629 \u062c\u062f\u064a\u062f\u0629.","type":"Text"}]}]}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgQmFkZ2UsIENvbHVtbiwgRGl2LCBSb3csIFRleHQKCndpdGggRGl2KGNzc19jbGFzcz0iW2RpcmVjdGlvbjpydGxdIHRleHQtc3RhcnQgYm9yZGVyLXMtMiBwcy00Iik6CiAgICB3aXRoIENvbHVtbihnYXA9Mik6CiAgICAgICAgd2l0aCBSb3coZ2FwPTIsIGFsaWduPSJjZW50ZXIiKToKICAgICAgICAgICAgVGV4dCgi2KfZhNil2LTYudin2LHYp9iqIiwgYm9sZD1UcnVlKQogICAgICAgICAgICBCYWRnZSgi2KzYr9mK2K8iKQogICAgICAgIFRleHQoItmE2K_ZitmDINix2LPYp9mE2Kkg2KzYr9mK2K_YqS4iKQo">
+<CodeGroup>
+```python Right-to-left Section icon="python"
+from prefab_ui.components import Badge, Column, Div, Row, Text
+
+with Div(css_class="[direction:rtl] text-start border-s-2 ps-4"):
+    with Column(gap=2):
+        with Row(gap=2, align="center"):
+            Text("الإشعارات", bold=True)
+            Badge("جديد")
+        Text("لديك رسالة جديدة.")
+```
+```json Protocol icon="brackets-curly"
+{
+  "view": {
+    "cssClass": "[direction:rtl] text-start border-s-2 ps-4",
+    "type": "Div",
+    "children": [
+      {
+        "cssClass": "gap-2",
+        "type": "Column",
+        "children": [
+          {
+            "cssClass": "gap-2 items-center",
+            "type": "Row",
+            "children": [
+              {
+                "cssClass": "font-bold",
+                "content": "\u0627\u0644\u0625\u0634\u0639\u0627\u0631\u0627\u062a",
+                "type": "Text"
+              },
+              {"type": "Badge", "label": "\u062c\u062f\u064a\u062f", "variant": "default"}
+            ]
+          },
+          {
+            "content": "\u0644\u062f\u064a\u0643 \u0631\u0633\u0627\u0644\u0629 \u062c\u062f\u064a\u062f\u0629.",
+            "type": "Text"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+</CodeGroup>
+</ComponentPreview>
+
+This sets the direction of content in the section. Check keyboard navigation, control icons, and popup placement separately for interactive components such as menus and dialogs. Popups rendered outside the section may inherit the host's direction.

@@ -23,17 +23,19 @@ interface MountHandle {
 function EmbedPreview({
   tree,
   initialState,
+  locale,
   surface,
   dark,
   tools,
 }: {
   tree: ComponentNode;
   initialState: Record<string, unknown>;
+  locale?: unknown;
   surface: ShadowSurface;
   dark: boolean;
   tools?: unknown;
 }) {
-  const state = useStateStore(initialState);
+  const state = useStateStore(initialState, locale);
   const appTools = useMemo(() => new AppTools(null), []);
   useLayoutEffect(() => {
     appTools.replace(tools, state);
@@ -70,8 +72,17 @@ export function mountPreview(
   surface.setDark(isDark);
   surface.setAssets(parsed.css, parsed.stylesheets);
 
-  const { view, state, tools, theme, css, stylesheets, mode, ...userData } =
-    parsed;
+  const {
+    view,
+    state,
+    tools,
+    theme,
+    css,
+    stylesheets,
+    mode,
+    locale,
+    ...userData
+  } = parsed;
   void theme;
   void css;
   void stylesheets;
@@ -89,6 +100,7 @@ export function mountPreview(
       <EmbedPreview
         tree={tree}
         initialState={initialState}
+        locale={locale}
         surface={surface}
         dark={isDark}
         tools={tools}

@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+from contextvars import Context
+from typing import Any
+
 import pytest
 
+from prefab_ui.actions import SetState
 from prefab_ui.components import (
     Checkbox,
     Input,
@@ -14,7 +18,7 @@ from prefab_ui.components import (
     Switch,
     Text,
 )
-from prefab_ui.rx import Rx
+from prefab_ui.rx import Rx, auto_name_namespace
 
 
 class TestAutoName:
@@ -84,7 +88,7 @@ class TestRxProperty:
     def test_rx_on_component_without_mixin_raises(self) -> None:
         t = Text("hello")
         with pytest.raises(AttributeError):
-            t.rx  # type: ignore[attr-defined]  # ty:ignore[unresolved-attribute]
+            t.rx  # type: ignore[attr-defined]  # ty:ignore[missing-attribute]
 
     def test_rx_dot_path(self) -> None:
         s = Slider(name="data", min=0, max=100)
@@ -133,3 +137,57 @@ class TestRxCoercion:
         action = ShowToast(message=slider.rx)
         j = action.model_dump(by_alias=True, exclude_none=True)
         assert j["message"] == "{{ slider_1 }}"
+
+
+class TestAutoNameNamespace:
+    def test_independent_contexts_generate_distinct_stable_names(self) -> None:
+        def build(namespace: str) -> dict[str, Any]:
+            with auto_name_namespace(namespace):
+                return Input().to_json()
+
+        parent = Input()
+        first = Context().run(build, "detail")
+        second = Context().run(build, "sidebar")
+        assert first["name"] != parent.name
+        assert first["name"] != second["name"]
+        assert first == Context().run(build, "detail")
+
+    def test_generated_name_is_used_in_references_and_actions(self) -> None:
+        with auto_name_namespace("detail"):
+            field = Input()
+            # Even an explicit name that looks auto-generated remains shared.
+            shared = Input(name="input_1")
+            field.on_change = [SetState(field, field.rx), SetState(shared, field.rx)]
+            label = Text(f"Name: {field.rx}")
+
+        data = field.to_json()
+        key = data["name"]
+        ref = f"{{{{ {key} }}}}"
+        assert key == field.name == field.rx.key
+        assert label.to_json()["content"] == f"Name: {ref}"
+        assert data["onChange"] == [
+            {"action": "setState", "key": key, "value": ref},
+            {"action": "setState", "key": "input_1", "value": ref},
+        ]
+        assert shared.to_json()["name"] == "input_1"
+
+    def test_restores_enclosing_namespace_and_counters(self) -> None:
+        assert Input().name == "input_1"
+        with auto_name_namespace("outer"):
+            assert Input().name == "outer__input_1"
+            with pytest.raises(RuntimeError, match="test"):
+                with auto_name_namespace("inner"):
+                    assert Input().name == "inner__input_1"
+                    raise RuntimeError("test")
+            assert Input().name == "outer__input_2"
+        assert Input().name == "input_2"
+
+    @pytest.mark.parametrize(
+        "namespace", ["", "two words", "path.to", "item-1", "1item"]
+    )
+    def test_rejects_invalid_namespace(self, namespace: str) -> None:
+        with (
+            pytest.raises(ValueError, match="ASCII identifier"),
+            auto_name_namespace(namespace),
+        ):
+            pass

@@ -25,9 +25,12 @@
 import type { App } from "@modelcontextprotocol/ext-apps";
 import { toast } from "sonner";
 import type { StateStore } from "./state";
+import type { FocusTarget } from "./focus-scope";
 import type { OverlayCloseFn } from "./overlay-context";
 import { interpolateProps, interpolateString } from "./interpolation";
 import { validateAction } from "./validation";
+import { downloadFile } from "./download-file";
+import type { DownloadFileWire, ShowToastWire } from "./schemas/actions";
 import { openFilePicker } from "./file-picker";
 import { evaluateCondition } from "./conditions";
 import { getCustomActionHandler } from "./custom-handlers";
@@ -44,6 +47,7 @@ export interface ActionSpec {
 /** Invocation-scoped cancellation and failure reporting for app tools. */
 export interface ActionExecution {
   signal?: AbortSignal;
+  focusTarget?: FocusTarget;
   /** App tools report callback failures; ordinary UI keeps its parent outcome. */
   propagateCallbackFailures?: boolean;
   /** Original app store, including when actions use a guarded invocation store. */
@@ -166,6 +170,7 @@ export async function executeAction(
   const resolved = interpolateProps(
     actionParams as Record<string, unknown>,
     ctx,
+    state.getLocale(),
   ) as ActionSpec;
   if (onSuccess !== undefined) resolved.onSuccess = onSuccess;
   if (onError !== undefined) resolved.onError = onError;
@@ -287,6 +292,25 @@ export async function executeAction(
         }
         break;
       }
+      case "readResource": {
+        if (!app?.getHostCapabilities()?.serverResources) {
+          throw new Error("The host does not support reading resources");
+        }
+        const response = await app.readServerResource(
+          { uri: resolved.uri as string },
+          { signal: execution?.signal },
+        );
+        resultData = response.contents;
+        break;
+      }
+      case "downloadFile": {
+        await downloadFile(
+          app,
+          resolved as DownloadFileWire,
+          execution?.signal,
+        );
+        break;
+      }
       case "requestDisplayMode": {
         try {
           await app?.requestDisplayMode({
@@ -344,10 +368,11 @@ export async function executeAction(
         break;
       }
       case "showToast": {
-        const message = resolved.message as string;
+        const { message, position } = resolved as ShowToastWire;
         const opts = {
           description: resolved.description as string | undefined,
           duration: resolved.duration as number | undefined,
+          position,
         };
         const variant = resolved.variant as string | undefined;
         if (variant === "success") toast.success(message, opts);
@@ -355,6 +380,13 @@ export async function executeAction(
         else if (variant === "warning") toast.warning(message, opts);
         else if (variant === "info") toast.info(message, opts);
         else toast(message, opts);
+        break;
+      }
+      case "focus": {
+        await execution?.focusTarget?.(
+          resolved.targetId as string,
+          execution.signal,
+        );
         break;
       }
       case "closeOverlay": {
@@ -433,7 +465,11 @@ export async function executeAction(
         const resolveDuration = (): number => {
           if (typeof rawDuration === "number") return rawDuration;
           const ctx = { ...state.getAll(), ...(scope ?? {}) };
-          const val = interpolateString(String(rawDuration), ctx);
+          const val = interpolateString(
+            String(rawDuration),
+            ctx,
+            state.getLocale(),
+          );
           return Number(val) || 1000;
         };
 
@@ -457,7 +493,7 @@ export async function executeAction(
               ...state.getAll(),
               ...(scope ?? {}),
             };
-            return evaluateCondition(whileExpr, ctx);
+            return evaluateCondition(whileExpr, ctx, state.getLocale());
           }
           return true;
         };

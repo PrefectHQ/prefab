@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { RenderTree, type ComponentNode } from "../renderer";
 import { useStateStore } from "../state";
+import { DEFAULT_LOCALE } from "../locale";
 import { AppTools } from "../app-tools";
 import { Button } from "@/ui/button";
 import { Badge } from "@/ui/badge";
@@ -359,6 +360,7 @@ export function Playground() {
         setError(result.error);
         setErrorDetail(result.errorDetail ?? null);
       } else if (result.tree) {
+        stateRef.current.setLocale(result.locale);
         setTree(result.tree);
         stateRef.current.reset({
           ...result.state,
@@ -415,16 +417,18 @@ export function Playground() {
       try {
         const parsed = JSON.parse(jsonCode);
         if (parsed.view) {
-          const reserved = new Set(["view", "state", "tools"]);
+          const reserved = new Set(["view", "state", "tools", "locale"]);
           const data: Record<string, unknown> = {};
           for (const [k, v] of Object.entries(parsed)) {
             if (!reserved.has(k)) data[k] = v;
           }
+          stateRef.current.setLocale(parsed.locale);
           setTree(parsed.view as ComponentNode);
           stateRef.current.reset({ ...data, ...(parsed.state ?? {}) });
           toolDefinitionsRef.current = parsed.tools;
           appTools.replace(parsed.tools, stateRef.current);
         } else {
+          stateRef.current.setLocale(undefined);
           setTree(parsed as ComponentNode);
           toolDefinitionsRef.current = undefined;
           appTools.clear();
@@ -443,9 +447,17 @@ export function Playground() {
 
   const enterJsonMode = useCallback(() => {
     const tools = toolDefinitionsRef.current;
+    const locale = stateRef.current.getLocale();
+    const hasLocale = locale !== DEFAULT_LOCALE;
+    const hasTools = Array.isArray(tools) && tools.length > 0;
     const value =
-      tree && Array.isArray(tools) && tools.length
-        ? { view: tree, state: stateRef.current.getAll(), tools }
+      tree && (hasTools || hasLocale)
+        ? {
+            view: tree,
+            state: stateRef.current.getAll(),
+            ...(hasTools ? { tools } : {}),
+            ...(hasLocale ? { locale } : {}),
+          }
         : tree;
     const json = value ? JSON.stringify(value, null, 2) : "{}";
     setJsonCode(json);

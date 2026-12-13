@@ -110,11 +110,13 @@ describe("executeAction", () => {
         action: "showToast",
         message: "Saved!",
         variant: "success",
+        position: "top-center",
       };
 
       await executeAction(action, null, state);
 
       expect(toast.success).toHaveBeenCalledWith("Saved!", {
+        position: "top-center",
         description: undefined,
         duration: undefined,
       });

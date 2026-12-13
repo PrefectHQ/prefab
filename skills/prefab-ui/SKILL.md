@@ -22,7 +22,7 @@ This skill covers patterns and layout. For component-specific API details
 from prefab_ui.app import PrefabApp
 from prefab_ui.components import Column, Heading, Input, Button, Badge
 from prefab_ui.components.control_flow import If
-from prefab_ui.actions import ShowToast
+from prefab_ui.actions import SetState, ShowToast
 from prefab_ui.actions.mcp import CallTool
 
 with PrefabApp(state={"query": "", "results": []}) as app:
@@ -34,7 +34,7 @@ with PrefabApp(state={"query": "", "results": []}) as app:
             on_click=CallTool(
                 "search_users",
                 arguments={"q": "{{ query }}"},
-                result_key="results",
+                on_success=SetState("results", "{{ $result }}"),
                 on_error=ShowToast("{{ $error }}", variant="error"),
             ),
         )
@@ -46,7 +46,7 @@ with PrefabApp(state={"query": "", "results": []}) as app:
 2. Container components (`Column`, `Card`, etc.) use `with` blocks
 3. `state=` takes a plain dict of initial client-side state
 4. `{{ key }}` templates resolve against state at render time
-5. Actions like `CallTool` call server tools; `result_key` writes results into state
+5. Actions like `CallTool` call server tools; use `on_success=SetState("results", "{{ $result }}")` to store the result
 
 Always pass state as a plain dict: `PrefabApp(state={"count": 0})`.
 
@@ -89,7 +89,7 @@ from prefab_ui.components.control_flow import ForEach, If, Elif, Else
 
 # Actions
 from prefab_ui.actions import SetState, ToggleState, ShowToast, OpenLink
-from prefab_ui.actions.mcp import CallTool, SendMessage, UpdateContext
+from prefab_ui.actions.mcp import CallTool, DownloadFile, ReadResource, SendMessage, UpdateContext
 ```
 
 **Never import from `prefab_ui` directly** except `PrefabApp` via
@@ -128,6 +128,15 @@ with Row(gap=2, align="center"):
     Text("Completed")
     Badge("3 items")
 ```
+
+Responsive `Grid(columns={...})` breakpoints use viewport width. Use
+`Grid(min_column_width="10rem", gap=4)` when cards should reflow based on the
+width of a sidebar, panel, or embedded region.
+
+For right-to-left content, scope the CSS direction to the section with
+`Div(css_class="[direction:rtl] text-start border-s-2 ps-4")`. Use logical
+start and end utilities for spacing. Check keyboard behavior and popups
+separately when using interactive components.
 
 ### Card Patterns
 
@@ -200,6 +209,8 @@ Use `search_placeholder=` to customize the search input text.
 `expand_label=` names each `ExpandableRow` toggle for screen readers
 ("Expand <label>" / "Collapse <label>"); its `{{ field }}` templates resolve
 against the row, e.g. `expand_label="{{ name }}"`.
+
+For bulk selection, place `Checkbox(name=f"selected.{row_id}", aria_label=...)` in a `TableCell` or use its `.to_json()` as a DataTable cell value. Use stable identifier-style row keys and initialize the `selected` flags in app state. Bind paginated DataTable rows to a separate state key to keep the current page when flags change. A custom pipe can collect the selected IDs for `Fetch` or `CallTool`.
 
 `on_row_click=` actions fire when the row is clicked and receive the clicked row
 as `$event`. Access row fields through `$event`, for example
@@ -275,10 +286,16 @@ and its outer list continues. App tools propagate nested callback failures.
 SetState("count", "{{ count + 1 }}")
 ToggleState("showAdvanced")
 ShowToast("Done!", variant="success")
+Focus("reason")  # Move focus to the component with id="reason"
 OpenLink("https://example.com")
 
 # MCP round-trip
-CallTool("search", arguments={"q": "{{ query }}"}, result_key="results")
+ReadResource("report://latest", on_success=SetState("parts", "{{ $result }}"))
+CallTool("make_pdf", on_success=DownloadFile(
+    filename="report.pdf", mime_type="application/pdf", data="{{ $result.pdf }}"
+))
+
+CallTool("search", arguments={"q": "{{ query }}"}, on_success=SetState("results", "{{ $result }}"))
 SendMessage("Summarize {{ item }}")
 UpdateContext(content="User selected {{ item }}")
 
@@ -286,13 +303,22 @@ UpdateContext(content="User selected {{ item }}")
 Button(
     "Save",
     on_click=SetState("loading", True)
-    | CallTool("save", result_key="saved")
+    | CallTool("save", on_success=SetState("saved", "{{ $result }}"), on_error=SetState("loading", False))
     | SetState("loading", False),
 )
 
 # Explicit lists remain supported
 Button("Reset", on_click=[SetState("count", 0), ShowToast("Reset")])
 ```
+
+`ReadResource` returns the full list of content blocks. `DownloadFile` takes
+one of base64 `data` or an HTTPS `url`. Both require a supporting MCP host.
+Use `on_error` to handle unsupported hosts or a declined download.
+
+When a host exposes only a gateway, a serializer can return
+`ResolvedTool("contacts/save", call_via=ToolGateway("execute"))` from
+`tool_resolver` (both types live in `prefab_ui.app`). This emits one call
+with nested `tool_id` and `arguments`. Do not retry a failed submit.
 
 ### App-provided tools
 
@@ -419,7 +445,7 @@ Tab("General")               # title
 ForEach("users")             # key
 CallTool("search")           # tool
 SetState("count", 42)        # key, value
-ShowToast("Saved!")          # message
+ShowToast("Saved!", position="top-center")  # optional placement, defaults to bottom-right
 ```
 
 

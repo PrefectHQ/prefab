@@ -9,7 +9,7 @@ import pytest
 from pydantic import BaseModel, ValidationError
 
 from prefab_ui.actions import CallTool, SetState
-from prefab_ui.app import AppTool, PrefabApp, ResolvedTool
+from prefab_ui.app import AppTool, PrefabApp, ResolvedTool, ToolGateway
 from prefab_ui.components import Button
 from prefab_ui.rx import ERROR, RESULT, STATE
 
@@ -342,3 +342,22 @@ def test_backend_example_supports_name_only_fastmcp_resolver():
     assert interaction["actions"]["tool"] == "registered_increment"
     assert interaction["actions"]["arguments"] == "{{ $event }}"
     assert wire["view"]["children"][1]["onClick"]["tool"] == "increment"
+
+
+def test_gateway_preserves_local_app_tool_name_and_forwards_whole_event():
+    tool = AppTool(backend_increment, result={"count": STATE.count})
+    app = PrefabApp(app_tools=[tool])
+    wire = app.to_json(
+        tool_resolver=lambda ref: ResolvedTool(
+            "counters.increment",
+            local_name="increment",
+            input_schema=BACKEND_SCHEMA,
+            call_via=ToolGateway("execute"),
+        )
+    )
+    assert wire["tools"][0]["name"] == "increment"
+    assert wire["tools"][0]["actions"] == {
+        "action": "toolCall",
+        "tool": "execute",
+        "arguments": {"tool_id": "counters.increment", "arguments": "{{ $event }}"},
+    }

@@ -1,0 +1,34 @@
+---
+title: Download File
+sidebarTitle: "MCP: Download File"
+description: Ask an MCP host to save a file from a tool result or an HTTPS link.
+icon: download
+---
+
+Use `DownloadFile` when a tool produces a file the user wants to keep. The host handles the save dialog and can decline the request. The tool in this example returns an object with a `pdf` field containing base64 data.
+
+```python
+from prefab_ui.actions import CallTool, DownloadFile, ShowToast
+from prefab_ui.components import Button
+
+Button(
+    "Save report",
+    on_click=CallTool(
+        "make_report",
+        on_success=DownloadFile(
+            filename="sales.pdf",
+            mime_type="application/pdf",
+            data="{{ $result.pdf }}",
+            on_error=ShowToast("Could not save the report", variant="error"),
+        ),
+    ),
+)
+```
+
+Pass a filename without a directory and exactly one source. Use `data` for raw base64 without a data URI prefix. Its default media type is `application/octet-stream`. Use `url` for an HTTPS link the host can fetch without browser credentials.
+
+```python
+DownloadFile(filename="sales.csv", url="{{ report_url }}")
+```
+
+This action requires the MCP host's `downloadFile` capability. In standalone pages and unsupported hosts it runs `on_error`. A declined download also runs `on_error` and ends the action chain.
