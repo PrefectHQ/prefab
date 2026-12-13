@@ -139,3 +139,58 @@ test("keeps document preview content at the full mount width", async ({
     appWidth.available / 2,
   );
 });
+
+for (const mode of ["CLI preview", "standalone renderer"] as const) {
+  test(`opens a dialog and focuses its control on mount in the ${mode}`, async ({
+    page,
+  }) => {
+    const view: ComponentNode = {
+      type: "Column",
+      onMount: [
+        { action: "setState", key: "editing", value: true },
+        { action: "focus", targetId: "mount-target" },
+      ],
+      children: [
+        {
+          type: "Dialog",
+          name: "editing",
+          title: "Edit request",
+          children: [
+            { type: "Button", label: "Open editor" },
+            { type: "Button", label: "First dialog control" },
+            { type: "Checkbox", id: "mount-target", label: "Confirm update" },
+          ],
+        },
+      ],
+    };
+    const state = { editing: false };
+
+    if (mode === "CLI preview") {
+      await page.addInitScript(
+        (payload) =>
+          Object.assign(globalThis, { __FASTMCP_PREVIEW__: payload }),
+        { tree: view, state, data: {} },
+      );
+    } else {
+      await page.route("**/", async (route) => {
+        const response = await route.fetch();
+        const html = await response.text();
+        await route.fulfill({
+          response,
+          body: html.replace(
+            "</body>",
+            `<script type="application/json" id="prefab:initial-data">${JSON.stringify({ view, state })}</script></body>`,
+          ),
+        });
+      });
+    }
+
+    await page.goto("/");
+    const dialog = page
+      .locator("[data-prefab-overlay-portal]")
+      .getByRole("dialog", { name: "Edit request" });
+    await expect(
+      dialog.getByRole("checkbox", { name: "Confirm update" }),
+    ).toBeFocused();
+  });
+}
