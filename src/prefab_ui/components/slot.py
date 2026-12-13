@@ -16,6 +16,10 @@ class Slot(ContainerComponent):
     contains a component tree, Slot renders it. When the state key is
     empty, Slot renders its children as fallback content.
 
+    Use `prefab_ui.rx.auto_name_namespace()` when building dynamic content
+    with automatically named inputs. Give each independent fragment a
+    distinct namespace so its generated names have separate state.
+
     Args:
         name: State key containing the component tree to render.
 
