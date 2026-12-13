@@ -26,9 +26,9 @@ class CallTool(Action):
     to the tool function.  Callables are resolved at serialization time
     via the resolver passed to `PrefabApp.to_json(tool_resolver=...)`.
 
-    The resolver may return a plain name string or a `ResolvedTool`
-    carrying the name plus flags (e.g. `unwrap_result`) that the
-    renderer can act on.
+    The resolver returns a `ResolvedTool` with the backend name, optional
+    result unwrapping and, for hosts exposing a dispatcher, a `ToolGateway`.
+    Gateway calls go directly to the dispatcher without a retry.
 
     The tool's return value is available as `$result` in `on_success`
     callbacks.
@@ -59,10 +59,7 @@ class CallTool(Action):
         resolver = get_tool_resolver()
         if resolver is not None:
             ref = self._tool_ref if self._tool_ref is not None else self.tool
-            resolved = resolver(ref)
-            data["tool"] = resolved.name
-            if resolved.unwrap_result:
-                data["unwrapResult"] = True
+            resolver(ref)._apply_to(data)
         return {k: v for k, v in data.items() if v is not None}
 
 

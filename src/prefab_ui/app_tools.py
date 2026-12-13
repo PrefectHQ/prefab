@@ -216,11 +216,9 @@ class AppTool(BaseModel):
             # stay absent, allowing the backend's defaults to take effect.
             action: dict[str, Any] = {
                 "action": "toolCall",
-                "tool": resolved.name,
                 "arguments": "{{ $event }}",
             }
-            if resolved.unwrap_result:
-                action["unwrapResult"] = True
+            resolved._apply_to(action)
             if on_success is not None:
                 action["onSuccess"] = on_success
             if on_error is not None:
