@@ -812,6 +812,11 @@
   {
     "title": "Data Table",
     "category": "Components",
+    "code": "from prefab_ui import PrefabApp\nfrom prefab_ui.actions import Fetch\nfrom prefab_ui.components import Button, Checkbox, DataTable, DataTableColumn\n\norders = [\n    (\"ord_101\", \"Alder\"),\n    (\"ord_102\", \"Dahlia\"),\n    (\"ord_103\", \"Birch\"),\n    (\"ord_104\", \"Cedar\"),\n]\nrows = [\n    {\n        \"order\": name,\n        \"select\": Checkbox(\n            name=f\"selected.{order_id}\", aria_label=f\"Select {name}\"\n        ).to_json(),\n    }\n    for order_id, name in orders\n]\nselection = {order_id: False for order_id, _ in orders}\n\nwith PrefabApp(\n    state={\"orders\": rows, \"selected\": selection},\n    js_pipes={\n        \"selected_ids\": \"(flags) => Object.keys(flags).filter((id) => flags[id])\"\n    },\n) as app:\n    DataTable(\n        columns=[\n            DataTableColumn(key=\"select\", header=\"Select\"),\n            DataTableColumn(key=\"order\", header=\"Order\", sortable=True),\n        ],\n        rows=\"{{ orders }}\",\n        search=True,\n        paginated=True,\n        page_size=2,\n    )\n    Button(\n        \"Archive selected\",\n        on_click=Fetch.post(\"/orders/archive\", body={\"ids\": \"{{ selected | selected_ids }}\"}),\n    )"
+  },
+  {
+    "title": "Data Table",
+    "category": "Components",
     "code": "import pandas as pd\nfrom prefab_ui.components import DataTable, DataTableColumn\n\ndf = pd.DataFrame({\n    \"name\": [\"Arthur Dent\", \"Ford Prefect\", \"Trillian\"],\n    \"score\": [42, 87, 99],\n    \"region\": [\"Earth\", \"Betelgeuse\", \"Earth\"],\n})\n\n# Auto-generate columns from df.columns\nDataTable(rows=df)\n\n# Custom columns — you control headers, sorting, formatting\nDataTable(\n    columns=[\n        DataTableColumn(key=\"name\", header=\"Hitchhiker\", sortable=True),\n        DataTableColumn(key=\"score\", header=\"Score\", align=\"right\", format=\"number\"),\n    ],\n    rows=df,\n)"
   },
   {
@@ -1913,6 +1918,11 @@
     "title": "Python icon=\"python\"",
     "category": "Components",
     "code": "from prefab_ui.components import (\n    Badge,\n    Table,\n    TableBody,\n    TableHead,\n    TableHeader,\n    TableRow,\n    TableCell,\n)\n\nwith Table():\n    with TableHeader():\n        with TableRow():\n            TableHead(\"Name\")\n            TableHead(\"Status\")\n            TableHead(\"Role\")\n    with TableBody():\n        with TableRow():\n            TableCell(\"Alice Johnson\")\n            with TableCell():\n                Badge(\"Active\", variant=\"success\")\n            TableCell(\"Admin\")\n        with TableRow():\n            TableCell(\"Bob Smith\")\n            with TableCell():\n                Badge(\"Inactive\", variant=\"secondary\")\n            TableCell(\"Viewer\")"
+  },
+  {
+    "title": "Table",
+    "category": "Components",
+    "code": "from prefab_ui.components import (\n    Checkbox,\n    Table,\n    TableBody,\n    TableCell,\n    TableHead,\n    TableHeader,\n    TableRow,\n)\n\nwith Table():\n    with TableHeader():\n        with TableRow():\n            TableHead(\"Select\")\n            TableHead(\"Order\")\n    with TableBody():\n        for order_id, name in orders:\n            with TableRow():\n                with TableCell():\n                    Checkbox(name=f\"selected.{order_id}\", aria_label=f\"Select {name}\")\n                TableCell(name)"
   },
   {
     "title": "Python icon=\"python\"",

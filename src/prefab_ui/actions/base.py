@@ -41,7 +41,7 @@ class Action(BaseModel):
     @model_serializer(mode="wrap")
     def _serialize_rx(self, handler: Any) -> dict[str, Any]:
         """Resolve any Rx values to `{{ }}` strings at serialization time."""
-        return _coerce_rx(handler(self))  # type: ignore[return-value]  # ty:ignore[invalid-return-type]
+        return _coerce_rx(handler(self))  # type: ignore[return-value]  # ty:ignore[invalid-explicit-return]
 
     def __or__(self, other: Action) -> _ActionChain:
         """Chain this action with another action."""

@@ -91,7 +91,7 @@ class ChoiceCard(Field):
     """
 
     # Pydantic subclasses specialize the wire discriminator, not mutable state.
-    type: Literal["ChoiceCard"] = "ChoiceCard"  # ty: ignore[invalid-attribute-override]
+    type: Literal["ChoiceCard"] = "ChoiceCard"  # ty: ignore[incompatible-attribute-override]
 
 
 class FieldTitle(Component):

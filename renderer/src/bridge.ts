@@ -199,9 +199,18 @@ export const bridge: Bridge = {
   hostContext: null,
 
   connect(transport) {
+    const modes = document
+      .querySelector<HTMLMetaElement>('meta[name="prefab-display-modes"]')
+      ?.content.split(",")
+      .filter(
+        (mode) => mode === "inline" || mode === "fullscreen" || mode === "pip",
+      );
     const app = new App(
       { name: "Prefab", version: "1.0.0" },
-      { tools: { listChanged: true } },
+      {
+        tools: { listChanged: true },
+        ...(modes?.length ? { availableDisplayModes: modes } : {}),
+      },
     );
     const tools = new AppTools(app);
     this.tools = tools;
