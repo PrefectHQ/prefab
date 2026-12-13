@@ -28,6 +28,8 @@ from prefab_ui.actions.fetch import Fetch
 from prefab_ui.actions.file import OpenFilePicker
 from prefab_ui.actions.mcp import (
     CallTool,
+    DownloadFile,
+    ReadResource,
     RequestDisplayMode,
     SendMessage,
     UpdateContext,
@@ -146,6 +148,7 @@ def _minimal_value(field_info: FieldInfo, field_name: str) -> Any:
 # Extra kwargs needed to construct a valid minimal instance when defaults
 # alone are insufficient (e.g., Embed requires at least one of url/html).
 _MINIMAL_OVERRIDES: dict[str, dict[str, Any]] = {
+    "DownloadFile": {"data": "aGk="},
     "Embed": {"url": "https://example.com"},
 }
 
@@ -209,6 +212,8 @@ def discover_actions() -> dict[str, type[Action]]:
         CallHandler,
         InvokeAppTool,
         CallTool,
+        DownloadFile,
+        ReadResource,
         RequestDisplayMode,
         SendMessage,
         UpdateContext,

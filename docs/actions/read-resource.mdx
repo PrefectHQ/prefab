@@ -1,0 +1,24 @@
+---
+title: Read Resource
+sidebarTitle: "MCP: Read Resource"
+description: Read an MCP resource through the host and use its content blocks in an action callback.
+icon: file
+---
+
+`ReadResource` asks the MCP host to read a URI on the connected server. The host must support `serverResources`. Use `on_error` for hosts without that capability, missing resources, or denied requests.
+
+```python
+from prefab_ui.actions import ReadResource, SetState, ShowToast
+from prefab_ui.components import Button
+
+Button(
+    "Load notes",
+    on_click=ReadResource(
+        "notes://projects/{{ project_id }}",
+        on_success=SetState("notes", "{{ $result.0.text }}"),
+        on_error=ShowToast("Could not load notes", variant="error"),
+    ),
+)
+```
+
+The server in this example returns one text block. To keep every block, store `{{ $result }}` instead. Each block carries a URI and either text or a base64 blob. You can pass a blob to [DownloadFile](/actions/download-file).

@@ -89,7 +89,7 @@ from prefab_ui.components.control_flow import ForEach, If, Elif, Else
 
 # Actions
 from prefab_ui.actions import SetState, ToggleState, ShowToast, OpenLink
-from prefab_ui.actions.mcp import CallTool, SendMessage, UpdateContext
+from prefab_ui.actions.mcp import CallTool, DownloadFile, ReadResource, SendMessage, UpdateContext
 ```
 
 **Never import from `prefab_ui` directly** except `PrefabApp` via
@@ -278,6 +278,10 @@ ShowToast("Done!", variant="success")
 OpenLink("https://example.com")
 
 # MCP round-trip
+ReadResource("report://latest", on_success=SetState("parts", "{{ $result }}"))
+CallTool("make_pdf", on_success=DownloadFile(
+    filename="report.pdf", mime_type="application/pdf", data="{{ $result.pdf }}"
+))
 CallTool("search", arguments={"q": "{{ query }}"}, result_key="results")
 SendMessage("Summarize {{ item }}")
 UpdateContext(content="User selected {{ item }}")
@@ -293,6 +297,10 @@ Button(
 # Explicit lists remain supported
 Button("Reset", on_click=[SetState("count", 0), ShowToast("Reset")])
 ```
+
+`ReadResource` returns the full list of content blocks. `DownloadFile` takes
+one of base64 `data` or an HTTPS `url`. Both require a supporting MCP host.
+Use `on_error` to handle unsupported hosts or a declined download.
 
 ### App-provided tools
 

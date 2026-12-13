@@ -1,0 +1,27 @@
+---
+title: ReadResource
+description: JSON Schema for the ReadResource action.
+---
+
+Read an MCP resource through the host.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "action": {
+      "const": "readResource",
+      "default": "readResource",
+      "type": "string"
+    },
+    "uri": {
+      "description": "MCP resource URI to read.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "action",
+    "uri"
+  ]
+}
+```
