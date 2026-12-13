@@ -120,6 +120,7 @@ import { Video, Audio } from "./media";
 import { PrefabMetric } from "./metric";
 import { Ring } from "./ring";
 import { Condition, ForEach, Slot } from "./control-flow";
+import { PrefabTree } from "./tree";
 import { PrefabDataTable } from "./data-display";
 import {
   PrefabTabs,
@@ -235,6 +236,7 @@ export const REGISTRY: Record<string, ComponentType<any>> = {
 
   // DataTable (wrapper around @tanstack/react-table)
   DataTable: PrefabDataTable,
+  Tree: PrefabTree,
 
   // Metric/KPI display
   Metric: PrefabMetric,

@@ -23,6 +23,7 @@ export const STATEFUL_TYPES = new Set([
   "Select",
   "RadioGroup",
   "Combobox",
+  "Tree",
   "Tabs",
   "Pages",
 ]);

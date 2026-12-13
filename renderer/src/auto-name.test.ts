@@ -91,6 +91,7 @@ describe("STATEFUL_TYPES", () => {
       "Select",
       "RadioGroup",
       "Combobox",
+      "Tree",
       "Tabs",
       "Pages",
     ];
