@@ -12,24 +12,11 @@
 
 import type { App } from "@modelcontextprotocol/ext-apps";
 import type { AccessibleNameProps } from "./accessibility";
-import React, { useContext, useEffect, useRef, type ReactNode } from "react";
+import React, { useContext, useRef, type ReactNode } from "react";
 import { applyFieldState, FieldContext } from "./field-context";
 import { FocusScope, useFocusTarget } from "./focus-scope";
 
-/** Fire an action callback once on mount. Renders children transparently. */
-function MountEffect({
-  onMount,
-  children,
-}: {
-  onMount: () => void;
-  children: ReactNode;
-}) {
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    onMount();
-  }, []);
-  return <>{children}</>;
-}
+import { MountEffect } from "./mount-effect";
 import { REGISTRY } from "./components/registry";
 import { interpolateProps, interpolateString } from "./interpolation";
 import type { StateStore } from "./state";
