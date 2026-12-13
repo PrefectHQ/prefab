@@ -535,6 +535,11 @@
     "code": "from prefab_ui.components.charts import BarChart, ChartSeries\n\ndata = [\n    {\"month\": \"Jan\", \"desktop\": 186, \"mobile\": 80},\n    {\"month\": \"Feb\", \"desktop\": 305, \"mobile\": 200},\n    {\"month\": \"Mar\", \"desktop\": 237, \"mobile\": 120},\n]\n\nBarChart(\n    data=data,\n    series=[\n        ChartSeries(data_key=\"desktop\", label=\"Desktop\"),\n        ChartSeries(data_key=\"mobile\", label=\"Mobile\"),\n    ],\n    x_axis=\"month\",\n)"
   },
   {
+    "title": "icon=\"python\"",
+    "category": "Components",
+    "code": "from prefab_ui.components.charts import BarChart\n\nBarChart(data={\n    \"product\": [\"A\", \"B\", \"C\"],\n    \"revenue\": [100, 200, 150],\n    \"cost\": [80, 120, 90],\n})"
+  },
+  {
     "title": "Charts",
     "category": "Components",
     "code": "from prefab_ui.components.charts import ChartSeries\n\nChartSeries(data_key=\"revenue\", label=\"Revenue\", color=\"var(--chart-1)\")"

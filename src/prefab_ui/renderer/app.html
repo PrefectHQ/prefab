@@ -6654,6 +6654,24 @@ __all__ = [
     "defer",
     "insert",
 ]
+`,"prefab_ui/components/_tabular.py":`"""Duck-typed DataFrame conversion for tabular components."""
+
+from __future__ import annotations
+
+from typing import Any
+
+
+def _dataframe_records(
+    data: Any,
+) -> tuple[list[dict[Any, Any]], list[object]] | None:
+    """Return row records and column labels from a pandas- or Polars-like frame."""
+    if not hasattr(data, "columns"):
+        return None
+    if callable(to_dicts := getattr(data, "to_dicts", None)):
+        return to_dicts(), list(data.columns)
+    if callable(to_dict := getattr(data, "to_dict", None)):
+        return to_dict(orient="records"), list(data.columns)
+    return None
 `,"prefab_ui/components/accordion.py":`"""Accordion component for collapsible content sections.
 
 **Example:**
@@ -8178,6 +8196,135 @@ __all__ = [
     "SparklineVariant",
     "WaterfallChart",
 ]
+`,"prefab_ui/components/charts/_data.py":`"""Normalize and infer Python input for charts that share a category axis."""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Mapping, Sequence
+from datetime import date, time
+from decimal import Decimal
+from numbers import Integral, Real
+from typing import Any
+
+from prefab_ui.components._tabular import _dataframe_records
+
+
+def _column_names(labels: Sequence[object]) -> list[str]:
+    names = [str(label) for label in labels]
+    if len(set(names)) != len(names):
+        raise ValueError("Chart column names must be unique when converted to strings")
+    return names
+
+
+def _column_records(data: Mapping[object, Any]) -> list[dict[object, Any]]:
+    columns = list(data.values())
+    if any(
+        not isinstance(column, Sequence) or isinstance(column, (str, bytes))
+        for column in columns
+    ):
+        raise ValueError("Chart column data must map column names to sequences")
+    if len({len(column) for column in columns}) > 1:
+        raise ValueError("Chart columns must all have the same length")
+    return [
+        dict(zip(data, values, strict=True)) for values in zip(*columns, strict=True)
+    ]
+
+
+def _chart_value(value: Any) -> Any:
+    """Convert common tabular scalars to JSON-friendly chart values."""
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, Integral):
+        return int(value)
+    if isinstance(value, Decimal):
+        return _chart_value(float(value)) if value.is_finite() else None
+    if isinstance(value, Real):
+        number = float(value)
+        return number if math.isfinite(number) else None
+    if isinstance(value, (date, time)):
+        # Pandas NaT is datetime-like and compares unequal to itself.
+        return value.isoformat() if value == value else None
+    return value
+
+
+def _infer_columns(
+    rows: list[dict[str, Any]], columns: list[str]
+) -> tuple[list[str], list[str]]:
+    categories: list[str] = []
+    numeric: list[str] = []
+    for column in columns:
+        values = (row.get(column) for row in rows)
+        types = {type(value) for value in values if value is not None}
+        if types and all(issubclass(kind, str) for kind in types):
+            categories.append(column)
+        elif types and types <= {int, float}:
+            numeric.append(column)
+    return categories, numeric
+
+
+def _prepare_chart_data(options: Any) -> Any:
+    if not isinstance(options, dict):
+        return options
+
+    data = options.get("data")
+    infer_series = "series" not in options
+    axis_key = "xAxis" if "xAxis" in options else "x_axis"
+    axis = options.get(axis_key)
+    infer_axis = axis_key not in options
+
+    frame = _dataframe_records(data)
+    if frame is not None:
+        rows, labels = frame
+    elif isinstance(data, Mapping):
+        rows, labels = _column_records(data), list(data)
+    elif (
+        infer_series
+        and isinstance(data, list)
+        and all(isinstance(row, dict) for row in data)
+    ):
+        rows = data
+        labels = list(dict.fromkeys(key for row in rows for key in row))
+    else:
+        # Keep the established behavior for configured row lists and Rx data.
+        return options
+
+    columns = _column_names(labels)
+    rows = [
+        {str(key): _chart_value(value) for key, value in row.items()} for row in rows
+    ]
+    index = getattr(data, "index", None) if frame is not None else None
+    index_name = getattr(index, "name", None)
+    if (
+        index is not None
+        and index_name is not None
+        and getattr(index, "nlevels", 1) == 1
+    ):
+        index_key = str(index_name)
+        if index_key not in columns and (infer_axis or axis == index_key):
+            for row, label in zip(rows, index, strict=True):
+                row[index_key] = _chart_value(label)
+            axis = index_key
+
+    result = {**options, "data": rows}
+    if infer_series or (infer_axis and axis is None):
+        categories, numeric = _infer_columns(rows, columns)
+        if infer_axis and axis is None and columns:
+            if categories:
+                axis = categories[0]
+            elif len(columns) > 1 or columns[0] not in numeric:
+                axis = columns[0]
+        if infer_series:
+            series = [{"dataKey": column} for column in numeric if column != axis]
+            if not series and rows:
+                raise ValueError(
+                    "Cannot infer chart series without numeric value columns; "
+                    "pass series explicitly"
+                )
+            result["series"] = series
+    if infer_axis and axis is not None:
+        result["x_axis"] = axis
+    return result
 `,"prefab_ui/components/charts/_shared.py":`"""Shared helpers and types used across chart components."""
 
 from __future__ import annotations
@@ -8229,9 +8376,10 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from prefab_ui.components.base import Component
+from prefab_ui.components.charts._data import _prepare_chart_data
 from prefab_ui.components.charts._shared import (
     ChartSeries,
     ChartValueFormat,
@@ -8240,7 +8388,14 @@ from prefab_ui.components.charts._shared import (
 from prefab_ui.rx import RxStr
 
 
-class BarChart(Component):
+class _InferableChart(Component):
+    @model_validator(mode="before")
+    @classmethod
+    def _normalize_data(cls, value: Any) -> Any:
+        return _prepare_chart_data(value)
+
+
+class BarChart(_InferableChart):
     """Bar chart with one or more series.
 
     Each series is a \`ChartSeries(data_key=..., label=..., color=...)\`
@@ -8248,9 +8403,9 @@ class BarChart(Component):
     field in each data row to plot.
 
     Args:
-        data: Row data or reactive interpolation reference.
-        series: Series to render as bars.
-        x_axis: Data key for x-axis labels.
+        data: Row records, column sequences, a DataFrame, or a reactive reference.
+        series: Series to render as bars. Omit to infer numeric columns from literal data.
+        x_axis: Key for category labels. Inferred for a DataFrame, column data, or inferred series.
         x_axis_label: Human-readable title for the category axis.
         y_axis_label: Human-readable value-axis title, hidden when \`show_y_axis=False\`.
         height: Chart height in pixels, or a reactive expression resolving to pixels.
@@ -8337,17 +8492,17 @@ class BarChart(Component):
         super().model_post_init(__context)
 
 
-class LineChart(Component):
+class LineChart(_InferableChart):
     """Line chart with one or more series.
 
     Series are defined with \`ChartSeries\` from
     \`prefab_ui.components.charts\`.
 
     Args:
-        data: Row data or reactive interpolation reference.
+        data: Row records, column sequences, a DataFrame, or a reactive reference.
         series: Series to render as lines, or a sole \`{{ ... }}\` template
-            (e.g. a visibility-filtered list from state).
-        x_axis: Data key for x-axis labels.
+            (e.g. a visibility-filtered list from state). Omit to infer numeric columns from literal data.
+        x_axis: Key for category labels. Inferred for a DataFrame, column data, or inferred series.
         x_axis_label: Human-readable title for the category axis.
         y_axis_label: Human-readable value-axis title, hidden when \`show_y_axis=False\`.
         height: Chart height in pixels, or a reactive expression resolving to pixels.
@@ -8433,16 +8588,16 @@ class LineChart(Component):
         super().model_post_init(__context)
 
 
-class AreaChart(Component):
+class AreaChart(_InferableChart):
     """Area chart with one or more series.
 
     Series are defined with \`ChartSeries\` from
     \`prefab_ui.components.charts\`.
 
     Args:
-        data: Row data or reactive interpolation reference.
-        series: Series to render as areas.
-        x_axis: Data key for x-axis labels.
+        data: Row records, column sequences, a DataFrame, or a reactive reference.
+        series: Series to render as areas. Omit to infer numeric columns from literal data.
+        x_axis: Key for category labels. Inferred for a DataFrame, column data, or inferred series.
         height: Chart height in pixels, or a reactive expression resolving to pixels.
         stacked: Stack areas instead of overlaying.
         curve: Line interpolation style ("linear", "smooth", or "step").
@@ -9810,6 +9965,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field, model_validator
 
 from prefab_ui.actions import Action
+from prefab_ui.components._tabular import _dataframe_records
 from prefab_ui.components.base import Component, _merge_css_classes
 from prefab_ui.rx import Rx, RxStr
 
@@ -9977,16 +10133,16 @@ class DataTable(Component):
             return data
         if rows is None or isinstance(rows, (str, Rx)):
             return data
-        if hasattr(rows, "columns") and hasattr(rows, "to_dict"):
-            if hasattr(rows, "to_dicts"):
-                data["rows"] = rows.to_dicts()
-            else:
-                data["rows"] = rows.to_dict(orient="records")
-            if not data.get("columns"):
-                data["columns"] = [
-                    {"key": str(col), "header": str(col)} for col in rows.columns
-                ]
-        return data
+        frame = _dataframe_records(rows)
+        if frame is None:
+            return data
+        records, columns = frame
+        result = {**data, "rows": records}
+        if not result.get("columns"):
+            result["columns"] = [
+                {"key": str(col), "header": str(col)} for col in columns
+            ]
+        return result
 
     columns: list[DataTableColumn] = Field(description="Column definitions")
     rows: list[dict[str, Any] | ExpandableRow] | str | Rx = Field(

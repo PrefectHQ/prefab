@@ -14,6 +14,22 @@ expression resolving to a pixel count. For example, inside `ForEach` use
 `height=ITEM.length() * 30 + 60` to size a horizontal BarChart to its rows
 (`from prefab_ui.rx import ITEM`). Heights update when the bound data changes.
 
+## Charts from tables
+
+Pass a pandas or Polars DataFrame, a dict of equal-length column sequences,
+or a list of row dicts to `BarChart`, `LineChart`, or `AreaChart`. Omit `series`
+to infer numeric series. The category axis defaults to a named pandas index,
+then the first text or date column, then the first column. A lone numeric
+column plots without category labels. Use `x_axis` and `series` for overrides.
+
+```python
+from prefab_ui.components.charts import BarChart
+
+BarChart(data={"month": ["Jan", "Feb"], "revenue": [100, 200]})
+```
+
+Supply `series` when `data` is a reactive reference.
+
 ## ChartSeries
 
 ```python
