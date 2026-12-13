@@ -141,3 +141,27 @@ test("exposes visible errors on the focusable checkbox and keeps form data and l
     );
   expect(formNames).toEqual(["accepted", "updates"]);
 });
+
+test("registering field errors preserves unnamed controls' state keys", async ({
+  page,
+}) => {
+  await show(page, {
+    type: "Column",
+    children: [
+      {
+        type: "Field",
+        invalid: true,
+        children: [
+          { type: "Input", placeholder: "Company" },
+          { type: "FieldError", content: "Company is required" },
+        ],
+      },
+      { type: "Text", content: "Company: {{ input_1 }}" },
+    ],
+  });
+  const input = page.getByPlaceholder("Company");
+  await expect(input).toHaveAccessibleDescription("Company is required");
+  await input.fill("Acme");
+  await expect(page.getByText("Company: Acme", { exact: true })).toBeVisible();
+  await expect(input).toHaveValue("Acme");
+});

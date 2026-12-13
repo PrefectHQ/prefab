@@ -27,31 +27,22 @@ export const STATEFUL_TYPES = new Set([
   "Pages",
 ]);
 
-/** Counter for auto-generated component names, reset per RenderTree call. */
-let _autoNameCounter = 0;
+/** Each RenderTree pass gets a fresh allocator. Context-only updates and
+ * StrictMode render the same control again without consuming another name. */
+export class AutoNames {
+  private readonly indices = new Map<string, number>();
 
-/**
- * Reset the auto-name counter. Called at the start of each RenderTree pass.
- */
-export function resetAutoNameCounter(): void {
-  _autoNameCounter = 0;
-}
-
-/**
- * Auto-assign a name to a stateful component if it doesn't already have one.
- * Mutates `props` in place and returns the (possibly generated) name.
- * Returns `undefined` for non-stateful types or when a name already exists.
- */
-export function autoAssignName(
-  type: string,
-  props: Record<string, unknown>,
-): string | undefined {
-  if (STATEFUL_TYPES.has(type) && !("name" in props)) {
-    const name = `${type.toLowerCase()}_${++_autoNameCounter}`;
+  assign(type: string, props: Record<string, unknown>, id: string) {
+    if (!STATEFUL_TYPES.has(type) || "name" in props) return;
+    let index = this.indices.get(id);
+    if (index === undefined) {
+      index = this.indices.size + 1;
+      this.indices.set(id, index);
+    }
+    const name = `${type.toLowerCase()}_${index}`;
     props.name = name;
     return name;
   }
-  return undefined;
 }
 
 /**
