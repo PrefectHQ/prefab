@@ -303,6 +303,25 @@ class TestErrors:
         with pytest.raises(RuntimeError, match="must assign"):
             await sandbox.run("x = 42")
 
+    async def test_validation_error_keeps_full_message(self, sandbox: Sandbox):
+        """A multi-line ValidationError keeps its type, field, and reason (#560).
+
+        The old behaviour returned only the last line of the traceback,
+        which for a pydantic ValidationError is just the docs URL.
+        """
+        with pytest.raises(RuntimeError) as excinfo:
+            await sandbox.run("""
+from prefab_ui.components import Grid, Text
+with Grid(columns={"default": 1, "lg": [2, 1]}):
+    Text("a")
+    Text("b")
+""")
+        error = str(excinfo.value)
+        assert "ValidationError" in error
+        assert "columns" in error
+        assert "Input should be a valid integer" in error
+        assert not error.strip().startswith("For further information visit")
+
     async def test_error_does_not_kill_sandbox(self, sandbox: Sandbox):
         """After an error, the sandbox still works for the next call."""
         with pytest.raises(RuntimeError):
