@@ -277,6 +277,7 @@ and its outer list continues. App tools propagate nested callback failures.
 SetState("count", "{{ count + 1 }}")
 ToggleState("showAdvanced")
 ShowToast("Done!", variant="success")
+Focus("reason")  # Move focus to the component with id="reason"
 OpenLink("https://example.com")
 
 # MCP round-trip

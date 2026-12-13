@@ -85,6 +85,11 @@
     "code": "from prefab_ui.components import Button\nfrom prefab_ui.actions import Fetch, SetState\nfrom prefab_ui.rx import RESULT, Rx\n\nquery = Rx(\"query\")\n\nButton(\n    \"Submit\",\n    on_click=[\n        SetState(\"loading\", True),\n        Fetch.post(\n            \"/api/submit\",\n            body={\"q\": query},\n            on_success=SetState(\"result\", RESULT),\n        ),\n        SetState(\"loading\", False),\n    ],\n)"
   },
   {
+    "title": "Focus",
+    "category": "Actions",
+    "code": "from prefab_ui.actions import Focus, SetState\nfrom prefab_ui.components import Button, Column, Field, FieldError, Label, Textarea\nfrom prefab_ui.rx import Rx\n\nshow_error = Rx(\"show_reason_error\")\n\nwith Column() as view:\n    with Field(invalid=show_error):\n        Label(\"Reason\", for_id=\"reason\")\n        Textarea(name=\"reason\", id=\"reason\")\n        FieldError(\"Enter a reason before submitting.\")\n\n    Button(\"Show validation error\", on_click=SetState(\"show_reason_error\", True) | Focus(\"reason\"))"
+  },
+  {
     "title": "Python icon=\"python\"",
     "category": "Actions",
     "code": "from prefab_ui.components import Button\nfrom prefab_ui.actions import OpenFilePicker\n\nButton(\"Upload File\", on_click=OpenFilePicker())"

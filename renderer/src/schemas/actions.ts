@@ -107,6 +107,12 @@ export const closeOverlaySchema = z.object({
   ...actionCallbacks,
 });
 
+export const focusSchema = z.object({
+  action: z.literal("focus"),
+  targetId: z.string().min(1),
+  ...actionCallbacks,
+});
+
 export const openFilePickerSchema = z.object({
   action: z.literal("openFilePicker"),
   accept: z.string().optional(),
@@ -159,6 +165,7 @@ export const actionSchema = z.discriminatedUnion("action", [
   popStateSchema,
   showToastSchema,
   closeOverlaySchema,
+  focusSchema,
   openFilePickerSchema,
   fetchSchema,
   setIntervalSchema,
@@ -182,6 +189,7 @@ export const HANDLED_ACTIONS = new Set([
   "popState",
   "showToast",
   "closeOverlay",
+  "focus",
   "openFilePicker",
   "fetch",
   "setInterval",
@@ -205,6 +213,7 @@ export const ACTION_SCHEMA_REGISTRY: Record<string, z.ZodType> = {
   popState: popStateSchema,
   showToast: showToastSchema,
   closeOverlay: closeOverlaySchema,
+  focus: focusSchema,
   openFilePicker: openFilePickerSchema,
   fetch: fetchSchema,
   setInterval: setIntervalSchema,

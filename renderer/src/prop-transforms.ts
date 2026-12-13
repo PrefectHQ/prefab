@@ -10,6 +10,7 @@
 import type { App } from "@modelcontextprotocol/ext-apps";
 import { executeActions, type ActionSpec } from "./actions";
 import type { StateStore } from "./state";
+import type { FocusTarget } from "./focus-scope";
 import type { OverlayCloseFn } from "./overlay-context";
 import type { ComponentNode } from "./renderer";
 import { interpolateProps } from "./interpolation";
@@ -69,6 +70,7 @@ export function bindActions(
   state: StateStore,
   scope: Record<string, unknown>,
   overlayClose?: OverlayCloseFn,
+  focusTarget?: FocusTarget,
 ): Record<string, unknown> {
   const bound = { ...props };
 
@@ -126,6 +128,8 @@ export function bindActions(
         undefined,
         scope,
         overlayClose,
+        undefined,
+        { focusTarget },
       );
     };
   }

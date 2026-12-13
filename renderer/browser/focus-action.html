@@ -1,0 +1,40 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Focus action scope</title>
+<input id="editor-control" placeholder="Outside the app" />
+<div id="preview" style="width: 480px"></div>
+<script type="module">
+  import { mountPreview } from "/src/embed.tsx";
+
+  mountPreview(
+    document.querySelector("#preview"),
+    JSON.stringify({
+      state: { editing: false },
+      view: {
+        type: "Div",
+        cssClass: "pf-app-root",
+        children: [
+          { type: "Progress", value: 50, ariaLabel: "Progress" },
+          {
+            type: "Button",
+            label: "Open editor",
+            onClick: [
+              { action: "setState", key: "editing", value: true },
+              { action: "focus", targetId: "editor-control" },
+            ],
+          },
+          {
+            type: "Dialog",
+            name: "editing",
+            title: "Editor",
+            children: [
+              { type: "Button", label: "Open from trigger" },
+              { type: "Button", label: "First dialog control" },
+              { type: "Checkbox", id: "editor-control", label: "Accept update" },
+            ],
+          },
+        ],
+      },
+    }),
+  );
+</script>

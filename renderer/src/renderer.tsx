@@ -12,23 +12,11 @@
 
 import type { App } from "@modelcontextprotocol/ext-apps";
 import type { AccessibleNameProps } from "./accessibility";
-import React, { useContext, useEffect, useRef, type ReactNode } from "react";
+import React, { useContext, useRef, type ReactNode } from "react";
 import { applyFieldState, FieldContext } from "./field-context";
+import { FocusScope, useFocusTarget } from "./focus-scope";
 
-/** Fire an action callback once on mount. Renders children transparently. */
-function MountEffect({
-  onMount,
-  children,
-}: {
-  onMount: () => void;
-  children: ReactNode;
-}) {
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    onMount();
-  }, []);
-  return <>{children}</>;
-}
+import { MountEffect } from "./mount-effect";
 import { REGISTRY } from "./components/registry";
 import { interpolateProps, interpolateString } from "./interpolation";
 import type { StateStore } from "./state";
@@ -83,6 +71,7 @@ export function RenderNode({
   const field = useContext(FieldContext);
   const names = useContext(AutoNameContext);
   const controlId = React.useId();
+  const focusTarget = useFocusTarget();
 
   // $ref resolution: inline a defined template before any other processing
   if ("$ref" in node && typeof node["$ref"] === "string") {
@@ -178,7 +167,14 @@ export function RenderNode({
   // bindActions captures the current scope so action execution can
   // resolve both scope vars ($index, $item) and event vars ($event).
   const withActions = { ...interpolated, ...rawActionSpecs };
-  const bound = bindActions(withActions, app, state, scope, overlayClose);
+  const bound = bindActions(
+    withActions,
+    app,
+    state,
+    scope,
+    overlayClose,
+    focusTarget,
+  );
 
   // Map Python prop names to React/shadcn prop names
   const mapped = mapProps(type, bound);
@@ -726,7 +722,9 @@ export function RenderTree({
     <StateContext.Provider value={state}>
       <AutoNameContext.Provider value={new AutoNames()}>
         <RenderProvider renderNode={renderNodeFn}>
-          <RenderNode node={tree} scope={scope} state={state} app={app} />
+          <FocusScope>
+            <RenderNode node={tree} scope={scope} state={state} app={app} />
+          </FocusScope>
         </RenderProvider>
       </AutoNameContext.Provider>
     </StateContext.Provider>
