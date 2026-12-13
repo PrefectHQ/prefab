@@ -41,11 +41,29 @@ from prefab_ui.renderer import (
 from prefab_ui.rx import _sanitize_floats
 from prefab_ui.themes import Theme
 
-__all__ = ["AppTool", "PrefabApp", "ResolvedTool"]
+__all__ = ["AppTool", "PrefabApp", "ResolvedTool", "ToolGateway"]
 
 PROTOCOL_VERSION = "0.3"
 
 # ── Tool Resolver ─────────────────────────────────────────────────────
+
+
+@dataclasses.dataclass(frozen=True)
+class ToolGateway:
+    """A host-visible tool that accepts a backend tool ID and its arguments."""
+
+    name: str
+    tool_id_param: str = "tool_id"
+    arguments_param: str = "arguments"
+
+    def __post_init__(self) -> None:
+        if not all(
+            part.strip()
+            for part in (self.name, self.tool_id_param, self.arguments_param)
+        ):
+            raise ValueError("Gateway and parameter names cannot be empty")
+        if self.tool_id_param == self.arguments_param:
+            raise ValueError("Gateway parameter names must be distinct")
 
 
 @dataclasses.dataclass(frozen=True)
@@ -57,6 +75,8 @@ class ResolvedTool:
     definitions. `description` and `input_schema` come from that registration.
     These metadata fields are optional for ordinary CallTool resolution.
     `unwrap_result` controls extraction of wrapped backend return values.
+    If `call_via` is set, the host calls that gateway once with `name`
+    as the backend tool ID and the original arguments nested alongside it.
     """
 
     name: str
@@ -64,6 +84,19 @@ class ResolvedTool:
     local_name: str | None = None
     description: str | None = None
     input_schema: dict[str, Any] | None = None
+    call_via: ToolGateway | None = None
+
+    def _apply_to(self, action: dict[str, Any]) -> None:
+        """Compile one normal toolCall for both CallTool and callable AppTool."""
+        gateway = self.call_via
+        action["tool"] = gateway.name if gateway else self.name
+        if gateway:
+            action["arguments"] = {
+                gateway.tool_id_param: self.name,
+                gateway.arguments_param: action.get("arguments", {}),
+            }
+        if self.unwrap_result:
+            action["unwrapResult"] = True
 
 
 _tool_resolver: ContextVar[Callable[[Any], ResolvedTool] | None] = ContextVar(

@@ -58,7 +58,7 @@ Text(f"Hello {STATE.name}, {STATE.count} items")  # {{ 'Hello ' + name + ', ' + 
 
 ## STATE
 
-For keys defined elsewhere (e.g. by `result_key` on `CallTool`):
+For keys defined elsewhere (e.g. by `SetState` in a `CallTool` success callback):
 
 ```python
 from prefab_ui.components import STATE

@@ -22,7 +22,7 @@ This skill covers patterns and layout. For component-specific API details
 from prefab_ui.app import PrefabApp
 from prefab_ui.components import Column, Heading, Input, Button, Badge
 from prefab_ui.components.control_flow import If
-from prefab_ui.actions import ShowToast
+from prefab_ui.actions import SetState, ShowToast
 from prefab_ui.actions.mcp import CallTool
 
 with PrefabApp(state={"query": "", "results": []}) as app:
@@ -34,7 +34,7 @@ with PrefabApp(state={"query": "", "results": []}) as app:
             on_click=CallTool(
                 "search_users",
                 arguments={"q": "{{ query }}"},
-                result_key="results",
+                on_success=SetState("results", "{{ $result }}"),
                 on_error=ShowToast("{{ $error }}", variant="error"),
             ),
         )
@@ -46,7 +46,7 @@ with PrefabApp(state={"query": "", "results": []}) as app:
 2. Container components (`Column`, `Card`, etc.) use `with` blocks
 3. `state=` takes a plain dict of initial client-side state
 4. `{{ key }}` templates resolve against state at render time
-5. Actions like `CallTool` call server tools; `result_key` writes results into state
+5. Actions like `CallTool` call server tools; use `on_success=SetState("results", "{{ $result }}")` to store the result
 
 Always pass state as a plain dict: `PrefabApp(state={"count": 0})`.
 
@@ -285,7 +285,8 @@ ReadResource("report://latest", on_success=SetState("parts", "{{ $result }}"))
 CallTool("make_pdf", on_success=DownloadFile(
     filename="report.pdf", mime_type="application/pdf", data="{{ $result.pdf }}"
 ))
-CallTool("search", arguments={"q": "{{ query }}"}, result_key="results")
+
+CallTool("search", arguments={"q": "{{ query }}"}, on_success=SetState("results", "{{ $result }}"))
 SendMessage("Summarize {{ item }}")
 UpdateContext(content="User selected {{ item }}")
 
@@ -293,7 +294,7 @@ UpdateContext(content="User selected {{ item }}")
 Button(
     "Save",
     on_click=SetState("loading", True)
-    | CallTool("save", result_key="saved")
+    | CallTool("save", on_success=SetState("saved", "{{ $result }}"), on_error=SetState("loading", False))
     | SetState("loading", False),
 )
 
@@ -304,6 +305,11 @@ Button("Reset", on_click=[SetState("count", 0), ShowToast("Reset")])
 `ReadResource` returns the full list of content blocks. `DownloadFile` takes
 one of base64 `data` or an HTTPS `url`. Both require a supporting MCP host.
 Use `on_error` to handle unsupported hosts or a declined download.
+
+When a host exposes only a gateway, a serializer can return
+`ResolvedTool("contacts/save", call_via=ToolGateway("execute"))` from
+`tool_resolver` (both types live in `prefab_ui.app`). This emits one call
+with nested `tool_id` and `arguments`. Do not retry a failed submit.
 
 ### App-provided tools
 

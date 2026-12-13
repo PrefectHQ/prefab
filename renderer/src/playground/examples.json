@@ -50,6 +50,11 @@
     "code": "from fastmcp import FastMCP, FastMCPApp\nfrom prefab_ui.actions import SetState\nfrom prefab_ui.actions.mcp import CallTool\nfrom prefab_ui.rx import RESULT\n\napp = FastMCPApp(\"My App\")\n\n@app.tool()\ndef search(q: str) -> list[dict]:\n    return [{\"name\": \"Arthur\"}, {\"name\": \"Ford\"}]\n\n@app.ui()\ndef browse():\n    # Function reference — resolved automatically\n    Button(\"Search\", on_click=CallTool(\n        search,\n        arguments={\"q\": \"{{ query }}\"},\n        on_success=SetState(\"results\", RESULT),\n    ))"
   },
   {
+    "title": "Call Tool",
+    "category": "Actions",
+    "code": "from prefab_ui.app import PrefabApp, ResolvedTool, ToolGateway\n\napp = PrefabApp(view=Button(\n    \"Save\",\n    on_click=CallTool(\"save\", arguments={\"name\": \"{{ name }}\"}),\n))\nwire = app.to_json(tool_resolver=lambda name: ResolvedTool(\n    name=f\"contacts/{name}\", call_via=ToolGateway(\"execute\"),\n))"
+  },
+  {
     "title": "Download File",
     "category": "Actions",
     "code": "from prefab_ui.actions import CallTool, DownloadFile, ShowToast\nfrom prefab_ui.components import Button\n\nButton(\n    \"Save report\",\n    on_click=CallTool(\n        \"make_report\",\n        on_success=DownloadFile(\n            filename=\"sales.pdf\",\n            mime_type=\"application/pdf\",\n            data=\"{{ $result.pdf }}\",\n            on_error=ShowToast(\"Could not save the report\", variant=\"error\"),\n        ),\n    ),\n)"

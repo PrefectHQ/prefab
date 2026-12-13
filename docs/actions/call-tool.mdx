@@ -192,6 +192,26 @@ When you use a callable reference, the resolver detects this wrapping and sets `
 
 String names go through the same resolver, so they also benefit from `unwrapResult` when the resolver can identify the tool. However, if the resolver doesn't recognize a string name (e.g., a dynamically constructed name), it may not be able to determine whether unwrapping is needed.
 
+## Routing through a gateway
+
+Some hosts list one dispatcher such as `execute(tool_id, arguments)`. If you control serialization, choose that route when building the response for the host. Use the backend ID as the resolved name.
+
+```python
+from prefab_ui.app import PrefabApp, ResolvedTool, ToolGateway
+
+app = PrefabApp(view=Button(
+    "Save",
+    on_click=CallTool("save", arguments={"name": "{{ name }}"}),
+))
+wire = app.to_json(tool_resolver=lambda name: ResolvedTool(
+    name=f"contacts/{name}", call_via=ToolGateway("execute"),
+))
+```
+
+The button makes a single call to `execute` with `{"tool_id": "contacts/save", "arguments": {"name": ...}}`. The host never receives a direct call to `contacts/save`. A failed submission stays failed, so an ambiguous error cannot trigger a second submission. The gateway should return the backend tool result unchanged. Set `tool_id_param` and `arguments_param` on `ToolGateway` for other parameter names.
+
+The same resolver handles callable app tools. Keep their local name and input schema and set `call_via` on the returned `ResolvedTool`. If a framework owns serialization, you can also address the gateway explicitly with `CallTool("execute", arguments={"tool_id": "contacts/save", "arguments": {"name": "{{ name }}"}})`.
+
 ## API Reference
 
 <Card icon="code" title="CallTool Parameters">
