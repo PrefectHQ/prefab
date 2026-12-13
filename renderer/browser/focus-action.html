@@ -2,7 +2,7 @@
 <meta charset="utf-8" />
 <title>Focus action scope</title>
 <input id="editor-control" placeholder="Outside the app" />
-<div id="preview"></div>
+<div id="preview" style="width: 480px"></div>
 <script type="module">
   import { mountPreview } from "/src/embed.tsx";
 
@@ -11,8 +11,10 @@
     JSON.stringify({
       state: { editing: false },
       view: {
-        type: "Column",
+        type: "Div",
+        cssClass: "pf-app-root",
         children: [
+          { type: "Progress", value: 50, ariaLabel: "Progress" },
           {
             type: "Button",
             label: "Open editor",

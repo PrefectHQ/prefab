@@ -114,3 +114,28 @@ test("focuses a portaled dialog control inside the originating shadow mount", as
   await expect(checkbox).toBeChecked();
   await expect(page.getByPlaceholder("Outside the app")).not.toBeFocused();
 });
+
+test("keeps document preview content at the full mount width", async ({
+  page,
+}) => {
+  await page.goto("/browser/focus-action.html");
+  const appRoot = page.locator("#preview .pf-app-root");
+  const progress = page.getByRole("progressbar", { name: "Progress" });
+  await expect(progress).toBeVisible();
+
+  const appWidth = await appRoot.evaluate((node) => {
+    const mount = node.closest("[data-prefab-mount]")!;
+    const styles = getComputedStyle(mount);
+    return {
+      actual: node.getBoundingClientRect().width,
+      available:
+        mount.clientWidth -
+        parseFloat(styles.paddingLeft) -
+        parseFloat(styles.paddingRight),
+    };
+  });
+  expect(appWidth.actual).toBeCloseTo(appWidth.available, 0);
+  expect((await progress.boundingBox())?.width).toBeGreaterThan(
+    appWidth.available / 2,
+  );
+});

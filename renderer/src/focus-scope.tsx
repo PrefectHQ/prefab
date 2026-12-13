@@ -40,7 +40,7 @@ export function FocusScope({ children }: { children: ReactNode }) {
 
   return (
     <FocusContext.Provider value={focusTarget}>
-      <div ref={content} className="contents">
+      <div ref={content} className="contents" data-prefab-focus-scope="">
         {children}
       </div>
     </FocusContext.Provider>
