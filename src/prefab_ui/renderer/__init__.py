@@ -16,10 +16,13 @@ Override the renderer URL entirely for local development::
 from __future__ import annotations
 
 import os
+import re
+from html import escape
 from pathlib import Path
-from typing import Literal
+from typing import Literal, get_args
 from urllib.parse import urlparse
 
+DisplayMode = Literal["inline", "fullscreen", "pip"]
 RendererMode = Literal["cdn", "bundled"]
 
 _BUNDLED_HTML = Path(__file__).parent / "app.html"
@@ -174,28 +177,58 @@ def get_renderer_head(
     return _EXTERNAL_HEAD.format(base_url=resolved)
 
 
-def get_renderer_html(mode: RendererMode | None = None) -> str:
+def get_renderer_html(
+    mode: RendererMode | None = None,
+    *,
+    display_modes: list[DisplayMode] | None = None,
+    title: str | None = None,
+    icon: str | None = None,
+) -> str:
     """Return the renderer HTML.
 
     By default, returns a lightweight stub that loads the renderer from
-    jsDelivr CDN, pinned to the installed package version.  Pass
+    jsDelivr CDN, pinned to the installed package version. Pass
     ``mode="bundled"`` for a self-contained single-file HTML.
 
     Set ``PREFAB_RENDERER_URL`` to load from a custom URL (e.g. local
-    dev server).  Set ``PREFAB_BUNDLED_RENDERER=1`` to force bundled
+    dev server). Set ``PREFAB_BUNDLED_RENDERER=1`` to force bundled
     mode via environment.
+
+    Supply a non-empty ``display_modes`` list to advertise modes during MCP
+    Apps initialization. Hosts choose which of the advertised modes to offer.
+    Omit it to leave the capability unset.
+
+    Hosts that label their views from the HTML head can use ``title`` and
+    ``icon``. The icon must be an image data URI.
     """
     resolved = _resolve_mode(mode)
 
     if resolved == "cdn":
         base_url = _cdn_base_url(_get_version())
-        return _CDN_TEMPLATE.format(base_url=base_url)
+        page = _CDN_TEMPLATE.format(base_url=base_url)
+    elif resolved == "bundled":
+        page = _get_bundled_html()
+    else:
+        page = _EXTERNAL_TEMPLATE.format(base_url=resolved)
 
-    if resolved == "bundled":
-        return _get_bundled_html()
+    if display_modes is None and title is None and icon is None:
+        return page
 
-    # External URL override
-    return _EXTERNAL_TEMPLATE.format(base_url=resolved)
+    default_title = "<title>Prefab</title>"
+    tags = [default_title if title is None else f"<title>{escape(title)}</title>"]
+    if icon is not None:
+        if not re.match(r"^data:image/[a-zA-Z0-9.+-]+(?:;[^,]*)?,", icon):
+            raise ValueError("Expected an image data URI for icon")
+        tags.append(f'<link rel="icon" href="{escape(icon)}">')
+    if display_modes is not None:
+        allowed_modes = get_args(DisplayMode)
+        if not display_modes or any(
+            mode not in allowed_modes for mode in display_modes
+        ):
+            raise ValueError("Expected one or more of inline, fullscreen, pip")
+        modes = ",".join(dict.fromkeys(display_modes))
+        tags.append(f'<meta name="prefab-display-modes" content="{modes}">')
+    return page.replace(default_title, "\n    ".join(tags), 1)
 
 
 def get_renderer_csp(mode: RendererMode | None = None) -> dict[str, list[str]]:
