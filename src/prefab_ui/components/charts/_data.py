@@ -104,7 +104,13 @@ def _prepare_chart_data(options: Any) -> Any:
     ):
         index_key = str(index_name)
         if index_key not in columns and (infer_axis or axis == index_key):
-            for row, label in zip(rows, index, strict=True):
+            # Unlike column records, a nullable pandas index still yields pd.NA.
+            # Ask the index to substitute None without importing pandas.
+            to_numpy = getattr(index, "to_numpy", None)
+            index_values = (
+                to_numpy(dtype=object, na_value=None) if callable(to_numpy) else index
+            )
+            for row, label in zip(rows, index_values, strict=True):
                 row[index_key] = _chart_value(label)
             axis = index_key
 

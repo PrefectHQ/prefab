@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from prefab_ui.app import PrefabApp
@@ -370,6 +372,20 @@ def test_pandas_frame_uses_named_index_and_serializes_missing_values():
         {"product": "B", "amount": None, "discount": None, "date": None},
     ]
     assert "date" not in frame.columns
+
+
+@pytest.mark.parametrize(("dtype", "label"), [("string", "A"), ("Int64", 2)])
+def test_nullable_index_labels_serialize_as_json_null(dtype, label):
+    pd = pytest.importorskip("pandas")
+    frame = pd.DataFrame(
+        {"amount": [5, 6]},
+        index=pd.Index([label, pd.NA], dtype=dtype, name="label"),
+    )
+
+    app = PrefabApp(view=BarChart(data=frame))
+    rows = json.loads(json.dumps(app.to_json()))["view"]["children"][0]["data"]
+
+    assert rows == [{"amount": 5, "label": label}, {"amount": 6, "label": None}]
 
 
 def test_frame_axis_override_does_not_include_named_index_as_series():
