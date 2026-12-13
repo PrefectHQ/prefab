@@ -14,6 +14,7 @@ import { evaluate } from "./expression";
 export function evaluateCondition(
   expr: string,
   ctx: Record<string, unknown>,
+  locale?: string,
 ): boolean {
   const trimmed = expr.trim();
   if (!trimmed) return false;
@@ -23,7 +24,7 @@ export function evaluateCondition(
     if (inner.startsWith("{{") && inner.endsWith("}}")) {
       inner = inner.slice(2, -2).trim();
     }
-    return !!evaluate(inner, ctx);
+    return !!evaluate(inner, ctx, locale);
   } catch {
     console.warn(
       `[Prefab] Failed to parse condition expression: "${expr}". Falling back to key lookup.`,

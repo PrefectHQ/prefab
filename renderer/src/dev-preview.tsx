@@ -21,6 +21,7 @@ interface PreviewPayload {
   data: Record<string, unknown>;
   state?: Record<string, unknown>;
   tools?: unknown;
+  locale?: unknown;
 }
 
 export function DevPreview({ injected }: { injected?: PreviewPayload }) {
@@ -28,7 +29,7 @@ export function DevPreview({ injected }: { injected?: PreviewPayload }) {
   const isDocEmbed = hash.startsWith("#docpreview:");
 
   // Parse hash once — supports envelope {$protocol, view, state} or bare tree
-  const { hashTree, hashState, hashData, hashTools, hashError } =
+  const { hashTree, hashState, hashData, hashTools, hashLocale, hashError } =
     useMemo(() => {
       const jsonStart = hash.indexOf(":");
       if (jsonStart === -1)
@@ -37,13 +38,14 @@ export function DevPreview({ injected }: { injected?: PreviewPayload }) {
           hashState: {},
           hashData: {},
           hashTools: undefined,
+          hashLocale: undefined,
           hashError: null,
         };
       try {
         const raw = decodeURIComponent(hash.slice(jsonStart + 1));
         const obj = JSON.parse(raw);
         if (obj.view) {
-          const reserved = new Set(["view", "state", "tools"]);
+          const reserved = new Set(["view", "state", "tools", "locale"]);
           const userData: Record<string, unknown> = {};
           for (const [k, v] of Object.entries(obj)) {
             if (!reserved.has(k)) userData[k] = v;
@@ -53,6 +55,7 @@ export function DevPreview({ injected }: { injected?: PreviewPayload }) {
             hashState: (obj.state ?? {}) as Record<string, unknown>,
             hashData: userData,
             hashTools: obj.tools,
+            hashLocale: obj.locale,
             hashError: null,
           };
         }
@@ -61,6 +64,7 @@ export function DevPreview({ injected }: { injected?: PreviewPayload }) {
           hashState: {} as Record<string, unknown>,
           hashData: {},
           hashTools: undefined,
+          hashLocale: undefined,
           hashError: null,
         };
       } catch (e) {
@@ -69,6 +73,7 @@ export function DevPreview({ injected }: { injected?: PreviewPayload }) {
           hashState: {},
           hashData: {},
           hashTools: undefined,
+          hashLocale: undefined,
           hashError: (e as Error).message,
         };
       }
@@ -80,7 +85,7 @@ export function DevPreview({ injected }: { injected?: PreviewPayload }) {
     ...(injected?.data ?? defaultData),
     ...(injected?.state ?? hashState),
   };
-  const state = useStateStore(initialState);
+  const state = useStateStore(initialState, injected?.locale ?? hashLocale);
   const appToolsRef = useRef(new AppTools(null));
   const [customTree, setCustomTree] = useState<ComponentNode | null>(
     injected?.tree ?? hashTree,
@@ -97,8 +102,15 @@ export function DevPreview({ injected }: { injected?: PreviewPayload }) {
   useEffect(() => {
     const handler = (event: MessageEvent) => {
       if (event.data?.type === "prefab:render") {
-        const { tree, data: newData, state: newState, tools } = event.data;
+        const {
+          tree,
+          data: newData,
+          state: newState,
+          tools,
+          locale,
+        } = event.data;
         if (tree) setCustomTree(tree);
+        state.setLocale(locale);
         // Merge data into state (data is legacy, state is canonical)
         state.reset({ ...(newData ?? {}), ...(newState ?? {}) });
         appToolsRef.current.replace(tools, state);

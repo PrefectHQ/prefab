@@ -28,10 +28,11 @@
  */
 
 import { getCustomPipe } from "./custom-handlers";
+import { DEFAULT_LOCALE } from "./locale";
 
 // ── Pipe Registry ──────────────────────────────────────────────────────
 
-type PipeFn = (value: unknown, arg?: unknown) => unknown;
+type PipeFn = (value: unknown, arg: unknown, locale: string) => unknown;
 
 const pipes: Record<string, PipeFn> = {
   percent(value, arg) {
@@ -41,72 +42,72 @@ const pipes: Record<string, PipeFn> = {
     return `${(num * 100).toFixed(decimals)}%`;
   },
 
-  number(value, arg) {
+  number(value, arg, locale) {
     const num = Number(value);
     if (isNaN(num)) return String(value);
     const decimals = arg != null ? parseInt(String(arg)) : undefined;
-    return num.toLocaleString("en-US", {
+    return num.toLocaleString(locale, {
       minimumFractionDigits: decimals,
       maximumFractionDigits: decimals,
     });
   },
 
-  compact(value, arg) {
+  compact(value, arg, locale) {
     const num = Number(value);
     if (isNaN(num)) return String(value);
     const decimals = arg != null ? parseInt(String(arg)) : undefined;
-    return num.toLocaleString("en-US", {
+    return num.toLocaleString(locale, {
       notation: "compact",
       maximumFractionDigits: decimals,
     });
   },
 
-  currency(value, arg) {
+  currency(value, arg, locale) {
     const num = Number(value);
     if (isNaN(num)) return String(value);
     const currency = String(arg ?? "USD");
-    return num.toLocaleString("en-US", { style: "currency", currency });
+    return num.toLocaleString(locale, { style: "currency", currency });
   },
 
-  date(value, arg) {
+  date(value, arg, locale) {
     const d = new Date(String(value));
     if (isNaN(d.getTime())) return String(value);
     const style = String(arg ?? "medium") as "short" | "medium" | "long";
-    if (style === "short") return d.toLocaleDateString("en-US");
+    if (style === "short") return d.toLocaleDateString(locale);
     if (style === "long")
-      return d.toLocaleDateString("en-US", {
+      return d.toLocaleDateString(locale, {
         year: "numeric",
         month: "long",
         day: "numeric",
       });
-    return d.toLocaleDateString("en-US", {
+    return d.toLocaleDateString(locale, {
       year: "numeric",
       month: "short",
       day: "numeric",
     });
   },
 
-  time(value) {
+  time(value, _arg, locale) {
     const d = new Date(String(value));
     if (isNaN(d.getTime())) {
       const t = new Date(`1970-01-01T${value}`);
       if (!isNaN(t.getTime()))
-        return t.toLocaleTimeString("en-US", {
+        return t.toLocaleTimeString(locale, {
           hour: "numeric",
           minute: "2-digit",
         });
       return String(value);
     }
-    return d.toLocaleTimeString("en-US", {
+    return d.toLocaleTimeString(locale, {
       hour: "numeric",
       minute: "2-digit",
     });
   },
 
-  datetime(value) {
+  datetime(value, _arg, locale) {
     const d = new Date(String(value));
     if (isNaN(d.getTime())) return String(value);
-    return d.toLocaleString("en-US", {
+    return d.toLocaleString(locale, {
       year: "numeric",
       month: "short",
       day: "numeric",
@@ -352,10 +353,12 @@ class Parser {
   private tokens: Token[];
   private pos = 0;
   private ctx: Record<string, unknown>;
+  private locale: string;
 
-  constructor(tokens: Token[], ctx: Record<string, unknown>) {
+  constructor(tokens: Token[], ctx: Record<string, unknown>, locale: string) {
     this.tokens = tokens;
     this.ctx = ctx;
+    this.locale = locale;
   }
 
   private peek(): Token {
@@ -409,9 +412,12 @@ class Parser {
           else if (argTok.type === "null") arg = null;
           else arg = argTok.value;
         }
-        const fn = pipes[name] ?? getCustomPipe(name);
-        if (fn) {
-          value = fn(value, arg);
+        const builtin = pipes[name];
+        if (builtin) {
+          value = builtin(value, arg, this.locale);
+        } else {
+          const custom = getCustomPipe(name);
+          if (custom) value = custom(value, arg);
         }
         // Unknown pipe: pass through unchanged
       } else if (
@@ -639,9 +645,13 @@ class Parser {
  * Returns the evaluated value (preserves types).
  * Throws on parse/evaluation errors.
  */
-export function evaluate(expr: string, ctx: Record<string, unknown>): unknown {
+export function evaluate(
+  expr: string,
+  ctx: Record<string, unknown>,
+  locale = DEFAULT_LOCALE,
+): unknown {
   const tokens = tokenize(expr);
-  const parser = new Parser(tokens, ctx);
+  const parser = new Parser(tokens, ctx, locale);
   const result = parser.parseExpr();
   parser.expectEnd();
   return result;

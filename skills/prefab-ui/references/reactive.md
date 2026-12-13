@@ -35,6 +35,8 @@ quantity > 0                          # {{ quantity > 0 }}
 Pipe methods: `.currency()`, `.percent()`, `.compact()`, `.date()`,
 `.upper()`, `.lower()`, `.truncate(N)`, `.length()`, `.join(sep)`.
 
+Set `PrefabApp(locale="es-CL")` to format reactive numbers, compact values, currency, dates, and times for that locale. For example, `(price * quantity).currency("CLP")` formats a total in Chilean pesos. The default is `en-US`.
+
 ### F-strings with Rx
 
 Python f-strings work naturally with Rx. When Python evaluates

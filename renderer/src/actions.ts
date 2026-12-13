@@ -170,6 +170,7 @@ export async function executeAction(
   const resolved = interpolateProps(
     actionParams as Record<string, unknown>,
     ctx,
+    state.getLocale(),
   ) as ActionSpec;
   if (onSuccess !== undefined) resolved.onSuccess = onSuccess;
   if (onError !== undefined) resolved.onError = onError;
@@ -463,7 +464,11 @@ export async function executeAction(
         const resolveDuration = (): number => {
           if (typeof rawDuration === "number") return rawDuration;
           const ctx = { ...state.getAll(), ...(scope ?? {}) };
-          const val = interpolateString(String(rawDuration), ctx);
+          const val = interpolateString(
+            String(rawDuration),
+            ctx,
+            state.getLocale(),
+          );
           return Number(val) || 1000;
         };
 
@@ -487,7 +492,7 @@ export async function executeAction(
               ...state.getAll(),
               ...(scope ?? {}),
             };
-            return evaluateCondition(whileExpr, ctx);
+            return evaluateCondition(whileExpr, ctx, state.getLocale());
           }
           return true;
         };

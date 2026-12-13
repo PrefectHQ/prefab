@@ -175,6 +175,10 @@ class PrefabApp(BaseModel):
         default=None,
         description="Force light or dark mode in the renderer",
     )
+    locale: str | None = Field(
+        default=None,
+        description="BCP 47 language tag for number, currency, and date/time pipes",
+    )
     scripts: list[str] | None = Field(
         default=None,
         description="External JS URLs to load in <head>",
@@ -256,6 +260,7 @@ class PrefabApp(BaseModel):
         css: list[str] | None = None,
         stylesheets: list[str] | None = None,
         mode: Literal["light", "dark"] | None = None,
+        locale: str | None = None,
     ) -> PrefabApp:
         """Create a PrefabApp from a wire protocol dict.
 
@@ -266,6 +271,7 @@ class PrefabApp(BaseModel):
         app = PrefabApp.from_json(wire, state={"extra": "value"})
         ```
         """
+        wire_locale = wire.get("locale")
         return cls.model_construct(
             app_tools=[AppTool.model_validate(tool) for tool in wire.get("tools", [])],
             view=view if view is not None else wire.get("view"),
@@ -277,6 +283,9 @@ class PrefabApp(BaseModel):
                 stylesheets if stylesheets is not None else wire.get("stylesheets")
             ),
             mode=mode if mode is not None else _normalize_mode(wire.get("mode")),
+            locale=locale
+            if locale is not None
+            else (wire_locale if isinstance(wire_locale, str) else None),
         )
 
     def _wrap_view(self) -> dict[str, Any] | None:
@@ -396,6 +405,9 @@ class PrefabApp(BaseModel):
 
             if self.mode is not None:
                 result["mode"] = self.mode
+
+            if self.locale is not None:
+                result["locale"] = self.locale
 
             if self.stylesheets:
                 result["stylesheets"] = list(self.stylesheets)
