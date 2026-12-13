@@ -1,0 +1,28 @@
+---
+title: "Focus"
+description: "Move keyboard focus to a control by ID"
+---
+
+Use `Focus` after showing a validation error so keyboard and screen-reader users can get to the control that needs attention. Give the control an explicit `id` and pass it to the action.
+
+```python
+from prefab_ui.actions import Focus, SetState
+from prefab_ui.components import Button, Column, Field, FieldError, Label, Textarea
+from prefab_ui.rx import Rx
+
+show_error = Rx("show_reason_error")
+
+with Column() as view:
+    with Field(invalid=show_error):
+        Label("Reason", for_id="reason")
+        Textarea(name="reason", id="reason")
+        FieldError("Enter a reason before submitting.")
+
+    Button("Show validation error", on_click=SetState("show_reason_error", True) | Focus("reason"))
+```
+
+Focus runs after the UI has had a chance to render preceding updates. It looks for the target in the current app, including its dialogs and popovers. A missing, hidden, or disabled target leaves focus where it is and the action chain continues.
+
+`Focus` works in component event handlers and their action callbacks, including `on_error`. The target must be a focusable element, such as an input, textarea, checkbox, switch, or button.
+
+See the [protocol reference](/protocol/focus) for the JSON format.

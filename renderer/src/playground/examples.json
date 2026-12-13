@@ -85,6 +85,11 @@
     "code": "from prefab_ui.components import Button\nfrom prefab_ui.actions import Fetch, SetState\nfrom prefab_ui.rx import RESULT, Rx\n\nquery = Rx(\"query\")\n\nButton(\n    \"Submit\",\n    on_click=[\n        SetState(\"loading\", True),\n        Fetch.post(\n            \"/api/submit\",\n            body={\"q\": query},\n            on_success=SetState(\"result\", RESULT),\n        ),\n        SetState(\"loading\", False),\n    ],\n)"
   },
   {
+    "title": "Focus",
+    "category": "Actions",
+    "code": "from prefab_ui.actions import Focus, SetState\nfrom prefab_ui.components import Button, Column, Field, FieldError, Label, Textarea\nfrom prefab_ui.rx import Rx\n\nshow_error = Rx(\"show_reason_error\")\n\nwith Column() as view:\n    with Field(invalid=show_error):\n        Label(\"Reason\", for_id=\"reason\")\n        Textarea(name=\"reason\", id=\"reason\")\n        FieldError(\"Enter a reason before submitting.\")\n\n    Button(\"Show validation error\", on_click=SetState(\"show_reason_error\", True) | Focus(\"reason\"))"
+  },
+  {
     "title": "Python icon=\"python\"",
     "category": "Actions",
     "code": "from prefab_ui.components import Button\nfrom prefab_ui.actions import OpenFilePicker\n\nButton(\"Upload File\", on_click=OpenFilePicker())"
@@ -587,7 +592,7 @@
   {
     "title": "Python icon=\"python\"",
     "category": "Components",
-    "code": "from prefab_ui.components import (\n    ChoiceCard, Column, FieldContent, FieldDescription, FieldTitle, Switch,\n)\n\nwith Column(gap=4):\n    with ChoiceCard():\n        with FieldContent():\n            FieldTitle(\"Enabled option\")\n            FieldDescription(\"You can toggle this.\")\n        Switch(value=True)\n\n    with ChoiceCard(disabled=True):\n        with FieldContent():\n            FieldTitle(\"Disabled option\")\n            FieldDescription(\"This cannot be changed.\")\n        Switch(disabled=True)"
+    "code": "from prefab_ui.components import (\n    ChoiceCard, Column, FieldContent, FieldDescription, FieldTitle, Switch,\n)\n\nwith Column(gap=4):\n    with ChoiceCard():\n        with FieldContent():\n            FieldTitle(\"Enabled option\")\n            FieldDescription(\"You can toggle this.\")\n        Switch(value=True)\n\n    with ChoiceCard(disabled=True):\n        with FieldContent():\n            FieldTitle(\"Disabled option\")\n            FieldDescription(\"This cannot be changed.\")\n        Switch()"
   },
   {
     "title": "Python icon=\"python\"",
@@ -808,6 +813,11 @@
     "title": "Python expandable icon=\"python\"",
     "category": "Components",
     "code": "from prefab_ui.components import DataTable, DataTableColumn, Badge\nfrom prefab_ui.components.charts import Sparkline\n\nDataTable(\n    columns=[\n        DataTableColumn(key=\"metric\", header=\"Metric\", sortable=True),\n        DataTableColumn(key=\"trend\", header=\"Trend\"),\n        DataTableColumn(key=\"status\", header=\"Status\"),\n    ],\n    rows=[\n        {\n            \"metric\": \"Revenue\",\n            \"trend\": Sparkline(\n                data=[45, 52, 49, 60, 55, 72, 68, 75],\n                variant=\"success\", fill=True, css_class=\"w-24\",\n            ),\n            \"status\": Badge(\"Growing\", variant=\"success\"),\n        },\n        {\n            \"metric\": \"Churn\",\n            \"trend\": Sparkline(\n                data=[12, 15, 18, 14, 20, 22, 19, 25],\n                variant=\"destructive\", css_class=\"w-24\",\n            ),\n            \"status\": Badge(\"At risk\", variant=\"destructive\"),\n        },\n        {\n            \"metric\": \"Users\",\n            \"trend\": Sparkline(\n                data=[250, 248, 252, 249, 253, 251, 250, 252],\n                variant=\"info\", fill=True, css_class=\"w-24\",\n            ),\n            \"status\": Badge(\"Stable\", variant=\"secondary\"),\n        },\n    ],\n)"
+  },
+  {
+    "title": "Data Table",
+    "category": "Components",
+    "code": "from prefab_ui import PrefabApp\nfrom prefab_ui.actions import Fetch\nfrom prefab_ui.components import Button, Checkbox, DataTable, DataTableColumn\n\norders = [\n    (\"ord_101\", \"Alder\"),\n    (\"ord_102\", \"Dahlia\"),\n    (\"ord_103\", \"Birch\"),\n    (\"ord_104\", \"Cedar\"),\n]\nrows = [\n    {\n        \"order\": name,\n        \"select\": Checkbox(\n            name=f\"selected.{order_id}\", aria_label=f\"Select {name}\"\n        ).to_json(),\n    }\n    for order_id, name in orders\n]\nselection = {order_id: False for order_id, _ in orders}\n\nwith PrefabApp(\n    state={\"orders\": rows, \"selected\": selection},\n    js_pipes={\n        \"selected_ids\": \"(flags) => Object.keys(flags).filter((id) => flags[id])\"\n    },\n) as app:\n    DataTable(\n        columns=[\n            DataTableColumn(key=\"select\", header=\"Select\"),\n            DataTableColumn(key=\"order\", header=\"Order\", sortable=True),\n        ],\n        rows=\"{{ orders }}\",\n        search=True,\n        paginated=True,\n        page_size=2,\n    )\n    Button(\n        \"Archive selected\",\n        on_click=Fetch.post(\"/orders/archive\", body={\"ids\": \"{{ selected | selected_ids }}\"}),\n    )"
   },
   {
     "title": "Data Table",
@@ -1913,6 +1923,11 @@
     "title": "Python icon=\"python\"",
     "category": "Components",
     "code": "from prefab_ui.components import (\n    Badge,\n    Table,\n    TableBody,\n    TableHead,\n    TableHeader,\n    TableRow,\n    TableCell,\n)\n\nwith Table():\n    with TableHeader():\n        with TableRow():\n            TableHead(\"Name\")\n            TableHead(\"Status\")\n            TableHead(\"Role\")\n    with TableBody():\n        with TableRow():\n            TableCell(\"Alice Johnson\")\n            with TableCell():\n                Badge(\"Active\", variant=\"success\")\n            TableCell(\"Admin\")\n        with TableRow():\n            TableCell(\"Bob Smith\")\n            with TableCell():\n                Badge(\"Inactive\", variant=\"secondary\")\n            TableCell(\"Viewer\")"
+  },
+  {
+    "title": "Table",
+    "category": "Components",
+    "code": "from prefab_ui.components import (\n    Checkbox,\n    Table,\n    TableBody,\n    TableCell,\n    TableHead,\n    TableHeader,\n    TableRow,\n)\n\nwith Table():\n    with TableHeader():\n        with TableRow():\n            TableHead(\"Select\")\n            TableHead(\"Order\")\n    with TableBody():\n        for order_id, name in orders:\n            with TableRow():\n                with TableCell():\n                    Checkbox(name=f\"selected.{order_id}\", aria_label=f\"Select {name}\")\n                TableCell(name)"
   },
   {
     "title": "Python icon=\"python\"",

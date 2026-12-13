@@ -67,11 +67,11 @@ class Span(_TextComponent):
     # Override _TextComponent.code: Span sends it to the renderer (changes <span> to <code>),
     # while other text components just get font-mono via CSS.
     # Keep the Pydantic field non-nullable; inline elements expose it on the wire.
-    code: bool = Field(  # ty: ignore[invalid-mutable-override]
+    code: bool = Field(  # ty: ignore[incompatible-mutable-override]
         default=False, description="Render as inline code with monospace font"
     )
     # Inline elements deliberately reject block-only text alignment.
-    align: None = Field(default=None, exclude=True)  # ty: ignore[invalid-mutable-override]
+    align: None = Field(default=None, exclude=True)  # ty: ignore[incompatible-mutable-override]
     style: dict[str, str] | None = Field(
         default=None, description="Inline CSS styles as a dict of property/value pairs."
     )
@@ -116,11 +116,11 @@ class Link(_TextComponent):
         description="Link target: '_blank' (new tab), '_self' (same tab)",
     )
     # Keep the Pydantic field non-nullable; inline elements expose it on the wire.
-    code: bool = Field(  # ty: ignore[invalid-mutable-override]
+    code: bool = Field(  # ty: ignore[incompatible-mutable-override]
         default=False, description="Render as inline code with monospace font"
     )
     # Inline elements deliberately reject block-only text alignment.
-    align: None = Field(default=None, exclude=True)  # ty: ignore[invalid-mutable-override]
+    align: None = Field(default=None, exclude=True)  # ty: ignore[incompatible-mutable-override]
     style: dict[str, str] | None = Field(
         default=None, description="Inline CSS styles as a dict of property/value pairs."
     )

@@ -10,7 +10,14 @@
 import type { App } from "@modelcontextprotocol/ext-apps";
 import { executeActions, type ActionSpec } from "./actions";
 import type { StateStore } from "./state";
+import type { FocusTarget } from "./focus-scope";
 import type { OverlayCloseFn } from "./overlay-context";
+import type { ComponentNode } from "./renderer";
+import { interpolateProps } from "./interpolation";
+import {
+  getAccessibleNameProps,
+  type AccessibleNameProps,
+} from "./accessibility";
 
 /** Props that carry action specs (serialized from Python Action types). */
 export const ACTION_PROPS = new Set([
@@ -63,6 +70,7 @@ export function bindActions(
   state: StateStore,
   scope: Record<string, unknown>,
   overlayClose?: OverlayCloseFn,
+  focusTarget?: FocusTarget,
 ): Record<string, unknown> {
   const bound = { ...props };
 
@@ -120,6 +128,8 @@ export function bindActions(
         undefined,
         scope,
         overlayClose,
+        undefined,
+        { focusTarget },
       );
     };
   }
@@ -349,6 +359,20 @@ export function mapProps(
   }
 
   return mapped;
+}
+
+/** Resolve naming metadata for children consumed by compound components. */
+export function childAccessibleNameProps(
+  child: ComponentNode,
+  ctx: Record<string, unknown>,
+): AccessibleNameProps {
+  const names = interpolateProps(
+    { ariaLabel: child.ariaLabel, ariaLabelledBy: child.ariaLabelledBy },
+    ctx,
+  );
+  return getAccessibleNameProps(
+    mapProps(child.type, names) as AccessibleNameProps,
+  );
 }
 
 /** Filter out internal props that shouldn't be passed to DOM/React. */
