@@ -11,6 +11,7 @@ BarChart renders one or more data series as vertical bars. Each `ChartSeries` ma
 ## Basic Usage
 
 <ComponentPreview json={{"view":{"type":"BarChart","data":[{"month":"Jan","desktop":186,"mobile":80},{"month":"Feb","desktop":305,"mobile":200},{"month":"Mar","desktop":237,"mobile":120},{"month":"Apr","desktop":73,"mobile":190},{"month":"May","desktop":209,"mobile":130},{"month":"Jun","desktop":214,"mobile":140}],"series":[{"dataKey":"desktop","label":"Desktop"},{"dataKey":"mobile","label":"Mobile"}],"xAxis":"month","height":300,"stacked":false,"horizontal":false,"barRadius":4,"showLegend":true,"showTooltip":true,"animate":true,"showGrid":true,"showYAxis":true,"valueFormat":"auto"}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cy5jaGFydHMgaW1wb3J0IEJhckNoYXJ0LCBDaGFydFNlcmllcwoKZGF0YSA9IFsKICAgIHsibW9udGgiOiAiSmFuIiwgImRlc2t0b3AiOiAxODYsICJtb2JpbGUiOiA4MH0sCiAgICB7Im1vbnRoIjogIkZlYiIsICJkZXNrdG9wIjogMzA1LCAibW9iaWxlIjogMjAwfSwKICAgIHsibW9udGgiOiAiTWFyIiwgImRlc2t0b3AiOiAyMzcsICJtb2JpbGUiOiAxMjB9LAogICAgeyJtb250aCI6ICJBcHIiLCAiZGVza3RvcCI6IDczLCAibW9iaWxlIjogMTkwfSwKICAgIHsibW9udGgiOiAiTWF5IiwgImRlc2t0b3AiOiAyMDksICJtb2JpbGUiOiAxMzB9LAogICAgeyJtb250aCI6ICJKdW4iLCAiZGVza3RvcCI6IDIxNCwgIm1vYmlsZSI6IDE0MH0sCl0KCkJhckNoYXJ0KAogICAgZGF0YT1kYXRhLAogICAgc2VyaWVzPVsKICAgICAgICBDaGFydFNlcmllcyhkYXRhX2tleT0iZGVza3RvcCIsIGxhYmVsPSJEZXNrdG9wIiksCiAgICAgICAgQ2hhcnRTZXJpZXMoZGF0YV9rZXk9Im1vYmlsZSIsIGxhYmVsPSJNb2JpbGUiKSwKICAgIF0sCiAgICB4X2F4aXM9Im1vbnRoIiwKICAgIHNob3dfbGVnZW5kPVRydWUsCikK">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Python icon="python"
 from prefab_ui.components.charts import BarChart, ChartSeries
@@ -72,6 +73,7 @@ BarChart(
 Set `stacked=True` to stack series on top of each other instead of placing them side by side. This is useful when you want to show both individual values and the total.
 
 <ComponentPreview json={{"view":{"type":"BarChart","data":[{"month":"Jan","desktop":186,"mobile":80},{"month":"Feb","desktop":305,"mobile":200},{"month":"Mar","desktop":237,"mobile":120},{"month":"Apr","desktop":73,"mobile":190},{"month":"May","desktop":209,"mobile":130},{"month":"Jun","desktop":214,"mobile":140}],"series":[{"dataKey":"desktop","label":"Desktop"},{"dataKey":"mobile","label":"Mobile"}],"xAxis":"month","height":300,"stacked":true,"horizontal":false,"barRadius":4,"showLegend":true,"showTooltip":true,"animate":true,"showGrid":true,"showYAxis":true,"valueFormat":"auto"}}} playground="QmFyQ2hhcnQoCiAgICBkYXRhPWRhdGEsCiAgICBzZXJpZXM9WwogICAgICAgIENoYXJ0U2VyaWVzKGRhdGFfa2V5PSJkZXNrdG9wIiwgbGFiZWw9IkRlc2t0b3AiKSwKICAgICAgICBDaGFydFNlcmllcyhkYXRhX2tleT0ibW9iaWxlIiwgbGFiZWw9Ik1vYmlsZSIpLAogICAgXSwKICAgIHhfYXhpcz0ibW9udGgiLAogICAgc3RhY2tlZD1UcnVlLAogICAgc2hvd19sZWdlbmQ9VHJ1ZSwKKQo">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Python {8} icon="python"
 BarChart(
@@ -123,6 +125,7 @@ BarChart(
 Set `show_grid=False` to drop the background gridlines. Bars carry their own baseline, so the chart stays readable without them — cleaner for compact or embedded views where exact values aren't the point.
 
 <ComponentPreview json={{"view":{"type":"BarChart","data":[{"month":"Jan","desktop":186,"mobile":80},{"month":"Feb","desktop":305,"mobile":200},{"month":"Mar","desktop":237,"mobile":120},{"month":"Apr","desktop":73,"mobile":190},{"month":"May","desktop":209,"mobile":130},{"month":"Jun","desktop":214,"mobile":140}],"series":[{"dataKey":"desktop","label":"Desktop"}],"xAxis":"month","height":300,"stacked":false,"horizontal":false,"barRadius":4,"showLegend":true,"showTooltip":true,"animate":true,"showGrid":false,"showYAxis":true,"valueFormat":"auto"}}} playground="QmFyQ2hhcnQoCiAgICBkYXRhPWRhdGEsCiAgICBzZXJpZXM9W0NoYXJ0U2VyaWVzKGRhdGFfa2V5PSJkZXNrdG9wIiwgbGFiZWw9IkRlc2t0b3AiKV0sCiAgICB4X2F4aXM9Im1vbnRoIiwKICAgIHNob3dfZ3JpZD1GYWxzZSwKKQo">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Python {5} icon="python"
 BarChart(
@@ -186,6 +189,7 @@ BarChart(
 Set `horizontal=True` to render bars horizontally. Categories appear along the y-axis and values extend to the right.
 
 <ComponentPreview json={{"view":{"type":"BarChart","data":[{"month":"Jan","desktop":186,"mobile":80},{"month":"Feb","desktop":305,"mobile":200},{"month":"Mar","desktop":237,"mobile":120},{"month":"Apr","desktop":73,"mobile":190},{"month":"May","desktop":209,"mobile":130},{"month":"Jun","desktop":214,"mobile":140}],"series":[{"dataKey":"desktop","label":"Desktop"},{"dataKey":"mobile","label":"Mobile"}],"xAxis":"month","height":300,"stacked":false,"horizontal":true,"barRadius":4,"showLegend":true,"showTooltip":true,"animate":true,"showGrid":true,"showYAxis":true,"valueFormat":"auto"}}} playground="QmFyQ2hhcnQoCiAgICBkYXRhPWRhdGEsCiAgICBzZXJpZXM9WwogICAgICAgIENoYXJ0U2VyaWVzKGRhdGFfa2V5PSJkZXNrdG9wIiwgbGFiZWw9IkRlc2t0b3AiKSwKICAgICAgICBDaGFydFNlcmllcyhkYXRhX2tleT0ibW9iaWxlIiwgbGFiZWw9Ik1vYmlsZSIpLAogICAgXSwKICAgIHhfYXhpcz0ibW9udGgiLAogICAgaG9yaXpvbnRhbD1UcnVlLAogICAgc2hvd19sZWdlbmQ9VHJ1ZSwKKQo">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Python {8} icon="python"
 BarChart(
@@ -237,6 +241,7 @@ BarChart(
 Use `value_format` to format numeric values on the value axis and in tooltips. It accepts the same pipe strings as Prefab expressions and data table columns, including `currency`, `currency:EUR`, `percent:1`, and `compact:0`.
 
 <ComponentPreview json={{"view":{"type":"BarChart","data":[{"month":"Jan","revenue":86000},{"month":"Feb","revenue":124000},{"month":"Mar","revenue":162000},{"month":"Apr","revenue":198000}],"series":[{"dataKey":"revenue","label":"Revenue"}],"xAxis":"month","height":300,"stacked":false,"horizontal":false,"barRadius":4,"showLegend":true,"showTooltip":true,"animate":true,"showGrid":true,"showYAxis":true,"valueFormat":"currency"}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cy5jaGFydHMgaW1wb3J0IEJhckNoYXJ0LCBDaGFydFNlcmllcwoKZGF0YSA9IFsKICAgIHsibW9udGgiOiAiSmFuIiwgInJldmVudWUiOiA4Nl8wMDB9LAogICAgeyJtb250aCI6ICJGZWIiLCAicmV2ZW51ZSI6IDEyNF8wMDB9LAogICAgeyJtb250aCI6ICJNYXIiLCAicmV2ZW51ZSI6IDE2Ml8wMDB9LAogICAgeyJtb250aCI6ICJBcHIiLCAicmV2ZW51ZSI6IDE5OF8wMDB9LApdCgpCYXJDaGFydCgKICAgIGRhdGE9ZGF0YSwKICAgIHNlcmllcz1bQ2hhcnRTZXJpZXMoZGF0YV9rZXk9InJldmVudWUiLCBsYWJlbD0iUmV2ZW51ZSIpXSwKICAgIHhfYXhpcz0ibW9udGgiLAogICAgdmFsdWVfZm9ybWF0PSJjdXJyZW5jeSIsCiAgICBzaG93X2xlZ2VuZD1UcnVlLAopCg">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python icon="python"
 from prefab_ui.components.charts import BarChart, ChartSeries

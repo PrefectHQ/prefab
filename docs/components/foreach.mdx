@@ -13,6 +13,7 @@ Given a list of data, `ForEach` renders its children once per item — a card fo
 Pass `ForEach` a state key that contains a list. The `as` variable is a reactive reference to the current item — use dot notation to reach into fields, embed it in f-strings, or pass it directly to components that accept string values.
 
 <ComponentPreview json={{"view":{"cssClass":"gap-2","type":"Column","children":[{"let":{"_loop_3":"{{ $item }}","_loop_3_idx":"{{ $index }}"},"type":"ForEach","key":"crew","children":[{"type":"Card","children":[{"type":"CardHeader","children":[{"cssClass":"gap-2 items-center","type":"Row","children":[{"type":"CardTitle","content":"{{ _loop_3.name }}"},{"type":"Badge","label":"{{ _loop_3.designation }}","variant":"secondary"}]},{"type":"CardDescription","content":"{{ _loop_3.email }}"}]}]}]}]}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgKAogICAgQ2FyZCwKICAgIENhcmRIZWFkZXIsCiAgICBDYXJkVGl0bGUsCiAgICBDYXJkRGVzY3JpcHRpb24sCiAgICBCYWRnZSwKICAgIENvbHVtbiwKICAgIFJvdywKKQpmcm9tIHByZWZhYl91aS5jb21wb25lbnRzLmNvbnRyb2xfZmxvdyBpbXBvcnQgRm9yRWFjaAoKCndpdGggQ29sdW1uKGdhcD0yKToKICAgIHdpdGggRm9yRWFjaCgiY3JldyIpIGFzIG1lbWJlcjoKICAgICAgICB3aXRoIENhcmQoKToKICAgICAgICAgICAgd2l0aCBDYXJkSGVhZGVyKCk6CiAgICAgICAgICAgICAgICB3aXRoIFJvdyhnYXA9MiwgYWxpZ249ImNlbnRlciIpOgogICAgICAgICAgICAgICAgICAgIENhcmRUaXRsZShtZW1iZXIubmFtZSkKICAgICAgICAgICAgICAgICAgICBCYWRnZShtZW1iZXIuZGVzaWduYXRpb24sIHZhcmlhbnQ9InNlY29uZGFyeSIpCiAgICAgICAgICAgICAgICBDYXJkRGVzY3JpcHRpb24obWVtYmVyLmVtYWlsKQo">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Python icon="python"
 from prefab_ui.components import (
@@ -78,6 +79,7 @@ with Column(gap=2):
 When items are simple values (strings, numbers) rather than objects, the context variable represents the value directly — no dot access needed.
 
 <ComponentPreview json={{"view":{"cssClass":"gap-2","type":"Row","children":[{"let":{"_loop_4":"{{ $item }}","_loop_4_idx":"{{ $index }}"},"type":"ForEach","key":"tags","children":[{"type":"Badge","label":"{{ _loop_4 }}","variant":"secondary"}]}]}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgQmFkZ2UsIFJvdwpmcm9tIHByZWZhYl91aS5jb21wb25lbnRzLmNvbnRyb2xfZmxvdyBpbXBvcnQgRm9yRWFjaAoKCndpdGggUm93KGdhcD0yKToKICAgIHdpdGggRm9yRWFjaCgidGFncyIpIGFzIHRhZzoKICAgICAgICBCYWRnZSh0YWcsIHZhcmlhbnQ9InNlY29uZGFyeSIpCg">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Python icon="python"
 from prefab_ui.components import Badge, Row
@@ -110,6 +112,7 @@ with Row(gap=2):
 Dot notation chains through nested objects the same way you'd expect — `project.owner.name` reaches into `{"owner": {"name": "..."}}` without any special syntax.
 
 <ComponentPreview json={{"view":{"cssClass":"gap-2","type":"Column","children":[{"let":{"_loop_5":"{{ $item }}","_loop_5_idx":"{{ $index }}"},"type":"ForEach","key":"projects","children":[{"type":"Card","children":[{"type":"CardHeader","children":[{"type":"CardTitle","content":"{{ _loop_5.name }}"},{"type":"CardDescription","content":"Owner: {{ _loop_5.owner.name }}"}]}]}]}]}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgKAogICAgQ2FyZCwKICAgIENhcmRIZWFkZXIsCiAgICBDYXJkVGl0bGUsCiAgICBDYXJkRGVzY3JpcHRpb24sCiAgICBDb2x1bW4sCikKZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cy5jb250cm9sX2Zsb3cgaW1wb3J0IEZvckVhY2gKCgp3aXRoIENvbHVtbihnYXA9Mik6CiAgICB3aXRoIEZvckVhY2goInByb2plY3RzIikgYXMgcHJvamVjdDoKICAgICAgICB3aXRoIENhcmQoKToKICAgICAgICAgICAgd2l0aCBDYXJkSGVhZGVyKCk6CiAgICAgICAgICAgICAgICBDYXJkVGl0bGUocHJvamVjdC5uYW1lKQogICAgICAgICAgICAgICAgQ2FyZERlc2NyaXB0aW9uKGYiT3duZXI6IHtwcm9qZWN0Lm93bmVyLm5hbWV9IikK">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Python icon="python"
 from prefab_ui.components import (
@@ -168,6 +171,7 @@ The `as` clause supports tuple destructuring — `as (i, item)` — giving you b
 The index is valuable for two things: displaying position numbers, and constructing state paths that target specific items. When an action like `SetState` needs to modify one particular item in a list, you need its index to build the path.
 
 <ComponentPreview json={{"view":{"cssClass":"gap-1 w-fit mx-auto","type":"Column","children":[{"content":"The Plan:","type":"H4"},{"let":{"_loop_6":"{{ $item }}","_loop_6_idx":"{{ $index }}"},"type":"ForEach","key":"steps","children":[{"content":"{{ _loop_6_idx + 1 }}. {{ _loop_6 }}","type":"Text"}]}]}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgQ29sdW1uLCBUZXh0LCBINApmcm9tIHByZWZhYl91aS5jb21wb25lbnRzLmNvbnRyb2xfZmxvdyBpbXBvcnQgRm9yRWFjaAoKCndpdGggQ29sdW1uKGdhcD0xLCBjc3NfY2xhc3M9InctZml0IG14LWF1dG8iKToKICAgIEg0KCJUaGUgUGxhbjoiKQogICAgd2l0aCBGb3JFYWNoKCJzdGVwcyIpIGFzIChpLCBzdGVwKToKICAgICAgICBUZXh0KGYie2kgKyAxfS4ge3N0ZXB9IikK">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Python icon="python"
 from prefab_ui.components import Column, Text, H4

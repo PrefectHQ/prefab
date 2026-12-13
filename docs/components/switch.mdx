@@ -11,6 +11,7 @@ Switches provide a visual toggle for binary states, offering an alternative to c
 ## Basic Usage
 
 <ComponentPreview json={{"view":{"name":"switch_7","value":false,"type":"Switch","label":"Enable notifications","size":"default","disabled":false,"required":false},"state":{"switch_7":false}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgU3dpdGNoCgpTd2l0Y2gobGFiZWw9IkVuYWJsZSBub3RpZmljYXRpb25zIikK">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Python icon="python"
 from prefab_ui.components import Switch
@@ -39,6 +40,7 @@ Switch(label="Enable notifications")
 Pass `value=True` to render the switch in its on position from the start. Use this to reflect a setting that already defaults to enabled, so the control matches the state of the system the moment it appears.
 
 <ComponentPreview json={{"view":{"name":"switch_8","value":true,"type":"Switch","label":"Dark mode","size":"default","disabled":false,"required":false},"state":{"switch_8":true}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgU3dpdGNoCgpTd2l0Y2gobGFiZWw9IkRhcmsgbW9kZSIsIHZhbHVlPVRydWUpCg">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Python icon="python"
 from prefab_ui.components import Switch
@@ -67,6 +69,7 @@ Switch(label="Dark mode", value=True)
 Switches come in two sizes:
 
 <ComponentPreview json={{"view":{"cssClass":"gap-4 w-fit mx-auto","type":"Column","children":[{"name":"switch_9","value":true,"type":"Switch","label":"Default size","size":"default","disabled":false,"required":false},{"name":"switch_10","value":true,"type":"Switch","label":"Small size","size":"sm","disabled":false,"required":false}]},"state":{"switch_9":true,"switch_10":true}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgKAogICAgQ29sdW1uLAogICAgU3dpdGNoLAopCgp3aXRoIENvbHVtbihnYXA9NCwgY3NzX2NsYXNzPSJ3LWZpdCBteC1hdXRvIik6CiAgICBTd2l0Y2gobGFiZWw9IkRlZmF1bHQgc2l6ZSIsIHZhbHVlPVRydWUpCiAgICBTd2l0Y2gobGFiZWw9IlNtYWxsIHNpemUiLCBzaXplPSJzbSIsIHZhbHVlPVRydWUpCg">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Python icon="python"
 from prefab_ui.components import (
@@ -115,6 +118,7 @@ with Column(gap=4, css_class="w-fit mx-auto"):
 The `on_change` parameter runs actions when the switch is toggled. The `$event` variable is `true` when switched on, `false` when off. Here, toggling the switch updates a separate status message:
 
 <ComponentPreview json={{"view":{"cssClass":"gap-4 w-fit mx-auto","type":"Column","children":[{"name":"notifications","value":false,"type":"Switch","label":"Enable notifications","size":"default","disabled":false,"required":false,"onChange":{"action":"setState","key":"status","value":"{{ $event ? 'Notifications enabled' : 'Notifications disabled' }}"}},{"cssClass":"text-muted-foreground","content":"{{ status | default:'Toggle the switch' }}","type":"Text"}]},"state":{"notifications":false}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgQ29sdW1uLCBTd2l0Y2gsIFRleHQKZnJvbSBwcmVmYWJfdWkuYWN0aW9ucyBpbXBvcnQgU2V0U3RhdGUKZnJvbSBwcmVmYWJfdWkucnggaW1wb3J0IEVWRU5ULCBSeAoKc3RhdHVzID0gUngoInN0YXR1cyIpCgp3aXRoIENvbHVtbihnYXA9NCwgY3NzX2NsYXNzPSJ3LWZpdCBteC1hdXRvIik6CiAgICBTd2l0Y2goCiAgICAgICAgbGFiZWw9IkVuYWJsZSBub3RpZmljYXRpb25zIiwKICAgICAgICBuYW1lPSJub3RpZmljYXRpb25zIiwKICAgICAgICBvbl9jaGFuZ2U9U2V0U3RhdGUoCiAgICAgICAgICAgICJzdGF0dXMiLAogICAgICAgICAgICBFVkVOVC50aGVuKCJOb3RpZmljYXRpb25zIGVuYWJsZWQiLCAiTm90aWZpY2F0aW9ucyBkaXNhYmxlZCIpLAogICAgICAgICksCiAgICApCiAgICBUZXh0KAogICAgICAgIHN0YXR1cy5kZWZhdWx0KCJUb2dnbGUgdGhlIHN3aXRjaCIpLAogICAgICAgIGNzc19jbGFzcz0idGV4dC1tdXRlZC1mb3JlZ3JvdW5kIiwKICAgICkK">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Python icon="python"
 from prefab_ui.components import Column, Switch, Text
@@ -175,6 +179,7 @@ with Column(gap=4, css_class="w-fit mx-auto"):
 Set `disabled=True` to show a switch whose state is fixed and can't be toggled. This communicates that a setting is locked by something else — a plan tier, a permission, or another toggle — while still letting the user see whether it's currently on or off.
 
 <ComponentPreview json={{"view":{"cssClass":"gap-3 w-fit mx-auto","type":"Column","children":[{"name":"switch_11","value":false,"type":"Switch","label":"Enabled switch","size":"default","disabled":false,"required":false},{"name":"switch_12","value":false,"type":"Switch","label":"Disabled off","size":"default","disabled":true,"required":false},{"name":"switch_13","value":true,"type":"Switch","label":"Disabled on","size":"default","disabled":true,"required":false}]},"state":{"switch_11":false,"switch_12":false,"switch_13":true}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgKAogICAgQ29sdW1uLAogICAgU3dpdGNoLAopCgp3aXRoIENvbHVtbihnYXA9MywgY3NzX2NsYXNzPSJ3LWZpdCBteC1hdXRvIik6CiAgICBTd2l0Y2gobGFiZWw9IkVuYWJsZWQgc3dpdGNoIikKICAgIFN3aXRjaChsYWJlbD0iRGlzYWJsZWQgb2ZmIiwgZGlzYWJsZWQ9VHJ1ZSkKICAgIFN3aXRjaChsYWJlbD0iRGlzYWJsZWQgb24iLCB2YWx1ZT1UcnVlLCBkaXNhYmxlZD1UcnVlKQo">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Python icon="python"
 from prefab_ui.components import (
@@ -233,6 +238,7 @@ with Column(gap=3, css_class="w-fit mx-auto"):
 Use `.rx` to get a reactive reference to the switch's boolean state. The `.then()` pipe converts `true`/`false` into display-friendly strings:
 
 <ComponentPreview json={{"view":{"cssClass":"gap-4 items-center","type":"Row","children":[{"name":"switch_14","value":true,"type":"Switch","label":"Auto-save to the Guide","size":"default","disabled":false,"required":false},{"type":"Label","text":"Auto-save:","optional":false},{"name":"input_17","value":"{{ switch_14 ? 'On' : 'Off' }}","type":"Input","inputType":"text","disabled":false,"readOnly":true,"required":false}]},"state":{"switch_14":true}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgSW5wdXQsIExhYmVsLCBSb3csIFN3aXRjaAoKd2l0aCBSb3coZ2FwPTQsIGFsaWduPSJjZW50ZXIiKToKICAgIHN3ID0gU3dpdGNoKGxhYmVsPSJBdXRvLXNhdmUgdG8gdGhlIEd1aWRlIiwgdmFsdWU9VHJ1ZSkKICAgIExhYmVsKCJBdXRvLXNhdmU6IikKICAgIElucHV0KHZhbHVlPXN3LnJ4LnRoZW4oIk9uIiwgIk9mZiIpLCByZWFkX29ubHk9VHJ1ZSkK">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Python icon="python"
 from prefab_ui.components import Input, Label, Row, Switch

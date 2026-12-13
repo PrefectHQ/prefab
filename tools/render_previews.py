@@ -5,8 +5,9 @@ blocks.  Executes each snippet, serializes the result to JSON, and inlines
 it as the ``json`` prop on the tag so the React component can render the
 live preview.
 
-The authored Python code block stays as-is inside the tag — the build only
-touches the opening ``<ComponentPreview ...>`` line and manages imports.
+Inline Python source stays inside the tag. When ``src`` is set, the build
+copies the external Python source into the preview. A navigation comment
+points to the editable source.
 
 Run via: uv run tools/render_previews.py
 """
@@ -327,12 +328,19 @@ def process_file(path: Path, *, docs_dir: Path) -> bool:
         # Build interior: CodeGroup with Python + Protocol tabs
         pretty_json = _compact_json(envelope)
         python_block = f"{python_fence_open}{python_source}{python_fence_close}"
+        edit_location = (
+            "the file named by src" if src_path else "the Python block below"
+        )
+        navigation = (
+            f"\n{{/* Generated preview data via tools/render_previews.py. "
+            f"Edit {edit_location}. */}}\n"
+        )
         if attrs["hide_json"]:
-            new_interior = f"\n{python_block}\n"
+            new_interior = f"{navigation}{python_block}\n"
         else:
             json_block = f'```json Protocol icon="brackets-curly"\n{pretty_json}\n```'
             new_interior = (
-                f"\n<CodeGroup>\n{python_block}\n{json_block}\n</CodeGroup>\n"
+                f"{navigation}<CodeGroup>\n{python_block}\n{json_block}\n</CodeGroup>\n"
             )
 
         replacements.append((match, new_opening, new_interior))

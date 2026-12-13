@@ -11,6 +11,7 @@ PieChart shows how parts relate to a whole. Specify which data field holds the n
 ## Basic Usage
 
 <ComponentPreview json={{"view":{"type":"PieChart","data":[{"browser":"Chrome","visitors":275},{"browser":"Safari","visitors":200},{"browser":"Firefox","visitors":187},{"browser":"Edge","visitors":173},{"browser":"Other","visitors":90}],"dataKey":"visitors","nameKey":"browser","height":300,"innerRadius":0,"showLabel":false,"paddingAngle":0,"showLegend":true,"showTooltip":true,"animate":true,"valueFormat":"auto"}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cy5jaGFydHMgaW1wb3J0IFBpZUNoYXJ0CgpkYXRhID0gWwogICAgeyJicm93c2VyIjogIkNocm9tZSIsICJ2aXNpdG9ycyI6IDI3NX0sCiAgICB7ImJyb3dzZXIiOiAiU2FmYXJpIiwgInZpc2l0b3JzIjogMjAwfSwKICAgIHsiYnJvd3NlciI6ICJGaXJlZm94IiwgInZpc2l0b3JzIjogMTg3fSwKICAgIHsiYnJvd3NlciI6ICJFZGdlIiwgInZpc2l0b3JzIjogMTczfSwKICAgIHsiYnJvd3NlciI6ICJPdGhlciIsICJ2aXNpdG9ycyI6IDkwfSwKXQoKUGllQ2hhcnQoCiAgICBkYXRhPWRhdGEsCiAgICBkYXRhX2tleT0idmlzaXRvcnMiLAogICAgbmFtZV9rZXk9ImJyb3dzZXIiLAogICAgc2hvd19sZWdlbmQ9VHJ1ZSwKKQo">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Python icon="python"
 from prefab_ui.components.charts import PieChart
@@ -66,6 +67,7 @@ Combine smaller categories into one `Other` slice to keep a busy chart readable.
 `aggregate_below` compares each value with a fraction of the original total. With `aggregate_below=0.2`, slices below 20% join `Other`; slices exactly at 20% stay separate. Here the total is 100, so US and MX remain individual slices and IN becomes `Other` with a value of 10.
 
 <ComponentPreview json={{"view":{"type":"PieChart","data":[{"country":"US","revenue":70},{"country":"MX","revenue":20},{"country":"IN","revenue":10}],"dataKey":"revenue","nameKey":"country","aggregateBelow":0.2,"height":300,"innerRadius":0,"showLabel":true,"paddingAngle":0,"showLegend":true,"showTooltip":true,"animate":true,"valueFormat":"auto"}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cy5jaGFydHMgaW1wb3J0IFBpZUNoYXJ0CgpQaWVDaGFydCgKICAgIGRhdGE9WwogICAgICAgIHsiY291bnRyeSI6ICJVUyIsICJyZXZlbnVlIjogNzB9LAogICAgICAgIHsiY291bnRyeSI6ICJNWCIsICJyZXZlbnVlIjogMjB9LAogICAgICAgIHsiY291bnRyeSI6ICJJTiIsICJyZXZlbnVlIjogMTB9LAogICAgXSwKICAgIG5hbWVfa2V5PSJjb3VudHJ5IiwKICAgIGRhdGFfa2V5PSJyZXZlbnVlIiwKICAgIGFnZ3JlZ2F0ZV9iZWxvdz0wLjIsCiAgICBzaG93X2xhYmVsPVRydWUsCikK">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Automatic cutoff icon="python"
 from prefab_ui.components.charts import PieChart
@@ -115,6 +117,7 @@ Use `aggregate_except` when your app lets users choose which categories deserve 
 This example starts with US=100 and Other=30. Selecting **Show MX** pulls MX=20 into its own slice and reduces Other to 10. **Group MX** combines it again, keeping the total at 130 throughout.
 
 <ComponentPreview json={{"view":{"cssClass":"pf-app-root","type":"Div","children":[{"type":"Column","children":[{"type":"Row","children":[{"type":"Button","label":"Show MX","variant":"default","size":"default","disabled":false,"onClick":{"action":"setState","key":"selected_countries","value":["US","MX"]}},{"type":"Button","label":"Group MX","variant":"default","size":"default","disabled":false,"onClick":{"action":"setState","key":"selected_countries","value":["US"]}}]},{"type":"PieChart","data":"{{ sales }}","dataKey":"revenue","nameKey":"country","aggregateExcept":"{{ selected_countries }}","height":300,"innerRadius":0,"showLabel":true,"paddingAngle":0,"showLegend":true,"showTooltip":true,"animate":false,"valueFormat":"auto"}]}]},"state":{"sales":[{"country":"US","revenue":100},{"country":"MX","revenue":20},{"country":"IN","revenue":10}],"selected_countries":["US"]}}} playground="ZnJvbSBwcmVmYWJfdWkgaW1wb3J0IFByZWZhYkFwcApmcm9tIHByZWZhYl91aS5hY3Rpb25zIGltcG9ydCBTZXRTdGF0ZQpmcm9tIHByZWZhYl91aS5jb21wb25lbnRzIGltcG9ydCBCdXR0b24sIENvbHVtbiwgUm93CmZyb20gcHJlZmFiX3VpLmNvbXBvbmVudHMuY2hhcnRzIGltcG9ydCBQaWVDaGFydApmcm9tIHByZWZhYl91aS5yeCBpbXBvcnQgU1RBVEUKCndpdGggUHJlZmFiQXBwKAogICAgc3RhdGU9ewogICAgICAgICJzYWxlcyI6IFsKICAgICAgICAgICAgeyJjb3VudHJ5IjogIlVTIiwgInJldmVudWUiOiAxMDB9LAogICAgICAgICAgICB7ImNvdW50cnkiOiAiTVgiLCAicmV2ZW51ZSI6IDIwfSwKICAgICAgICAgICAgeyJjb3VudHJ5IjogIklOIiwgInJldmVudWUiOiAxMH0sCiAgICAgICAgXSwKICAgICAgICAic2VsZWN0ZWRfY291bnRyaWVzIjogWyJVUyJdLAogICAgfQopOgogICAgd2l0aCBDb2x1bW4oKToKICAgICAgICB3aXRoIFJvdygpOgogICAgICAgICAgICBCdXR0b24oCiAgICAgICAgICAgICAgICAiU2hvdyBNWCIsCiAgICAgICAgICAgICAgICBvbl9jbGljaz1TZXRTdGF0ZSgic2VsZWN0ZWRfY291bnRyaWVzIiwgWyJVUyIsICJNWCJdKSwKICAgICAgICAgICAgKQogICAgICAgICAgICBCdXR0b24oIkdyb3VwIE1YIiwgb25fY2xpY2s9U2V0U3RhdGUoInNlbGVjdGVkX2NvdW50cmllcyIsIFsiVVMiXSkpCiAgICAgICAgUGllQ2hhcnQoCiAgICAgICAgICAgIGRhdGE9U1RBVEUuc2FsZXMsCiAgICAgICAgICAgIG5hbWVfa2V5PSJjb3VudHJ5IiwKICAgICAgICAgICAgZGF0YV9rZXk9InJldmVudWUiLAogICAgICAgICAgICBhZ2dyZWdhdGVfZXhjZXB0PVNUQVRFLnNlbGVjdGVkX2NvdW50cmllcywKICAgICAgICAgICAgc2hvd19sYWJlbD1UcnVlLAogICAgICAgICkK">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Selected slices icon="python"
 from prefab_ui import PrefabApp
@@ -217,6 +220,7 @@ Choose one aggregation option per chart. An empty `aggregate_except` list combin
 Set `inner_radius` to a value greater than 0 to hollow out the center. This creates a donut chart, which can feel cleaner and leaves room for a central label or statistic.
 
 <ComponentPreview json={{"view":{"type":"PieChart","data":[{"browser":"Chrome","visitors":275},{"browser":"Safari","visitors":200},{"browser":"Firefox","visitors":187},{"browser":"Edge","visitors":173},{"browser":"Other","visitors":90}],"dataKey":"visitors","nameKey":"browser","height":300,"innerRadius":60,"showLabel":false,"paddingAngle":0,"showLegend":true,"showTooltip":true,"animate":true,"valueFormat":"auto"}}} playground="UGllQ2hhcnQoCiAgICBkYXRhPVsKICAgICAgICB7ImJyb3dzZXIiOiAiQ2hyb21lIiwgInZpc2l0b3JzIjogMjc1fSwKICAgICAgICB7ImJyb3dzZXIiOiAiU2FmYXJpIiwgInZpc2l0b3JzIjogMjAwfSwKICAgICAgICB7ImJyb3dzZXIiOiAiRmlyZWZveCIsICJ2aXNpdG9ycyI6IDE4N30sCiAgICAgICAgeyJicm93c2VyIjogIkVkZ2UiLCAidmlzaXRvcnMiOiAxNzN9LAogICAgICAgIHsiYnJvd3NlciI6ICJPdGhlciIsICJ2aXNpdG9ycyI6IDkwfSwKICAgIF0sCiAgICBkYXRhX2tleT0idmlzaXRvcnMiLAogICAgbmFtZV9rZXk9ImJyb3dzZXIiLAogICAgaW5uZXJfcmFkaXVzPTYwLAogICAgc2hvd19sZWdlbmQ9VHJ1ZSwKKQo">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Python icon="python"
 PieChart(
@@ -265,6 +269,7 @@ PieChart(
 Set `show_label=True` to display a label on each slice, making values readable without tooltips.
 
 <ComponentPreview json={{"view":{"type":"PieChart","data":[{"browser":"Chrome","visitors":275},{"browser":"Safari","visitors":200},{"browser":"Firefox","visitors":187},{"browser":"Edge","visitors":173},{"browser":"Other","visitors":90}],"dataKey":"visitors","nameKey":"browser","height":300,"innerRadius":0,"showLabel":true,"paddingAngle":0,"showLegend":true,"showTooltip":true,"animate":true,"valueFormat":"auto"}}} playground="UGllQ2hhcnQoCiAgICBkYXRhPWRhdGEsCiAgICBkYXRhX2tleT0idmlzaXRvcnMiLAogICAgbmFtZV9rZXk9ImJyb3dzZXIiLAogICAgc2hvd19sYWJlbD1UcnVlLAogICAgc2hvd19sZWdlbmQ9VHJ1ZSwKKQo">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Python {5} icon="python"
 PieChart(
@@ -307,6 +312,7 @@ PieChart(
 Set `padding_angle` to add space between slices, visually separating each segment.
 
 <ComponentPreview json={{"view":{"type":"PieChart","data":[{"browser":"Chrome","visitors":275},{"browser":"Safari","visitors":200},{"browser":"Firefox","visitors":187},{"browser":"Edge","visitors":173},{"browser":"Other","visitors":90}],"dataKey":"visitors","nameKey":"browser","height":300,"innerRadius":60,"showLabel":false,"paddingAngle":5,"showLegend":true,"showTooltip":true,"animate":true,"valueFormat":"auto"}}} playground="UGllQ2hhcnQoCiAgICBkYXRhPWRhdGEsCiAgICBkYXRhX2tleT0idmlzaXRvcnMiLAogICAgbmFtZV9rZXk9ImJyb3dzZXIiLAogICAgaW5uZXJfcmFkaXVzPTYwLAogICAgcGFkZGluZ19hbmdsZT01LAogICAgc2hvd19sZWdlbmQ9VHJ1ZSwKKQo">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Python {6} icon="python"
 PieChart(
@@ -350,6 +356,7 @@ PieChart(
 Use `value_format` to format tooltip values with the same pipe strings as Prefab expressions and data table columns. Percent formatting expects fractional values, so `0.42` renders as `42%`.
 
 <ComponentPreview json={{"view":{"type":"PieChart","data":[{"category":"Compute","share":0.42},{"category":"Storage","share":0.24},{"category":"Network","share":0.18},{"category":"Support","share":0.16}],"dataKey":"share","nameKey":"category","height":300,"innerRadius":0,"showLabel":false,"paddingAngle":0,"showLegend":true,"showTooltip":true,"animate":true,"valueFormat":"percent:1"}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cy5jaGFydHMgaW1wb3J0IFBpZUNoYXJ0CgpkYXRhID0gWwogICAgeyJjYXRlZ29yeSI6ICJDb21wdXRlIiwgInNoYXJlIjogMC40Mn0sCiAgICB7ImNhdGVnb3J5IjogIlN0b3JhZ2UiLCAic2hhcmUiOiAwLjI0fSwKICAgIHsiY2F0ZWdvcnkiOiAiTmV0d29yayIsICJzaGFyZSI6IDAuMTh9LAogICAgeyJjYXRlZ29yeSI6ICJTdXBwb3J0IiwgInNoYXJlIjogMC4xNn0sCl0KClBpZUNoYXJ0KAogICAgZGF0YT1kYXRhLAogICAgZGF0YV9rZXk9InNoYXJlIiwKICAgIG5hbWVfa2V5PSJjYXRlZ29yeSIsCiAgICB2YWx1ZV9mb3JtYXQ9InBlcmNlbnQ6MSIsCiAgICBzaG93X2xlZ2VuZD1UcnVlLAopCg">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python icon="python"
 from prefab_ui.components.charts import PieChart
