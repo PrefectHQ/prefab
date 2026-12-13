@@ -113,6 +113,16 @@ export const showToastSchema = z.object({
   variant: z
     .enum(["default", "success", "error", "warning", "info"])
     .optional(),
+  position: z
+    .enum([
+      "top-left",
+      "top-center",
+      "top-right",
+      "bottom-left",
+      "bottom-center",
+      "bottom-right",
+    ])
+    .optional(),
   duration: z.number().optional(),
   ...actionCallbacks,
 });

@@ -170,6 +170,16 @@ Button(
 </CodeGroup>
 </ComponentPreview>
 
+## Position
+
+Keep a notification clear of floating controls such as a chat button. Choose a position for that toast without changing where the next one appears.
+
+```python
+ShowToast("Preferences saved!", position="top-center")
+```
+
+Positions are relative to the app viewport. In an iframe, the toast stays inside the frame.
+
 ## Duration
 
 By default the host decides how long toasts persist. Override with `duration` (in milliseconds):
@@ -258,6 +268,9 @@ Button(
 <ParamField body="variant" type='"default" | "success" | "error" | "warning" | "info" | None' default="None">
   Visual style of the toast.
 </ParamField>
+<ParamField body="position" type="str | None" default="None">
+  Use `top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, or `bottom-right`. When omitted, the renderer defaults to `bottom-right`.
+</ParamField>
 <ParamField body="duration" type="int | None" default="None">
   Auto-dismiss duration in milliseconds. When omitted, the host decides.
 </ParamField>
@@ -271,6 +284,7 @@ Button(
   "message": "string (required)",
   "description?": "string",
   "variant?": "default | success | error | warning | info",
+  "position?": "top-left | top-center | top-right | bottom-left | bottom-center | bottom-right",
   "duration?": "number"
 }
 ```

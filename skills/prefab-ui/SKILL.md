@@ -445,7 +445,7 @@ Tab("General")               # title
 ForEach("users")             # key
 CallTool("search")           # tool
 SetState("count", 42)        # key, value
-ShowToast("Saved!")          # message
+ShowToast("Saved!", position="top-center")  # optional placement, defaults to bottom-right
 ```
 
 

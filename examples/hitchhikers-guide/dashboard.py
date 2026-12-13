@@ -251,7 +251,7 @@ with PrefabApp(
                 with CardFooter():
                     Button(
                         "Save Preferences",
-                        on_click=ShowToast("Preferences saved!"),
+                        on_click=ShowToast("Preferences saved!", position="top-center"),
                     )
             with Card():
                 with CardHeader():
@@ -364,7 +364,8 @@ with PrefabApp(
                                         Button(
                                             "Meh",
                                             on_click=ShowToast(
-                                                "Noted. Enthusiasm levels nominal."
+                                                "Noted. Enthusiasm levels nominal.",
+                                                position="top-center",
                                             ),
                                         )
                                         Button(
@@ -373,7 +374,8 @@ with PrefabApp(
                                             on_click=ShowToast(
                                                 "I think you ought to "
                                                 "know I'm feeling very "
-                                                "depressed."
+                                                "depressed.",
+                                                position="top-center",
                                             ),
                                         )
                                         Button(
@@ -383,7 +385,8 @@ with PrefabApp(
                                                 "Brain the size of a "
                                                 "planet and they ask me "
                                                 "to pick up a piece of "
-                                                "paper."
+                                                "paper.",
+                                                position="top-center",
                                             ),
                                         )
 

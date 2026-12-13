@@ -30,7 +30,7 @@ import type { OverlayCloseFn } from "./overlay-context";
 import { interpolateProps, interpolateString } from "./interpolation";
 import { validateAction } from "./validation";
 import { downloadFile } from "./download-file";
-import type { DownloadFileWire } from "./schemas/actions";
+import type { DownloadFileWire, ShowToastWire } from "./schemas/actions";
 import { openFilePicker } from "./file-picker";
 import { evaluateCondition } from "./conditions";
 import { getCustomActionHandler } from "./custom-handlers";
@@ -368,10 +368,11 @@ export async function executeAction(
         break;
       }
       case "showToast": {
-        const message = resolved.message as string;
+        const { message, position } = resolved as ShowToastWire;
         const opts = {
           description: resolved.description as string | undefined,
           duration: resolved.duration as number | undefined,
+          position,
         };
         const variant = resolved.variant as string | undefined;
         if (variant === "success") toast.success(message, opts);
