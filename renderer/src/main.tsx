@@ -18,6 +18,7 @@ const injected = (window as any).__FASTMCP_PREVIEW__ as
       data: Record<string, unknown>;
       state?: Record<string, unknown>;
       tools?: unknown;
+      locale?: unknown;
     }
   | undefined;
 

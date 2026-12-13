@@ -144,3 +144,31 @@ it("renders a Python payload delivered by the host and shares human/model state"
   await host.sendToolResult({ content: [], structuredContent: counter });
   expect((await host.listTools({})).tools).toEqual([]);
 });
+
+it("uses the locale in each MCP tool result and returns to en-US when omitted", async () => {
+  host = new AppBridge(null, { name: "Locale test", version: "1" }, {});
+  const [appTransport, hostTransport] = InMemoryTransport.createLinkedPair();
+  await host.connect(hostTransport);
+  await bridge.connect(appTransport);
+  const container = document.createElement("div");
+  document.body.append(container);
+  root = createRoot(container);
+  await act(async () => root.render(createElement(App)));
+
+  const view = { type: "Text", content: "{{ amount | currency:CLP }}" };
+  const payload = { view, state: { amount: 320000 } };
+  for (const [locale, expected] of [
+    ["es-CL", "$320.000"],
+    ["invalid_locale", "CLP\u00a0320,000"],
+    ["es-CL", "$320.000"],
+    [undefined, "CLP\u00a0320,000"],
+  ]) {
+    await act(async () =>
+      host.sendToolResult({
+        content: [],
+        structuredContent: { ...payload, ...(locale ? { locale } : {}) },
+      }),
+    );
+    expect(container.textContent).toBe(expected);
+  }
+});

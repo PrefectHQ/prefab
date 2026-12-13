@@ -26,18 +26,8 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/ui/chart";
-import { interpolateString } from "../interpolation";
+import { useChartValueFormatter } from "./chart-format";
 import type { WaterfallChartWire } from "@/schemas/chart";
-
-function getValueFormatter(format?: string) {
-  if (!format || format === "auto") {
-    return undefined;
-  }
-  return (value: unknown) => {
-    const formatted = interpolateString(`{{ _v | ${format} }}`, { _v: value });
-    return formatted == null ? "" : String(formatted);
-  };
-}
 
 type WaterfallCategory = "increase" | "decrease" | "total";
 
@@ -142,6 +132,7 @@ export function PrefabWaterfallChart({
   ...accessibleName
 }: WaterfallChartWire &
   AccessibleNameProps & { className?: string; id?: string }) {
+  const valueFormatter = useChartValueFormatter(valueFormat);
   if (typeof data === "string") return null;
 
   const rows = buildWaterfallRows(data, dataKey, totalKey);
@@ -156,8 +147,6 @@ export function PrefabWaterfallChart({
   for (const cat of categoriesPresent) {
     config[cat] = { label: WATERFALL_CATEGORY_LABEL[cat], color: colors[cat] };
   }
-
-  const valueFormatter = getValueFormatter(valueFormat);
 
   return (
     <div id={id} className={className}>

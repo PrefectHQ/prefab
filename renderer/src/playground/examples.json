@@ -2235,6 +2235,11 @@
     "code": "from prefab_ui.components import (\n    STATE as state, Badge, Card, CardContent, CardDescription,\n    CardHeader, CardTitle, Column, Progress, Row, Text,\n)\n\n\nwith Card():\n    with CardHeader():\n        CardTitle(\"Q4 Revenue\")\n        CardDescription(state.revenue.currency())\n    with CardContent():\n        with Column(gap=2):\n            Progress(value=(state.revenue / state.target * 100), max=100)\n            with Row(gap=2, align=\"center\"):\n                Text(f\"{(state.revenue / state.target).percent(1)} of target\")\n                Badge(f\"{state.growth.percent(1)} YoY\", variant=\"secondary\")"
   },
   {
+    "title": "Expressions",
+    "category": "Concepts",
+    "code": "from prefab_ui.app import PrefabApp\nfrom prefab_ui.components import Slider, Text\n\nwith PrefabApp(locale=\"es-CL\") as app:\n    quantity = Slider(min=1, max=5, value=2, name=\"quantity\")\n    Text(f\"Total: {(quantity.rx * 160_000).currency('CLP')}\")"
+  },
+  {
     "title": "Python icon=\"python\"",
     "category": "Concepts",
     "code": "from prefab_ui.components import (\n    STATE as state, Badge, Card, CardContent, CardDescription,\n    CardHeader, CardTitle, Row, Text,\n)\n\n\nwith Card():\n    with CardHeader():\n        CardTitle(\"Team Standup\")\n        CardDescription(state.starts.date(\"long\"))\n    with CardContent():\n        with Row(gap=2, align=\"center\"):\n            Badge(state.starts.time(), variant=\"outline\")\n            Text(state.starts.datetime())"

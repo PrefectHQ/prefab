@@ -177,7 +177,7 @@ def _execute_and_serialize(
     if state:
         envelope["state"] = _serialize_state(state)
     if app is not None:
-        for key in ("css", "stylesheets", "mode"):
+        for key in ("css", "stylesheets", "mode", "locale"):
             if key in wire:
                 envelope[key] = wire[key]
 
