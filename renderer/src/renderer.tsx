@@ -27,11 +27,7 @@ import { RenderProvider } from "./render-context";
 import { evaluateCondition } from "./conditions";
 import { validateNode } from "./validation";
 import { ValidationError } from "./components/validation-error";
-import {
-  collectComponentState,
-  autoAssignName,
-  resetAutoNameCounter,
-} from "./auto-name";
+import { collectComponentState, AutoNames } from "./auto-name";
 import {
   ITEM_CHILD_TYPES,
   SELECT_GROUP_FIELDS,
@@ -61,6 +57,8 @@ interface RenderNodeProps {
   renderElement?: (element: React.ReactElement) => ReactNode;
 }
 
+const AutoNameContext = React.createContext<AutoNames | null>(null);
+
 /** Render a single node from the JSON component tree. */
 export function RenderNode({
   node,
@@ -71,6 +69,8 @@ export function RenderNode({
 }: RenderNodeProps) {
   const overlayClose = useOverlayClose();
   const field = useContext(FieldContext);
+  const names = useContext(AutoNameContext);
+  const controlId = React.useId();
   const focusTarget = useFocusTarget();
 
   // $ref resolution: inline a defined template before any other processing
@@ -202,7 +202,7 @@ export function RenderNode({
   // Auto-assign name to stateful components when missing.
   // This mirrors Python's eager name generation so protocol/JSON authors
   // don't need to supply names manually.
-  autoAssignName(type, finalProps);
+  names?.assign(type, finalProps, controlId);
 
   // --- Custom child handling: Combobox with groups/separators ---
   // Combobox children may include ComboboxGroup, ComboboxLabel,
@@ -703,9 +703,6 @@ export function RenderTree({
   state: StateStore;
   app: App | null;
 }) {
-  // Reset auto-name counter so names are deterministic per render pass.
-  resetAutoNameCounter();
-
   // Seed state from component initial values on first render so
   // expressions like {{ slider-1 }} resolve before the user interacts.
   const seeded = useRef(false);
@@ -723,11 +720,13 @@ export function RenderTree({
   );
   return (
     <StateContext.Provider value={state}>
-      <RenderProvider renderNode={renderNodeFn}>
-        <FocusScope>
-          <RenderNode node={tree} scope={scope} state={state} app={app} />
-        </FocusScope>
-      </RenderProvider>
+      <AutoNameContext.Provider value={new AutoNames()}>
+        <RenderProvider renderNode={renderNodeFn}>
+          <FocusScope>
+            <RenderNode node={tree} scope={scope} state={state} app={app} />
+          </FocusScope>
+        </RenderProvider>
+      </AutoNameContext.Provider>
     </StateContext.Provider>
   );
 }
