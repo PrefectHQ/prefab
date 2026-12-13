@@ -165,7 +165,10 @@ def get_renderer_head(
         # literal </script> in the file is always the actual closing tag.
         script_end = html.index("</script>")
         head_end = html.index("</head>", script_end)
-        return html[head_start:head_end].rstrip()
+        # The embedding page supplies its own title.
+        return (
+            html[head_start:head_end].replace("<title>Prefab</title>", "", 1).rstrip()
+        )
 
     # External URL override
     return _EXTERNAL_HEAD.format(base_url=resolved)
