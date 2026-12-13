@@ -21,6 +21,17 @@ class ShowToast(Action):
     variant: Literal["default", "success", "error", "warning", "info"] | None = Field(
         default=None, description="Toast style variant"
     )
+    position: (
+        Literal[
+            "top-left",
+            "top-center",
+            "top-right",
+            "bottom-left",
+            "bottom-center",
+            "bottom-right",
+        ]
+        | None
+    ) = Field(default=None, description="Toast position within the app viewport")
     duration: int | None = Field(
         default=None, description="Auto-dismiss duration in milliseconds"
     )

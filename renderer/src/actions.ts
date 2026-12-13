@@ -24,6 +24,7 @@
 
 import type { App } from "@modelcontextprotocol/ext-apps";
 import { toast } from "sonner";
+import type { ShowToastWire } from "./schemas/actions";
 import type { StateStore } from "./state";
 import type { OverlayCloseFn } from "./overlay-context";
 import { interpolateProps, interpolateString } from "./interpolation";
@@ -344,10 +345,11 @@ export async function executeAction(
         break;
       }
       case "showToast": {
-        const message = resolved.message as string;
+        const { message, position } = resolved as ShowToastWire;
         const opts = {
           description: resolved.description as string | undefined,
           duration: resolved.duration as number | undefined,
+          position,
         };
         const variant = resolved.variant as string | undefined;
         if (variant === "success") toast.success(message, opts);

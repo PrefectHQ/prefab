@@ -57,7 +57,8 @@ function DotsBounce({ size = "default", className, ...accessibleName }: { size?:
  * Pulsing dot — a single circle that scales and fades in/out.
  */
 function PulsingDot({ size = "default", className, ...accessibleName }: { size?: LoaderSize; className?: string } & AccessibleNameProps) {
-  const dotRadius = size === "sm" ? 3 : size === "lg" ? 6 : 4
+  // The SVG viewBox already scales with size. Keep the core half its width.
+  const dotRadius = 6
 
   return (
     <svg
@@ -67,7 +68,7 @@ function PulsingDot({ size = "default", className, ...accessibleName }: { size?:
       aria-label="Loading"
       {...getAccessibleNameProps(accessibleName)}
     >
-      <circle cx="12" cy="12" r={dotRadius} fill="currentColor" opacity="0.3">
+      <circle cx="12" cy="12" r={dotRadius} fill="currentColor" opacity="0.55">
         <animate
           attributeName="r"
           values={`${dotRadius};${dotRadius + 4};${dotRadius}`}
@@ -78,7 +79,7 @@ function PulsingDot({ size = "default", className, ...accessibleName }: { size?:
         />
         <animate
           attributeName="opacity"
-          values="0.3;0.08;0.3"
+          values="0.55;0.18;0.55"
           dur="1.2s"
           repeatCount="indefinite"
           calcMode="spline"
