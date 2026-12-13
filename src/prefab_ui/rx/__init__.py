@@ -543,6 +543,22 @@ class Rx:
     def datetime(self) -> Rx:
         return self._pipe("datetime")
 
+    def local_date(self) -> Rx:
+        """Return the browser-local calendar day as `YYYY-MM-DD`."""
+        return self._pipe("localDate")
+
+    def add_days(self, days: int) -> Rx:
+        """Add an integer number of days to a local calendar date."""
+        return self._pipe("addDays", days)
+
+    def add_months(self, months: int) -> Rx:
+        """Add months, clamping the day to the end of the destination month."""
+        return self._pipe("addMonths", months)
+
+    def start_of_month(self) -> Rx:
+        """Return the first day of the local calendar month."""
+        return self._pipe("startOfMonth")
+
     # String pipes
     def upper(self) -> Rx:
         return self._pipe("upper")
@@ -698,3 +714,10 @@ ERROR: Rx = Rx("$error")
 
 #: The action result in `on_success` handlers.
 RESULT: Rx = Rx("$result")
+
+
+#: The browser's current calendar date as YYYY-MM-DD.
+TODAY: Rx = Rx("$today")
+
+#: The browser's current time as an ISO timestamp.
+NOW: Rx = Rx("$now")

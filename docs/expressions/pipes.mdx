@@ -173,8 +173,25 @@ with Card():
 | `date` | `long` | `January 15, 2025` |
 | `time` | | `2:30 PM` |
 | `datetime` | | `Jan 15, 2025, 2:30 PM` |
+| `localDate` | | `2025-01-15` |
 
 Pass an ISO date string as the input value. The `time` pipe also accepts time-only strings like `"14:30"`.
+
+### Local calendar dates
+
+`{{ value | localDate }}` returns `YYYY-MM-DD`. It preserves a date-only string and reads an ISO timestamp in the browser’s timezone. An empty or invalid value yields an empty string. Use it to [combine a DatePicker selection with a native time input](/components/date-picker#collect-a-local-date-and-time).
+
+### Calendar date arithmetic
+
+These pipes return civil dates in `YYYY-MM-DD` format. They operate on calendar days, including across daylight-saving changes. An ISO timestamp is first read as a date in the browser’s timezone. An empty or invalid input yields an empty string.
+
+| Pipe | Argument | Python |
+|------|----------|--------|
+| `addDays` | Signed integer | `TODAY.add_days(7)` |
+| `addMonths` | Signed integer | `TODAY.add_months(-1)` |
+| `startOfMonth` | | `TODAY.start_of_month()` |
+
+`addMonths` uses the last day of the destination month when that month is shorter. For example, `{{ '2032-01-31' | addMonths:1 }}` returns `2032-02-29`. Pass a civil date through `date` for display without shifting the calendar day.
 
 ## String Formatting
 

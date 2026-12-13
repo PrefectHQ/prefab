@@ -10,7 +10,9 @@ from prefab_ui.rx import (
     EVENT,
     INDEX,
     ITEM,
+    NOW,
     STATE,
+    TODAY,
     Rx,
     RxStr,
     _generate_key,
@@ -321,6 +323,16 @@ class TestPipes:
 
     def test_datetime(self) -> None:
         assert Rx("dt").datetime().key == "dt | datetime"
+
+    def test_local_calendar_date_pipes(self) -> None:
+        assert TODAY.key == "$today"
+        assert NOW.key == "$now"
+        assert TODAY.add_days(7).key == "$today | addDays:7"
+        assert TODAY.add_months(-1).key == "$today | addMonths:-1"
+        assert (
+            str(NOW.local_date().start_of_month())
+            == "{{ $now | localDate | startOfMonth }}"
+        )
 
     def test_upper(self) -> None:
         assert Rx("name").upper().key == "name | upper"

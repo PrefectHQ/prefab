@@ -27,11 +27,13 @@ from prefab_ui.rx import RxStr
 class DatePicker(StatefulMixin, Component):
     """Date picker with a popover calendar.
 
-    A button trigger shows the selected date; clicking opens a calendar.
+    A button trigger shows the selected date and opens a themed calendar.
+    Selecting a date stores an ISO timestamp. Use the `localDate` expression
+    pipe when you need a browser-local date string without the time.
 
     Args:
         placeholder: Button text when no date is selected.
-        value: Initially selected date as an ISO string.
+        value: Initially selected date as a date-only string, ISO timestamp, or Rx.
         name: State key for reactive binding. Auto-generated if omitted.
         on_change: Action(s) fired when the date changes.
 
@@ -48,9 +50,9 @@ class DatePicker(StatefulMixin, Component):
         default="Pick a date",
         description="Button text when no date is selected",
     )
-    value: str | None = Field(
+    value: RxStr | None = Field(
         default=None,
-        description="Initially selected date (ISO string)",
+        description="Initially selected date (ISO string or reactive expression)",
     )
     name: str | None = Field(
         default=None,
