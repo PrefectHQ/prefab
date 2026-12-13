@@ -8,7 +8,7 @@
  * Grammar (lowest to highest precedence):
  *
  *   expr       → pipe
- *   pipe       → ternary ( '|' ( IDENT ( ':' pipeArg )? | literal ) )*
+ *   pipe       → ternary ( '|' ( IDENT ( ':' pipeArg )* | literal ) )*
  *   ternary    → or ( '?' expr ':' expr )?
  *   or         → and ( '||' and )*
  *   and        → not ( '&&' not )*
@@ -23,6 +23,9 @@
  * Pipe is lowest precedence so `price * quantity | currency` means
  * `(price * quantity) | currency`.
  *
+ * A pipe in the true branch of a ternary needs parentheses to take more
+ * than one argument, leaving the ternary's colon outside the pipe.
+ *
  * A bare literal after `|` is a default value shorthand:
  *   `name | 'Anonymous'` → use 'Anonymous' if name is null/undefined.
  */
@@ -32,7 +35,12 @@ import { DEFAULT_LOCALE } from "./locale";
 
 // ── Pipe Registry ──────────────────────────────────────────────────────
 
-type PipeFn = (value: unknown, arg: unknown, locale: string) => unknown;
+type PipeFn = (
+  value: unknown,
+  arg: unknown,
+  locale: string,
+  ...additionalArgs: unknown[]
+) => unknown;
 
 const pipes: Record<string, PipeFn> = {
   percent(value, arg) {
@@ -193,10 +201,10 @@ const pipes: Record<string, PipeFn> = {
     );
   },
 
-  pluralize(value, arg) {
+  pluralize(value, arg, _locale, plural) {
     const count = Number(value);
     const singular = String(arg ?? "item");
-    return count === 1 ? singular : singular + "s";
+    return count === 1 ? singular : String(plural ?? singular + "s");
   },
 };
 
@@ -303,17 +311,30 @@ function tokenize(input: string): Token[] {
       continue;
     }
 
+    // Double-quoted strings use JSON quoting, including escaped quotes.
+    if (ch === '"') {
+      const start = i++;
+      while (i < input.length && input[i] !== '"') {
+        i += input[i] === "\\" ? 2 : 1;
+      }
+      if (i >= input.length) throw new Error("Unterminated string");
+      tokens.push({
+        type: "string",
+        value: JSON.parse(input.slice(start, ++i)),
+      });
+      continue;
+    }
+
     // Number
     if (
       /\d/.test(ch) ||
       (ch === "." && i + 1 < input.length && /\d/.test(input[i + 1]))
     ) {
-      let num = "";
-      while (i < input.length && /[\d.]/.test(input[i])) {
-        num += input[i];
-        i++;
-      }
-      tokens.push({ type: "number", value: num });
+      const number = /^(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?/i.exec(
+        input.slice(i),
+      )![0];
+      tokens.push({ type: "number", value: number });
+      i += number.length;
       continue;
     }
 
@@ -345,6 +366,13 @@ function tokenize(input: string): Token[] {
 
   tokens.push({ type: "end", value: "" });
   return tokens;
+}
+
+function literalValue(token: Token): unknown {
+  if (token.type === "bool") return token.value === "true";
+  if (token.type === "number") return parseFloat(token.value);
+  if (token.type === "null") return null;
+  return token.value;
 }
 
 // ── Parser ─────────────────────────────────────────────────────────────
@@ -388,36 +416,35 @@ class Parser {
   }
 
   // expr → pipe
-  parseExpr(): unknown {
-    return this.parsePipe();
+  parseExpr(limitPipeArgs = false): unknown {
+    return this.parsePipe(limitPipeArgs);
   }
 
-  // pipe → ternary ( '|' ( IDENT ( ':' pipeArg )? | literal ) )*
-  private parsePipe(): unknown {
-    let value = this.parseTernary();
+  // pipe → ternary ( '|' ( IDENT ( ':' pipeArg )* | literal ) )*
+  private parsePipe(limitPipeArgs: boolean): unknown {
+    let value = this.parseTernary(limitPipeArgs);
 
     while (this.peek().type === "pipe") {
       this.advance(); // consume '|'
       const next = this.peek();
 
       if (next.type === "ident") {
-        // Named pipe transform
         const name = this.advance().value;
-        let arg: unknown;
-        if (this.peek().type === "colon") {
-          this.advance(); // consume ':'
-          const argTok = this.advance();
-          if (argTok.type === "bool") arg = argTok.value === "true";
-          else if (argTok.type === "number") arg = parseFloat(argTok.value);
-          else if (argTok.type === "null") arg = null;
-          else arg = argTok.value;
+        const args: unknown[] = [];
+        while (
+          this.peek().type === "colon" &&
+          (!limitPipeArgs || !args.length)
+        ) {
+          this.advance();
+          args.push(this.parsePipeArg());
         }
+        const [arg, ...additionalArgs] = args;
         const builtin = pipes[name];
         if (builtin) {
-          value = builtin(value, arg, this.locale);
+          value = builtin(value, arg, this.locale, ...additionalArgs);
         } else {
           const custom = getCustomPipe(name);
-          if (custom) value = custom(value, arg);
+          if (custom) value = custom(value, arg, ...additionalArgs);
         }
         // Unknown pipe: pass through unchanged
       } else if (
@@ -428,12 +455,7 @@ class Parser {
       ) {
         // Default value shorthand: value | 'fallback'
         const tok = this.advance();
-        if (value == null) {
-          if (tok.type === "number") value = parseFloat(tok.value);
-          else if (tok.type === "bool") value = tok.value === "true";
-          else if (tok.type === "null") value = null;
-          else value = tok.value; // string
-        }
+        if (value == null) value = literalValue(tok);
       } else {
         throw new Error(
           `Expected pipe name or default value, got ${next.type}`,
@@ -444,15 +466,32 @@ class Parser {
     return value;
   }
 
+  private parsePipeArg(): unknown {
+    const token = this.advance();
+    if (token.type === "end" || token.type === "colon") {
+      throw new Error("Expected a pipe argument");
+    }
+    if (
+      token.type === "op" &&
+      (token.value === "-" || token.value === "+") &&
+      this.peek().type === "number"
+    ) {
+      return Number(token.value + this.advance().value);
+    }
+    return literalValue(token);
+  }
+
   // ternary → or ( '?' expr ':' expr )?
-  private parseTernary(): unknown {
+  private parseTernary(limitPipeArgs: boolean): unknown {
     const condition = this.parseOr();
 
     if (this.peek().type === "question") {
       this.advance(); // consume '?'
-      const consequent = this.parseExpr();
+      // Preserve one-argument pipes here, where the next colon may be
+      // the ternary separator. Parenthesized expressions clear this limit.
+      const consequent = this.parseExpr(true);
       this.expect("colon");
-      const alternate = this.parseExpr();
+      const alternate = this.parseExpr(limitPipeArgs);
       return condition ? consequent : alternate;
     }
 

@@ -337,6 +337,22 @@ class TestPipes:
     def test_pluralize_word(self) -> None:
         assert Rx("n").pluralize("item").key == "n | pluralize:item"
 
+    def test_pluralize_explicit_plural(self) -> None:
+        assert Rx("n").pluralize("mouse", "mice").key == "n | pluralize:mouse:mice"
+        assert Rx("n").pluralize(plural="some").key == "n | pluralize:null:some"
+
+    def test_pipe_literally_serializes_arguments(self) -> None:
+        rx = Rx("n").pipe("custom", "false", ":|", "it's fine", None, True, -2, 1e-6)
+        assert rx.key == """n | custom:'false':':|':"it's fine":null:true:-2:1e-06"""
+
+    def test_pipe_groups_a_conditional_input(self) -> None:
+        rx = Rx("flag").then(2, 1).pluralize("mouse", "mice")
+        assert rx.key == "(flag ? 2 : 1) | pluralize:mouse:mice"
+
+    def test_conditional_groups_a_pipe_in_its_true_branch(self) -> None:
+        rx = Rx("flag").then(Rx("n").pluralize("mouse", "mice"), "hidden")
+        assert rx.key == "flag ? (n | pluralize:mouse:mice) : 'hidden'"
+
     def test_length(self) -> None:
         assert Rx("items").length().key == "items | length"
 
