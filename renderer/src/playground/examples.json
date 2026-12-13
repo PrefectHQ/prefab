@@ -55,6 +55,16 @@
     "code": "from prefab_ui.app import PrefabApp, ResolvedTool, ToolGateway\n\napp = PrefabApp(view=Button(\n    \"Save\",\n    on_click=CallTool(\"save\", arguments={\"name\": \"{{ name }}\"}),\n))\nwire = app.to_json(tool_resolver=lambda name: ResolvedTool(\n    name=f\"contacts/{name}\", call_via=ToolGateway(\"execute\"),\n))"
   },
   {
+    "title": "Download File",
+    "category": "Actions",
+    "code": "from prefab_ui.actions import CallTool, DownloadFile, ShowToast\nfrom prefab_ui.components import Button\n\nButton(\n    \"Save report\",\n    on_click=CallTool(\n        \"make_report\",\n        on_success=DownloadFile(\n            filename=\"sales.pdf\",\n            mime_type=\"application/pdf\",\n            data=\"{{ $result.pdf }}\",\n            on_error=ShowToast(\"Could not save the report\", variant=\"error\"),\n        ),\n    ),\n)"
+  },
+  {
+    "title": "Download File",
+    "category": "Actions",
+    "code": "DownloadFile(filename=\"sales.csv\", url=\"{{ report_url }}\")"
+  },
+  {
     "title": "Python icon=\"python\"",
     "category": "Actions",
     "code": "from prefab_ui.components import Button\nfrom prefab_ui.actions import Fetch, SetState, ShowToast\nfrom prefab_ui.rx import RESULT\n\nButton(\n    \"Load Users\",\n    on_click=Fetch.get(\n        \"/api/users\",\n        on_success=[\n            SetState(\"users\", RESULT),\n            ShowToast(\"Users loaded!\", variant=\"success\"),\n        ],\n    ),\n)"
@@ -88,6 +98,11 @@
     "title": "Combined actions",
     "category": "Actions",
     "code": "from prefab_ui.components import Button\nfrom prefab_ui.actions import Fetch, SetState\nfrom prefab_ui.rx import RESULT, Rx\n\nquery = Rx(\"query\")\n\nButton(\n    \"Submit\",\n    on_click=[\n        SetState(\"loading\", True),\n        Fetch.post(\n            \"/api/submit\",\n            body={\"q\": query},\n            on_success=SetState(\"result\", RESULT),\n        ),\n        SetState(\"loading\", False),\n    ],\n)"
+  },
+  {
+    "title": "Focus",
+    "category": "Actions",
+    "code": "from prefab_ui.actions import Focus, SetState\nfrom prefab_ui.components import Button, Column, Field, FieldError, Label, Textarea\nfrom prefab_ui.rx import Rx\n\nshow_error = Rx(\"show_reason_error\")\n\nwith Column() as view:\n    with Field(invalid=show_error):\n        Label(\"Reason\", for_id=\"reason\")\n        Textarea(name=\"reason\", id=\"reason\")\n        FieldError(\"Enter a reason before submitting.\")\n\n    Button(\"Show validation error\", on_click=SetState(\"show_reason_error\", True) | Focus(\"reason\"))"
   },
   {
     "title": "Python icon=\"python\"",
@@ -128,6 +143,11 @@
     "title": "Python icon=\"python\"",
     "category": "Actions",
     "code": "from prefab_ui.components import Input, Button, Column\nfrom prefab_ui.actions import OpenLink\n\nwith Column(gap=3):\n    repo = Input(name=\"repo\", placeholder=\"owner/repo\")\n    Button(\n        \"Open on GitHub\",\n        on_click=OpenLink(f\"https://github.com/{repo.rx}\"),\n    )"
+  },
+  {
+    "title": "Read Resource",
+    "category": "Actions",
+    "code": "from prefab_ui.actions import ReadResource, SetState, ShowToast\nfrom prefab_ui.components import Button\n\nButton(\n    \"Load notes\",\n    on_click=ReadResource(\n        \"notes://projects/{{ project_id }}\",\n        on_success=SetState(\"notes\", \"{{ $result.0.text }}\"),\n        on_error=ShowToast(\"Could not load notes\", variant=\"error\"),\n    ),\n)"
   },
   {
     "title": "Python icon=\"python\"",
@@ -592,7 +612,7 @@
   {
     "title": "Python icon=\"python\"",
     "category": "Components",
-    "code": "from prefab_ui.components import (\n    ChoiceCard, Column, FieldContent, FieldDescription, FieldTitle, Switch,\n)\n\nwith Column(gap=4):\n    with ChoiceCard():\n        with FieldContent():\n            FieldTitle(\"Enabled option\")\n            FieldDescription(\"You can toggle this.\")\n        Switch(value=True)\n\n    with ChoiceCard(disabled=True):\n        with FieldContent():\n            FieldTitle(\"Disabled option\")\n            FieldDescription(\"This cannot be changed.\")\n        Switch(disabled=True)"
+    "code": "from prefab_ui.components import (\n    ChoiceCard, Column, FieldContent, FieldDescription, FieldTitle, Switch,\n)\n\nwith Column(gap=4):\n    with ChoiceCard():\n        with FieldContent():\n            FieldTitle(\"Enabled option\")\n            FieldDescription(\"You can toggle this.\")\n        Switch(value=True)\n\n    with ChoiceCard(disabled=True):\n        with FieldContent():\n            FieldTitle(\"Disabled option\")\n            FieldDescription(\"This cannot be changed.\")\n        Switch()"
   },
   {
     "title": "Python icon=\"python\"",
@@ -813,6 +833,11 @@
     "title": "Python expandable icon=\"python\"",
     "category": "Components",
     "code": "from prefab_ui.components import DataTable, DataTableColumn, Badge\nfrom prefab_ui.components.charts import Sparkline\n\nDataTable(\n    columns=[\n        DataTableColumn(key=\"metric\", header=\"Metric\", sortable=True),\n        DataTableColumn(key=\"trend\", header=\"Trend\"),\n        DataTableColumn(key=\"status\", header=\"Status\"),\n    ],\n    rows=[\n        {\n            \"metric\": \"Revenue\",\n            \"trend\": Sparkline(\n                data=[45, 52, 49, 60, 55, 72, 68, 75],\n                variant=\"success\", fill=True, css_class=\"w-24\",\n            ),\n            \"status\": Badge(\"Growing\", variant=\"success\"),\n        },\n        {\n            \"metric\": \"Churn\",\n            \"trend\": Sparkline(\n                data=[12, 15, 18, 14, 20, 22, 19, 25],\n                variant=\"destructive\", css_class=\"w-24\",\n            ),\n            \"status\": Badge(\"At risk\", variant=\"destructive\"),\n        },\n        {\n            \"metric\": \"Users\",\n            \"trend\": Sparkline(\n                data=[250, 248, 252, 249, 253, 251, 250, 252],\n                variant=\"info\", fill=True, css_class=\"w-24\",\n            ),\n            \"status\": Badge(\"Stable\", variant=\"secondary\"),\n        },\n    ],\n)"
+  },
+  {
+    "title": "Data Table",
+    "category": "Components",
+    "code": "from prefab_ui import PrefabApp\nfrom prefab_ui.actions import Fetch\nfrom prefab_ui.components import Button, Checkbox, DataTable, DataTableColumn\n\norders = [\n    (\"ord_101\", \"Alder\"),\n    (\"ord_102\", \"Dahlia\"),\n    (\"ord_103\", \"Birch\"),\n    (\"ord_104\", \"Cedar\"),\n]\nrows = [\n    {\n        \"order\": name,\n        \"select\": Checkbox(\n            name=f\"selected.{order_id}\", aria_label=f\"Select {name}\"\n        ).to_json(),\n    }\n    for order_id, name in orders\n]\nselection = {order_id: False for order_id, _ in orders}\n\nwith PrefabApp(\n    state={\"orders\": rows, \"selected\": selection},\n    js_pipes={\n        \"selected_ids\": \"(flags) => Object.keys(flags).filter((id) => flags[id])\"\n    },\n) as app:\n    DataTable(\n        columns=[\n            DataTableColumn(key=\"select\", header=\"Select\"),\n            DataTableColumn(key=\"order\", header=\"Order\", sortable=True),\n        ],\n        rows=\"{{ orders }}\",\n        search=True,\n        paginated=True,\n        page_size=2,\n    )\n    Button(\n        \"Archive selected\",\n        on_click=Fetch.post(\"/orders/archive\", body={\"ids\": \"{{ selected | selected_ids }}\"}),\n    )"
   },
   {
     "title": "Data Table",
@@ -1920,6 +1945,11 @@
     "code": "from prefab_ui.components import (\n    Badge,\n    Table,\n    TableBody,\n    TableHead,\n    TableHeader,\n    TableRow,\n    TableCell,\n)\n\nwith Table():\n    with TableHeader():\n        with TableRow():\n            TableHead(\"Name\")\n            TableHead(\"Status\")\n            TableHead(\"Role\")\n    with TableBody():\n        with TableRow():\n            TableCell(\"Alice Johnson\")\n            with TableCell():\n                Badge(\"Active\", variant=\"success\")\n            TableCell(\"Admin\")\n        with TableRow():\n            TableCell(\"Bob Smith\")\n            with TableCell():\n                Badge(\"Inactive\", variant=\"secondary\")\n            TableCell(\"Viewer\")"
   },
   {
+    "title": "Table",
+    "category": "Components",
+    "code": "from prefab_ui.components import (\n    Checkbox,\n    Table,\n    TableBody,\n    TableCell,\n    TableHead,\n    TableHeader,\n    TableRow,\n)\n\nwith Table():\n    with TableHeader():\n        with TableRow():\n            TableHead(\"Select\")\n            TableHead(\"Order\")\n    with TableBody():\n        for order_id, name in orders:\n            with TableRow():\n                with TableCell():\n                    Checkbox(name=f\"selected.{order_id}\", aria_label=f\"Select {name}\")\n                TableCell(name)"
+  },
+  {
     "title": "Python icon=\"python\"",
     "category": "Components",
     "code": "from prefab_ui.components import (\n    Card,\n    CardContent,\n    CardDescription,\n    CardHeader,\n    CardTitle,\n    Column,\n    Input,\n    Label,\n    Tab,\n    Tabs,\n)\n\nwith Tabs(value=\"account\"):\n    with Tab(\"Account\", value=\"account\"):\n        with Card():\n            with CardHeader():\n                CardTitle(\"Account\")\n                CardDescription(\"Make changes to your account here.\")\n            with CardContent():\n                with Column(gap=3):\n                    Label(\"Name\")\n                    Input(placeholder=\"Your name\")\n    with Tab(\"Password\", value=\"password\"):\n        with Card():\n            with CardHeader():\n                CardTitle(\"Password\")\n                CardDescription(\"Change your password here.\")\n            with CardContent():\n                with Column(gap=3):\n                    Label(\"Current Password\")\n                    Input(input_type=\"password\")\n                    Label(\"New Password\")\n                    Input(input_type=\"password\")"
@@ -2238,6 +2268,11 @@
     "title": "Python icon=\"python\"",
     "category": "Concepts",
     "code": "from prefab_ui.components import (\n    STATE as state, Badge, Card, CardContent, CardDescription,\n    CardHeader, CardTitle, Column, Progress, Row, Text,\n)\n\n\nwith Card():\n    with CardHeader():\n        CardTitle(\"Q4 Revenue\")\n        CardDescription(state.revenue.currency())\n    with CardContent():\n        with Column(gap=2):\n            Progress(value=(state.revenue / state.target * 100), max=100)\n            with Row(gap=2, align=\"center\"):\n                Text(f\"{(state.revenue / state.target).percent(1)} of target\")\n                Badge(f\"{state.growth.percent(1)} YoY\", variant=\"secondary\")"
+  },
+  {
+    "title": "Expressions",
+    "category": "Concepts",
+    "code": "from prefab_ui.app import PrefabApp\nfrom prefab_ui.components import Slider, Text\n\nwith PrefabApp(locale=\"es-CL\") as app:\n    quantity = Slider(min=1, max=5, value=2, name=\"quantity\")\n    Text(f\"Total: {(quantity.rx * 160_000).currency('CLP')}\")"
   },
   {
     "title": "Python icon=\"python\"",

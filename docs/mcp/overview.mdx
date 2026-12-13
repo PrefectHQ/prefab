@@ -20,6 +20,18 @@ Use [FastMCP](/running/fastmcp) to register and serve the app. This guide covers
 the interactions you can build once it opens. Host support varies, particularly
 for app-provided tools, conversation updates, and display modes.
 
+## Configuring the Renderer
+
+If you register the renderer resource yourself, use `get_renderer_html()` from
+`prefab_ui.renderer` to configure its initial display. For example,
+`get_renderer_html(display_modes=["inline", "fullscreen"], title="Sales dashboard")`
+advertises those modes during initialization and sets the HTML title for hosts
+that use it to label the view.
+
+Supported modes are `inline`, `fullscreen`, and `pip`. Omit `display_modes` to
+leave that capability unset. The optional `icon` argument accepts an image
+data URI.
+
 ## How the Pieces Connect
 
 The host is the application displaying the Prefab renderer. It owns both the

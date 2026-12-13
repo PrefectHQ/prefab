@@ -151,6 +151,7 @@ export interface ExecuteResult {
   css?: string[];
   stylesheets?: string[];
   mode?: string;
+  locale?: string;
   /** Short summary (last line + line number). */
   error?: string;
   /** Full Python traceback for expandable details. */
@@ -164,6 +165,7 @@ interface RawExecuteResult {
   css?: unknown;
   stylesheets?: unknown;
   mode?: unknown;
+  locale?: unknown;
   theme?: unknown;
 }
 
@@ -231,6 +233,7 @@ export function normalizeExecuteResult(
     css: stringArray(result.css) ?? legacyTheme.css,
     stylesheets: stringArray(result.stylesheets),
     mode: normalizeMode(result.mode) ?? legacyTheme.mode,
+    locale: typeof result.locale === "string" ? result.locale : undefined,
   };
 }
 
@@ -354,7 +357,7 @@ try:
 
     _pg_wire = _pg_target.to_json()
     _pg_result = {"tree": _pg_wire.get("view")}
-    for _pg_key in ("state", "tools", "theme", "css", "stylesheets", "mode"):
+    for _pg_key in ("state", "tools", "theme", "css", "stylesheets", "mode", "locale"):
         if _pg_wire.get(_pg_key):
             _pg_result[_pg_key] = _pg_wire[_pg_key]
 

@@ -17,6 +17,7 @@ PrefabApp(
     theme=Theme(light_css="--primary: red;", mode="dark"),
     css=[".custom { color: red; }"],
     stylesheets=["https://example.com/app.css"],
+    locale="es-CL",
 )
 """
     )
@@ -26,3 +27,4 @@ PrefabApp(
     assert ".custom { color: red; }" in envelope["css"]
     assert envelope["stylesheets"] == ["https://example.com/app.css"]
     assert envelope["mode"] == "dark"
+    assert envelope["locale"] == "es-CL"

@@ -226,4 +226,4 @@ class AppTool(BaseModel):
             data["actions"] = action
         if not self.bind:
             data.pop("bind", None)
-        return _coerce_rx(data)  # type: ignore[return-value]  # ty:ignore[invalid-return-type]
+        return _coerce_rx(data)  # type: ignore[return-value]  # ty:ignore[invalid-explicit-return]

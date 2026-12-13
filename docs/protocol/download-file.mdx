@@ -1,0 +1,51 @@
+---
+title: DownloadFile
+description: JSON Schema for the DownloadFile action.
+---
+
+Ask the MCP host to save a file from base64 data or an HTTPS link.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "action": {
+      "const": "downloadFile",
+      "default": "downloadFile",
+      "type": "string"
+    },
+    "filename": {
+      "description": "Suggested filename without a directory.",
+      "type": "string"
+    },
+    "mimeType": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null,
+      "description": "Media type of the file."
+    },
+    "data": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null,
+      "description": "Base64 file contents without a data URI prefix."
+    },
+    "url": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null,
+      "description": "HTTPS link for the host to download."
+    }
+  },
+  "required": [
+    "action",
+    "filename"
+  ]
+}
+```

@@ -37,4 +37,4 @@ class InvokeAppTool(Action):
         data = handler(self)
         if self._definition is not None:
             data["tool"] = self._definition._resolve_name()
-        return _coerce_rx(data)  # type: ignore[return-value]  # ty:ignore[invalid-return-type]
+        return _coerce_rx(data)  # type: ignore[return-value]  # ty:ignore[invalid-explicit-return]

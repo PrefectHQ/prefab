@@ -35,7 +35,7 @@ import {
   ChartLegendContent,
   type ChartConfig,
 } from "@/ui/chart";
-import { interpolateString } from "../interpolation";
+import { useChartValueFormatter } from "./chart-format";
 import {
   getAccessibleNameProps,
   type AccessibleNameProps,
@@ -57,16 +57,6 @@ const CHART_LEGEND_PROPS = {
   verticalAlign: "bottom" as const,
   wrapperStyle: { paddingTop: 20 },
 };
-
-function getValueFormatter(format?: string) {
-  if (!format || format === "auto") {
-    return undefined;
-  }
-  return (value: unknown) => {
-    const formatted = interpolateString(`{{ _v | ${format} }}`, { _v: value });
-    return formatted == null ? "" : String(formatted);
-  };
-}
 
 // Auto-assign chart CSS variable colors to series by index
 const CHART_COLORS = [
@@ -170,9 +160,9 @@ export function PrefabBarChart({
   className,
   ...accessibleName
 }: BarChartWire & AccessibleNameProps & { className?: string }) {
+  const valueFormatter = useChartValueFormatter(valueFormat);
   if (typeof data === "string") return null;
   const config = buildConfig(series);
-  const valueFormatter = getValueFormatter(valueFormat);
   const categoryTitle = xAxis ? xAxisLabel : undefined;
   const valueTitle = showYAxis ? yAxisLabel : undefined;
   const bottomTitle = horizontal ? valueTitle : categoryTitle;
@@ -286,10 +276,10 @@ export function PrefabLineChart({
   className,
   ...accessibleName
 }: LineChartWire & AccessibleNameProps & { className?: string }) {
+  const valueFormatter = useChartValueFormatter(valueFormat);
   if (typeof data === "string") return null;
   if (typeof series === "string" || !Array.isArray(series)) return null;
   const config = buildConfig(series);
-  const valueFormatter = getValueFormatter(valueFormat);
   const bottomTitle = xAxis ? xAxisLabel : undefined;
   const leftTitle = showYAxis ? yAxisLabel : undefined;
   const margin = chartMargin(bottomTitle, leftTitle);
@@ -370,9 +360,9 @@ export function PrefabAreaChart({
   className,
   ...accessibleName
 }: AreaChartWire & AccessibleNameProps & { className?: string }) {
+  const valueFormatter = useChartValueFormatter(valueFormat);
   if (typeof data === "string") return null;
   const config = buildConfig(series);
-  const valueFormatter = getValueFormatter(valueFormat);
 
   return (
     <ChartContainer
@@ -441,6 +431,7 @@ export function PrefabPieChart({
   className,
   ...accessibleName
 }: PieChartWire & AccessibleNameProps & { className?: string }) {
+  const valueFormatter = useChartValueFormatter(valueFormat);
   if (typeof data === "string") return null;
   let rows;
   try {
@@ -459,7 +450,6 @@ export function PrefabPieChart({
     );
   }
   const config = buildPieConfig(rows, nameKey);
-  const valueFormatter = getValueFormatter(valueFormat);
 
   // Inject fill colors into data so Recharts renders them
   const coloredData = rows.map((d, i) => ({
@@ -607,9 +597,9 @@ export function PrefabRadialChart({
   className,
   ...accessibleName
 }: RadialChartWire & AccessibleNameProps & { className?: string }) {
+  const valueFormatter = useChartValueFormatter(valueFormat);
   if (typeof data === "string") return null;
   const config = buildPieConfig(data, nameKey);
-  const valueFormatter = getValueFormatter(valueFormat);
 
   const coloredData = data.map((d, i) => ({
     ...d,

@@ -159,7 +159,11 @@ export class AppTools {
                     .join("; ")}`,
                 );
               }
-              const bindings = interpolateProps(spec.bind, state.getAll());
+              const bindings = interpolateProps(
+                spec.bind,
+                state.getAll(),
+                state.getLocale(),
+              );
               const args = structuredClone({
                 ...(rawArgs as object),
                 ...bindings,
@@ -172,6 +176,10 @@ export class AppTools {
                 getAll: () => {
                   checkActive();
                   return state.getAll();
+                },
+                getLocale: () => {
+                  checkActive();
+                  return state.getLocale();
                 },
                 set: (key, value) => {
                   checkActive();
@@ -241,10 +249,11 @@ export class AppTools {
                   failure ??
                     `Action execution failed in app tool: ${spec.name}`,
                 );
-              const result = interpolateProps(spec.result, {
-                ...state.getAll(),
-                $event: args,
-              });
+              const result = interpolateProps(
+                spec.result,
+                { ...state.getAll(), $event: args },
+                state.getLocale(),
+              );
               const text = JSON.stringify(result);
               return {
                 content: [{ type: "text", text }],

@@ -1,0 +1,28 @@
+---
+title: Focus
+description: JSON Schema for the Focus action.
+---
+
+Move keyboard focus to a rendered control by its component ID.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "action": {
+      "const": "focus",
+      "default": "focus",
+      "type": "string"
+    },
+    "targetId": {
+      "description": "ID of the control to focus",
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "action",
+    "targetId"
+  ]
+}
+```

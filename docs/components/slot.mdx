@@ -110,6 +110,24 @@ with Column(gap=4):
 
 Since the fallback is a regular component tree, you can make it as rich as you need — icons, buttons, styled containers. Once `state["selected_item"]` gets a component tree, the fallback disappears and the slot content takes over.
 
+## State for dynamic content
+
+Independently built Python trees can generate the same input name and share its
+state. When building a fragment for a Slot, wrap component construction in
+`with auto_name_namespace("detail_panel"):`, importing `auto_name_namespace`
+from `prefab_ui.rx`. Use a distinct namespace for each independent fragment.
+References through `.rx` and actions on those components use the generated keys
+automatically. Explicit component names still refer to shared app state.
+
+Use a reference to the tree when populating the Slot through an action,
+such as `SetState("detail_view", RESULT)` after a tool or Fetch response.
+Passing a literal tree dictionary to `SetState` evaluates its templates
+before mounting it.
+
+Reuse a namespace when replacing a fragment to keep state for matching
+generated names. Give a field an explicit name when its identity needs to
+survive a change in construction order.
+
 ## API Reference
 
 <Card icon="code" title="Slot Parameters">
