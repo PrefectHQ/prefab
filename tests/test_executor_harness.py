@@ -33,7 +33,7 @@ def run_harness(code: str) -> dict:
         real_init(self, **data)
         app_instances.append(self)
 
-    PrefabApp.__init__ = tracking_init  # type: ignore[assignment]  # ty: ignore[invalid-assignment]
+    PrefabApp.__init__ = tracking_init  # type: ignore[assignment]
 
     # Track all Component instances created during execution
     all_instances: list[Component] = []

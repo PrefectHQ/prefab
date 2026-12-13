@@ -5575,7 +5575,7 @@ class AppTool(BaseModel):
             data["actions"] = action
         if not self.bind:
             data.pop("bind", None)
-        return _coerce_rx(data)  # type: ignore[return-value]  # ty:ignore[invalid-return-type]
+        return _coerce_rx(data)  # type: ignore[return-value]  # ty:ignore[invalid-explicit-return]
 `,"prefab_ui/css.py":`"""CSS utilities for Tailwind class composition.
 
 Helpers for building css_class values without repeating variant prefixes.
@@ -7371,7 +7371,7 @@ class Component(BaseModel):
     @model_serializer(mode="wrap")
     def _serialize_rx(self, handler: Any) -> dict[str, Any]:
         """Resolve any Rx values to \`{{ }}\` strings at serialization time."""
-        return _coerce_rx(handler(self))  # type: ignore[return-value]  # ty:ignore[invalid-return-type]
+        return _coerce_rx(handler(self))  # type: ignore[return-value]  # ty:ignore[invalid-explicit-return]
 
     def model_post_init(self, __context: Any) -> None:
         # Auto-generate name and validate for stateful components
@@ -9673,7 +9673,7 @@ class ForEach(ContainerComponent):
             kwargs["key"] = key.key if isinstance(key, Rx) else key
         super().__init__(**kwargs)
 
-    def __enter__(self) -> LoopItem:  # type: ignore[override]  # ty:ignore[invalid-method-override]
+    def __enter__(self) -> LoopItem:  # type: ignore[override]  # ty:ignore[incompatible-method-override]
         """Push onto the component stack and return a scoped loop binding.
 
         Auto-generates \`let\` bindings that capture \`$item\` and \`$index\`
@@ -10240,11 +10240,11 @@ class Span(_TextComponent):
     # Override _TextComponent.code: Span sends it to the renderer (changes <span> to <code>),
     # while other text components just get font-mono via CSS.
     # Keep the Pydantic field non-nullable; inline elements expose it on the wire.
-    code: bool = Field(  # ty: ignore[invalid-mutable-override]
+    code: bool = Field(  # ty: ignore[incompatible-mutable-override]
         default=False, description="Render as inline code with monospace font"
     )
     # Inline elements deliberately reject block-only text alignment.
-    align: None = Field(default=None, exclude=True)  # ty: ignore[invalid-mutable-override]
+    align: None = Field(default=None, exclude=True)  # ty: ignore[incompatible-mutable-override]
     style: dict[str, str] | None = Field(
         default=None, description="Inline CSS styles as a dict of property/value pairs."
     )
@@ -10289,11 +10289,11 @@ class Link(_TextComponent):
         description="Link target: '_blank' (new tab), '_self' (same tab)",
     )
     # Keep the Pydantic field non-nullable; inline elements expose it on the wire.
-    code: bool = Field(  # ty: ignore[invalid-mutable-override]
+    code: bool = Field(  # ty: ignore[incompatible-mutable-override]
         default=False, description="Render as inline code with monospace font"
     )
     # Inline elements deliberately reject block-only text alignment.
-    align: None = Field(default=None, exclude=True)  # ty: ignore[invalid-mutable-override]
+    align: None = Field(default=None, exclude=True)  # ty: ignore[incompatible-mutable-override]
     style: dict[str, str] | None = Field(
         default=None, description="Inline CSS styles as a dict of property/value pairs."
     )
@@ -10674,7 +10674,7 @@ class ChoiceCard(Field):
     """
 
     # Pydantic subclasses specialize the wire discriminator, not mutable state.
-    type: Literal["ChoiceCard"] = "ChoiceCard"  # ty: ignore[invalid-attribute-override]
+    type: Literal["ChoiceCard"] = "ChoiceCard"  # ty: ignore[incompatible-attribute-override]
 
 
 class FieldTitle(Component):
@@ -14390,7 +14390,7 @@ class InvokeAppTool(Action):
         data = handler(self)
         if self._definition is not None:
             data["tool"] = self._definition._resolve_name()
-        return _coerce_rx(data)  # type: ignore[return-value]  # ty:ignore[invalid-return-type]
+        return _coerce_rx(data)  # type: ignore[return-value]  # ty:ignore[invalid-explicit-return]
 `,"prefab_ui/actions/base.py":`"""Base class for all Prefab actions.
 
 Every action type inherits from \`Action\`, which provides the
@@ -14434,7 +14434,7 @@ class Action(BaseModel):
     @model_serializer(mode="wrap")
     def _serialize_rx(self, handler: Any) -> dict[str, Any]:
         """Resolve any Rx values to \`{{ }}\` strings at serialization time."""
-        return _coerce_rx(handler(self))  # type: ignore[return-value]  # ty:ignore[invalid-return-type]
+        return _coerce_rx(handler(self))  # type: ignore[return-value]  # ty:ignore[invalid-explicit-return]
 
     def __or__(self, other: Action) -> _ActionChain:
         """Chain this action with another action."""
@@ -15767,10 +15767,10 @@ class Rx:
 
     # ── Comparison ───────────────────────────────────────────────────
 
-    def __eq__(self, other: object) -> Rx:  # type: ignore[override]  # ty:ignore[invalid-method-override]
+    def __eq__(self, other: object) -> Rx:  # type: ignore[override]  # ty:ignore[incompatible-method-override]
         return Rx(_BinOp("==", self, other), _PREC_COMP)
 
-    def __ne__(self, other: object) -> Rx:  # type: ignore[override]  # ty:ignore[invalid-method-override]
+    def __ne__(self, other: object) -> Rx:  # type: ignore[override]  # ty:ignore[incompatible-method-override]
         return Rx(_BinOp("!=", self, other), _PREC_COMP)
 
     def __gt__(self, other: object) -> Rx:
