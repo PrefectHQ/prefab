@@ -3,7 +3,7 @@ title: Card
 description: JSON Schema for the Card component.
 ---
 
-A card container with border and shadow.
+A card container for grouping related content.
 
 ```json
 {
@@ -64,6 +64,17 @@ A card container with border and shadow.
       ],
       "default": null,
       "description": "Scoped bindings available to children. Values are template strings."
+    },
+    "variant": {
+      "default": "default",
+      "description": "Surface style: default, outline, muted, or destructive",
+      "enum": [
+        "default",
+        "outline",
+        "muted",
+        "destructive"
+      ],
+      "type": "string"
     }
   },
   "required": [

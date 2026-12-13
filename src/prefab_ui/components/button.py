@@ -54,6 +54,8 @@ ButtonType = Literal["submit", "button", "reset"]
 class Button(Component):
     """A button component with multiple variants and sizes.
 
+    Use `--pf-action-cursor` in a theme to choose the default control cursor.
+
     Args:
         aria_label: Accessible name independent of the visible label; accepts Rx strings.
         aria_labelledby: Space-separated DOM label IDs; takes precedence over aria_label.

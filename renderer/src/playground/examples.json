@@ -500,6 +500,11 @@
     "code": "from prefab_ui.components import (\n    Card,\n    H3,\n    P,\n)\n\nwith Card(css_class=\"p-6\"):\n    H3(\"Quick Stats\")\n    P(\"42 active connections, 3 pending requests.\")"
   },
   {
+    "title": "Card Variants icon=\"python\"",
+    "category": "Components",
+    "code": "from prefab_ui.components import Card, CardHeader, CardTitle, Grid\n\nwith Grid(min_column_width=\"12rem\", gap=4):\n    for variant, title in [\n        (\"default\", \"Active\"),\n        (\"outline\", \"Scheduled\"),\n        (\"muted\", \"Archived\"),\n        (\"destructive\", \"Needs attention\"),\n    ]:\n        with Card(variant=variant):\n            with CardHeader():\n                CardTitle(title)"
+  },
+  {
     "title": "Python icon=\"python\"",
     "category": "Components",
     "code": "from prefab_ui.components import (\n    Card,\n    CardHeader,\n    CardTitle,\n    CardDescription,\n    Grid,\n)\n\nwith Grid(columns=3, gap=4):\n    for title, desc in [\n        (\"Revenue\", \"$12,450\"),\n        (\"Users\", \"1,234\"),\n        (\"Uptime\", \"99.9%\"),\n    ]:\n        with Card():\n            with CardHeader():\n                CardDescription(title)\n                CardTitle(desc)"
@@ -2993,6 +2998,11 @@
     "title": "Themes",
     "category": "Styling",
     "code": "Theme(\n    light_css=\"--primary: oklch(0.60 0.24 260); --ring: oklch(0.60 0.24 260);\",\n    dark_css=\"--primary: oklch(0.70 0.18 260); --ring: oklch(0.70 0.18 260);\",\n)"
+  },
+  {
+    "title": "Dashboard Theme",
+    "category": "Styling",
+    "code": "from prefab_ui.app import PrefabApp\nfrom prefab_ui.components import (\n    Badge, Card, CardContent, CardHeader, CardTitle, Column, Heading,\n    Metric, Progress, Slider,\n)\nfrom prefab_ui.themes import Theme\n\ntheme = Theme(\n    light_css=\"\"\"\n        --success: #166534;\n        --warning: #854d0e;\n        --destructive: #991b1b;\n        --info: #1e40af;\n    \"\"\",\n    dark_css=\"\"\"\n        --success: #86efac;\n        --warning: #fcd34d;\n        --destructive: #fca5a5;\n        --info: #93c5fd;\n    \"\"\",\n    css=\"\"\"\n        :root {\n            --radius: 0.75rem;\n            --pf-display-font: Georgia, 'Times New Roman', serif;\n            --pf-action-cursor: default;\n            --pf-badge-height: 1.5rem;\n            --pf-progress-thickness: 0.5rem;\n            --pf-slider-track-thickness: 0.5rem;\n        }\n    \"\"\",\n)\n\nwith PrefabApp(theme=theme) as app:\n    with Column(gap=4):\n        Heading(\"Service overview\")\n        with Card():\n            with CardHeader():\n                CardTitle(\"Requests\")\n            with CardContent():\n                with Column(gap=3):\n                    Metric(label=\"This hour\", value=\"1,240\")\n                    Badge(\"On track\", variant=\"success\")\n                    Progress(value=70, variant=\"info\", aria_label=\"Capacity used\")\n                    Slider(value=60, variant=\"warning\", aria_label=\"Alert threshold\")"
   },
   {
     "title": "Python icon=\"python\"",

@@ -21,6 +21,8 @@ ProgressOrientation = Literal["horizontal", "vertical"]
 class Progress(Component):
     """A progress bar showing completion status.
 
+    Set `--pf-progress-thickness` in a theme to change the default size.
+
     Args:
         value: Current progress value.
         min: Minimum value (default 0).

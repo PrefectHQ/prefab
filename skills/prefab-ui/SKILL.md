@@ -158,6 +158,10 @@ with Card(css_class="p-6"):
     Metric(label="Total", value="{{ total }}")
 ```
 
+Use `Card(variant="outline")` for a transparent surface, `Card(variant="muted")`
+for secondary content, and `Card(variant="destructive")` for error or destructive
+states. Use `css_class` for per-card surface and spacing overrides.
+
 ### Tabs
 
 A named `Tabs` writes its selected value before `on_change` actions run.
@@ -231,6 +235,19 @@ Use `css_class` for anything beyond these: `Column(css_class="max-w-2xl mx-auto"
 For app-level styling, use `PrefabApp(css=[...])` for inline CSS strings and
 `PrefabApp(stylesheets=[...])` only for external CSS URLs. Stylesheet URLs are
 loaded as `<link>` tags and may affect CSP; inline CSS is loaded as `<style>`.
+
+### Theme CSS
+
+Set semantic colors with `--success`, `--warning`, `--destructive`, and
+`--info` in `Theme(light_css=..., dark_css=...)`. Shared declarations such as
+`--radius`, `--pf-badge-height`, `--pf-progress-thickness`, and
+`--pf-slider-track-thickness` go in a `:root` rule in `Theme(css=...)`.
+Progress and Slider use the themed thickness when `size` is omitted or
+`"default"`. Use their `"sm"` or `"lg"` presets or set Ring geometry with
+`Ring(size=..., thickness=...)`.
+
+Set `--pf-display-font` for headings, card titles, and metric values. Use
+`--pf-action-cursor: default` to use the system arrow on Prefab's hand-cursor controls.
 
 ### Carousel
 

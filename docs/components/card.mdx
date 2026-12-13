@@ -185,6 +185,76 @@ with Card(css_class="p-6"):
 </CodeGroup>
 </ComponentPreview>
 
+## Surface Variants
+
+Use `outline` for a transparent card with a visible edge, `muted` for content that needs less emphasis, and `destructive` to mark an error or a destructive action. All four variants support the same card structure. Add `css_class` to customize an individual card's surface or spacing.
+
+<ComponentPreview json={{"view":{"cssClass":"gap-4","type":"Grid","minColumnWidth":"12rem","children":[{"type":"Card","children":[{"type":"CardHeader","children":[{"type":"CardTitle","content":"Active"}]}]},{"cssClass":"pf-card-variant-outline","type":"Card","children":[{"type":"CardHeader","children":[{"type":"CardTitle","content":"Scheduled"}]}]},{"cssClass":"pf-card-variant-muted","type":"Card","children":[{"type":"CardHeader","children":[{"type":"CardTitle","content":"Archived"}]}]},{"cssClass":"pf-card-variant-destructive","type":"Card","children":[{"type":"CardHeader","children":[{"type":"CardTitle","content":"Needs attention"}]}]}]}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgQ2FyZCwgQ2FyZEhlYWRlciwgQ2FyZFRpdGxlLCBHcmlkCgp3aXRoIEdyaWQobWluX2NvbHVtbl93aWR0aD0iMTJyZW0iLCBnYXA9NCk6CiAgICBmb3IgdmFyaWFudCwgdGl0bGUgaW4gWwogICAgICAgICgiZGVmYXVsdCIsICJBY3RpdmUiKSwKICAgICAgICAoIm91dGxpbmUiLCAiU2NoZWR1bGVkIiksCiAgICAgICAgKCJtdXRlZCIsICJBcmNoaXZlZCIpLAogICAgICAgICgiZGVzdHJ1Y3RpdmUiLCAiTmVlZHMgYXR0ZW50aW9uIiksCiAgICBdOgogICAgICAgIHdpdGggQ2FyZCh2YXJpYW50PXZhcmlhbnQpOgogICAgICAgICAgICB3aXRoIENhcmRIZWFkZXIoKToKICAgICAgICAgICAgICAgIENhcmRUaXRsZSh0aXRsZSkK">
+<CodeGroup>
+```python Card Variants icon="python"
+from prefab_ui.components import Card, CardHeader, CardTitle, Grid
+
+with Grid(min_column_width="12rem", gap=4):
+    for variant, title in [
+        ("default", "Active"),
+        ("outline", "Scheduled"),
+        ("muted", "Archived"),
+        ("destructive", "Needs attention"),
+    ]:
+        with Card(variant=variant):
+            with CardHeader():
+                CardTitle(title)
+```
+```json Protocol icon="brackets-curly"
+{
+  "view": {
+    "cssClass": "gap-4",
+    "type": "Grid",
+    "minColumnWidth": "12rem",
+    "children": [
+      {
+        "type": "Card",
+        "children": [
+          {"type": "CardHeader", "children": [{"type": "CardTitle", "content": "Active"}]}
+        ]
+      },
+      {
+        "cssClass": "pf-card-variant-outline",
+        "type": "Card",
+        "children": [
+          {
+            "type": "CardHeader",
+            "children": [{"type": "CardTitle", "content": "Scheduled"}]
+          }
+        ]
+      },
+      {
+        "cssClass": "pf-card-variant-muted",
+        "type": "Card",
+        "children": [
+          {
+            "type": "CardHeader",
+            "children": [{"type": "CardTitle", "content": "Archived"}]
+          }
+        ]
+      },
+      {
+        "cssClass": "pf-card-variant-destructive",
+        "type": "Card",
+        "children": [
+          {
+            "type": "CardHeader",
+            "children": [{"type": "CardTitle", "content": "Needs attention"}]
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+</CodeGroup>
+</ComponentPreview>
+
 ## Card Grid
 
 Cards work naturally with `Grid` for dashboard-style layouts:
@@ -263,8 +333,12 @@ with Grid(columns=3, gap=4):
 ## API Reference
 
 <Card icon="code" title="Card Parameters">
+<ParamField body="variant" type="str" default="default">
+  Surface style. Use `"default"`, `"outline"`, `"muted"`, or `"destructive"`.
+</ParamField>
+
 <ParamField body="css_class" type="str | None" default="None">
-  Additional Tailwind CSS classes. The card renders as a `div` with border, shadow, and rounded corners.
+  Additional Tailwind utilities for the card's surface and spacing.
 </ParamField>
 </Card>
 
@@ -307,6 +381,8 @@ with Grid(columns=3, gap=4):
 </Card>
 
 ## Protocol Reference
+
+The Python `variant` argument compiles to a class in `cssClass`. For protocol JSON, use `pf-card-variant-outline`, `pf-card-variant-muted`, or `pf-card-variant-destructive` in `cssClass`.
 
 ```json Card
 {
