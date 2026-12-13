@@ -275,6 +275,13 @@ class TestPrefabAppValidation:
 
 
 class TestPrefabAppHtml:
+    @pytest.mark.parametrize("mode", ["bundled", "cdn"])
+    def test_single_page_title(self, mode):
+        app = PrefabApp(view=Text("Hi"), title="Sales & <Returns>")
+        head = app.html(renderer_mode=mode).split("<script", 1)[0]
+        assert head.count("<title>") == 1
+        assert "<title>Sales &amp; &lt;Returns&gt;</title>" in head
+
     def test_produces_valid_html(self):
         app = PrefabApp(view=Text(content="hi"))
         html = app.html()
