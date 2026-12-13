@@ -64,6 +64,18 @@ from prefab_ui.components import STATE
 Text(f"Total: {STATE.items.length()}")   # {{ items | length }}
 ```
 
+## State for dynamic Slot content
+
+For a Python fragment that will be loaded into a `Slot`, import
+`auto_name_namespace` from `prefab_ui.rx` and build the fragment inside
+`with auto_name_namespace("detail_panel"):`. Pick a different namespace for
+each independent fragment. `.rx` and actions targeting those components use
+the generated names automatically. Give components the same explicit `name`
+when they should share app state. Reuse the namespace and construction order
+to keep generated state keys across replacements. Pass the tree to `SetState`
+by reference, such as `SetState("detail_view", RESULT)` from a tool or Fetch
+callback. Literal dictionary values are interpolated before the Slot mounts.
+
 ## ForEach
 
 `ForEach` yields a `LoopItem` (an Rx subclass). Destructure as

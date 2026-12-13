@@ -201,6 +201,8 @@ Use `search_placeholder=` to customize the search input text.
 ("Expand <label>" / "Collapse <label>"); its `{{ field }}` templates resolve
 against the row, e.g. `expand_label="{{ name }}"`.
 
+For bulk selection, place `Checkbox(name=f"selected.{row_id}", aria_label=...)` in a `TableCell` or use its `.to_json()` as a DataTable cell value. Use stable identifier-style row keys and initialize the `selected` flags in app state. Bind paginated DataTable rows to a separate state key to keep the current page when flags change. A custom pipe can collect the selected IDs for `Fetch` or `CallTool`.
+
 `on_row_click=` actions fire when the row is clicked and receive the clicked row
 as `$event`. Access row fields through `$event`, for example
 `{{ $event.email }}` or `EVENT.email`.
@@ -275,6 +277,7 @@ and its outer list continues. App tools propagate nested callback failures.
 SetState("count", "{{ count + 1 }}")
 ToggleState("showAdvanced")
 ShowToast("Done!", variant="success")
+Focus("reason")  # Move focus to the component with id="reason"
 OpenLink("https://example.com")
 
 # MCP round-trip

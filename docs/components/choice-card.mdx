@@ -187,9 +187,9 @@ with Column(gap=4):
 
 ## Disabled
 
-A disabled ChoiceCard dims the entire card and prevents interaction.
+A disabled ChoiceCard dims the card and disables its toggle. Set `disabled=True` on the card to disable clicks and keyboard interaction.
 
-<ComponentPreview json={{"view":{"cssClass":"gap-4","type":"Column","children":[{"type":"ChoiceCard","invalid":false,"disabled":false,"children":[{"type":"FieldContent","children":[{"type":"FieldTitle","content":"Enabled option"},{"type":"FieldDescription","content":"You can toggle this."}]},{"name":"switch_3","value":true,"type":"Switch","size":"default","disabled":false,"required":false}]},{"type":"ChoiceCard","invalid":false,"disabled":true,"children":[{"type":"FieldContent","children":[{"type":"FieldTitle","content":"Disabled option"},{"type":"FieldDescription","content":"This cannot be changed."}]},{"name":"switch_4","value":false,"type":"Switch","size":"default","disabled":true,"required":false}]}]},"state":{"switch_3":true,"switch_4":false}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgKAogICAgQ2hvaWNlQ2FyZCwgQ29sdW1uLCBGaWVsZENvbnRlbnQsIEZpZWxkRGVzY3JpcHRpb24sIEZpZWxkVGl0bGUsIFN3aXRjaCwKKQoKd2l0aCBDb2x1bW4oZ2FwPTQpOgogICAgd2l0aCBDaG9pY2VDYXJkKCk6CiAgICAgICAgd2l0aCBGaWVsZENvbnRlbnQoKToKICAgICAgICAgICAgRmllbGRUaXRsZSgiRW5hYmxlZCBvcHRpb24iKQogICAgICAgICAgICBGaWVsZERlc2NyaXB0aW9uKCJZb3UgY2FuIHRvZ2dsZSB0aGlzLiIpCiAgICAgICAgU3dpdGNoKHZhbHVlPVRydWUpCgogICAgd2l0aCBDaG9pY2VDYXJkKGRpc2FibGVkPVRydWUpOgogICAgICAgIHdpdGggRmllbGRDb250ZW50KCk6CiAgICAgICAgICAgIEZpZWxkVGl0bGUoIkRpc2FibGVkIG9wdGlvbiIpCiAgICAgICAgICAgIEZpZWxkRGVzY3JpcHRpb24oIlRoaXMgY2Fubm90IGJlIGNoYW5nZWQuIikKICAgICAgICBTd2l0Y2goZGlzYWJsZWQ9VHJ1ZSkK">
+<ComponentPreview json={{"view":{"cssClass":"gap-4","type":"Column","children":[{"type":"ChoiceCard","invalid":false,"disabled":false,"children":[{"type":"FieldContent","children":[{"type":"FieldTitle","content":"Enabled option"},{"type":"FieldDescription","content":"You can toggle this."}]},{"name":"switch_3","value":true,"type":"Switch","size":"default","disabled":false,"required":false}]},{"type":"ChoiceCard","invalid":false,"disabled":true,"children":[{"type":"FieldContent","children":[{"type":"FieldTitle","content":"Disabled option"},{"type":"FieldDescription","content":"This cannot be changed."}]},{"name":"switch_4","value":false,"type":"Switch","size":"default","disabled":false,"required":false}]}]},"state":{"switch_3":true,"switch_4":false}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgKAogICAgQ2hvaWNlQ2FyZCwgQ29sdW1uLCBGaWVsZENvbnRlbnQsIEZpZWxkRGVzY3JpcHRpb24sIEZpZWxkVGl0bGUsIFN3aXRjaCwKKQoKd2l0aCBDb2x1bW4oZ2FwPTQpOgogICAgd2l0aCBDaG9pY2VDYXJkKCk6CiAgICAgICAgd2l0aCBGaWVsZENvbnRlbnQoKToKICAgICAgICAgICAgRmllbGRUaXRsZSgiRW5hYmxlZCBvcHRpb24iKQogICAgICAgICAgICBGaWVsZERlc2NyaXB0aW9uKCJZb3UgY2FuIHRvZ2dsZSB0aGlzLiIpCiAgICAgICAgU3dpdGNoKHZhbHVlPVRydWUpCgogICAgd2l0aCBDaG9pY2VDYXJkKGRpc2FibGVkPVRydWUpOgogICAgICAgIHdpdGggRmllbGRDb250ZW50KCk6CiAgICAgICAgICAgIEZpZWxkVGl0bGUoIkRpc2FibGVkIG9wdGlvbiIpCiAgICAgICAgICAgIEZpZWxkRGVzY3JpcHRpb24oIlRoaXMgY2Fubm90IGJlIGNoYW5nZWQuIikKICAgICAgICBTd2l0Y2goKQo">
 <CodeGroup>
 ```python Python icon="python"
 from prefab_ui.components import (
@@ -207,7 +207,7 @@ with Column(gap=4):
         with FieldContent():
             FieldTitle("Disabled option")
             FieldDescription("This cannot be changed.")
-        Switch(disabled=True)
+        Switch()
 ```
 ```json Protocol icon="brackets-curly"
 {
@@ -254,7 +254,7 @@ with Column(gap=4):
             "value": false,
             "type": "Switch",
             "size": "default",
-            "disabled": true,
+            "disabled": false,
             "required": false
           }
         ]

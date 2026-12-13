@@ -31,24 +31,54 @@ quantity > 0                  # {{ quantity > 0 }}
 from __future__ import annotations
 
 import math
-from collections.abc import Callable
+import re
+from collections.abc import Callable, Generator
+from contextlib import contextmanager
 from contextvars import ContextVar
 from typing import Any, NamedTuple, Protocol, runtime_checkable
 
 # ── Auto-name counter ────────────────────────────────────────────────
 
 _counter: ContextVar[dict[str, int]] = ContextVar("_rx_counter")
+_name_namespace: ContextVar[str | None] = ContextVar("_rx_name_namespace", default=None)
+
+
+@contextmanager
+def auto_name_namespace(namespace: str) -> Generator[None, None, None]:
+    """Build components with automatic names scoped to a stable identifier.
+
+    Use this when building a component tree to load into a `Slot`. Give each
+    independent fragment a distinct namespace. Building a replacement with
+    the same namespace and component order reuses its generated state keys.
+    Explicit component names still refer to the shared app state.
+
+    The namespace must be an ASCII identifier with a leading letter or
+    underscore. Each scope starts its own counters, and leaving it restores
+    the enclosing counters and namespace.
+    """
+    if not re.fullmatch(r"[a-zA-Z_][a-zA-Z0-9_]*", namespace):
+        raise ValueError("An auto-name namespace must be an ASCII identifier")
+
+    namespace_token = _name_namespace.set(namespace)
+    counter_token = _counter.set({})
+    try:
+        yield
+    finally:
+        _counter.reset(counter_token)
+        _name_namespace.reset(namespace_token)
 
 
 def _generate_key(prefix: str) -> str:
-    """Return a deterministic sequential key like `slider_1`."""
+    """Return a deterministic sequential key in the active namespace."""
     counters = _counter.get(None)
     if counters is None:
         counters = {}
         _counter.set(counters)
     n = counters.get(prefix, 0) + 1
     counters[prefix] = n
-    return f"{prefix}_{n}"
+    key = f"{prefix}_{n}"
+    namespace = _name_namespace.get()
+    return f"{namespace}__{key}" if namespace is not None else key
 
 
 def reset_counter() -> None:
@@ -152,8 +182,6 @@ def _expand_template_string(s: str) -> str:
     ``"Hello {{ name }}, you have {{ count }} items"``
     → ``'Hello ' + name + ', you have ' + count + ' items'``
     """
-    import re
-
     parts: list[str] = []
     last_end = 0
     for m in re.finditer(r"\{\{\s*(.*?)\s*\}\}", s):
@@ -425,10 +453,10 @@ class Rx:
 
     # ── Comparison ───────────────────────────────────────────────────
 
-    def __eq__(self, other: object) -> Rx:  # type: ignore[override]  # ty:ignore[invalid-method-override]
+    def __eq__(self, other: object) -> Rx:  # type: ignore[override]  # ty:ignore[incompatible-method-override]
         return Rx(_BinOp("==", self, other), _PREC_COMP)
 
-    def __ne__(self, other: object) -> Rx:  # type: ignore[override]  # ty:ignore[invalid-method-override]
+    def __ne__(self, other: object) -> Rx:  # type: ignore[override]  # ty:ignore[incompatible-method-override]
         return Rx(_BinOp("!=", self, other), _PREC_COMP)
 
     def __gt__(self, other: object) -> Rx:

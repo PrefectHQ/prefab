@@ -39,7 +39,8 @@ export const docsShadowCss =
  * against a content-sized parent. Forcing the root to fill width restores
  * a block-like width cascade inside the preview.
  */
-[data-prefab-mount] > .pf-app-root {
+[data-prefab-mount] > .pf-app-root,
+[data-prefab-mount] > :where([data-prefab-focus-scope]) > .pf-app-root {
   width: 100%;
 }
 `;
