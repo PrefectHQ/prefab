@@ -25,6 +25,7 @@ import dataclasses
 import json
 from collections.abc import Callable
 from contextvars import ContextVar
+from html import escape
 from typing import Any, Literal
 
 import pydantic_core
@@ -513,7 +514,7 @@ class PrefabApp(BaseModel):
         safe_json = data_json.replace("</", r"<\/")
 
         return _PAGE_TEMPLATE.format(
-            title=self.title,
+            title=escape(self.title, quote=False),
             head="\n".join(head_parts),
             data=safe_json,
         )

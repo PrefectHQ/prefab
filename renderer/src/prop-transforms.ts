@@ -15,8 +15,8 @@ import {
 import { interpolateProps } from "./interpolation";
 import { executeActions, type ActionSpec } from "./actions";
 import type { StateStore } from "./state";
+import type { FocusTarget } from "./focus-scope";
 import type { OverlayCloseFn } from "./overlay-context";
-
 /** Resolve naming metadata for children consumed by compound components. */
 export function childAccessibleNameProps(
   child: { type: string; ariaLabel?: unknown; ariaLabelledBy?: unknown },
@@ -84,6 +84,7 @@ export function bindActions(
   state: StateStore,
   scope: Record<string, unknown>,
   overlayClose?: OverlayCloseFn,
+  focusTarget?: FocusTarget,
 ): Record<string, unknown> {
   const bound = { ...props };
 
@@ -141,6 +142,8 @@ export function bindActions(
         undefined,
         scope,
         overlayClose,
+        undefined,
+        { focusTarget },
       );
     };
   }

@@ -13,6 +13,7 @@ import { DEMO_DATA, DEMO_TREE } from "./demo-data";
 import { RenderTree, type ComponentNode } from "./renderer";
 import { useStateStore } from "./state";
 import { AppTools } from "./app-tools";
+import { McpOverlayPortal } from "./overlay-portal";
 
 /** Injected preview data from the CLI `prefab apps preview` command. */
 interface PreviewPayload {
@@ -163,7 +164,9 @@ export function DevPreview({ injected }: { injected?: PreviewPayload }) {
             JSON parse error: {parseError}
           </div>
         )}
-        <RenderTree tree={tree} state={state} app={null} />
+        <McpOverlayPortal>
+          <RenderTree tree={tree} state={state} app={null} />
+        </McpOverlayPortal>
         <Toaster />
       </div>
     );
@@ -177,7 +180,9 @@ export function DevPreview({ injected }: { injected?: PreviewPayload }) {
             JSON parse error: {parseError}
           </div>
         )}
-        <RenderTree tree={tree} state={state} app={null} />
+        <McpOverlayPortal>
+          <RenderTree tree={tree} state={state} app={null} />
+        </McpOverlayPortal>
       </div>
       <Toaster />
     </div>

@@ -6,7 +6,7 @@ icon: rectangle-list
 
 import { ComponentPreview } from '/snippets/component-preview.mdx'
 
-Field groups a label, control, and error message into a single unit. Its main job is validation styling — when `invalid` is set, all text inside the Field turns red automatically, so the label, description, and error message all respond without wiring each one individually.
+Field groups a label, control, and error message. Invalid fields highlight their controls and associate them with the visible `FieldError` messages for assistive technology.
 
 ## Basic Usage
 
@@ -112,7 +112,7 @@ with Field(invalid=Rx("!agree")):
 </CodeGroup>
 </ComponentPreview>
 
-The `data-invalid` attribute on the Field cascades via CSS to all text descendants — the label turns red automatically. `FieldError` is hidden by default and only appears when its parent Field is invalid, so you don't need to wrap it in a conditional.
+`Field(disabled=True)` disables the controls inside the field, including controls inside layout containers. Re-enabling the field respects each control’s own `disabled` setting.
 
 ## Choice Cards
 

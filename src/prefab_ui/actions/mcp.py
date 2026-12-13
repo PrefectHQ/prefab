@@ -13,7 +13,7 @@ import types
 from collections.abc import Callable
 from typing import Any, Literal
 
-from pydantic import Field, PrivateAttr, model_serializer
+from pydantic import Field, PrivateAttr, model_serializer, model_validator
 
 from prefab_ui.actions.base import Action
 from prefab_ui.rx import RxStr, _coerce_rx
@@ -104,3 +104,43 @@ class RequestDisplayMode(Action):
     def __init__(self, mode: str, **kwargs: Any) -> None:
         kwargs["mode"] = mode
         super().__init__(**kwargs)
+
+
+class ReadResource(Action):
+    """Read an MCP resource through the host.
+
+    The complete list of text or blob content blocks is available as
+    `$result` in `on_success`. Requires host support for server resources.
+    """
+
+    action: Literal["readResource"] = "readResource"
+    uri: RxStr = Field(description="MCP resource URI to read.")
+
+    def __init__(self, uri: RxStr, **kwargs: Any) -> None:
+        super().__init__(uri=uri, **kwargs)
+
+
+class DownloadFile(Action):
+    """Ask the MCP host to save a file from base64 data or an HTTPS link.
+
+    Provide exactly one of `data` and `url`. The host decides whether
+    to allow the download. A declined request runs `on_error`.
+    """
+
+    action: Literal["downloadFile"] = "downloadFile"
+    filename: RxStr = Field(description="Suggested filename without a directory.")
+    mime_type: RxStr | None = Field(
+        default=None, alias="mimeType", description="Media type of the file."
+    )
+    data: RxStr | None = Field(
+        default=None, description="Base64 file contents without a data URI prefix."
+    )
+    url: RxStr | None = Field(
+        default=None, description="HTTPS link for the host to download."
+    )
+
+    @model_validator(mode="after")
+    def _check_source(self) -> DownloadFile:
+        if (self.data is None) == (self.url is None):
+            raise ValueError("Pass exactly one of data or url")
+        return self

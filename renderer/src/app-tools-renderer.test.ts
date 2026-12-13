@@ -145,6 +145,30 @@ it("renders a Python payload delivered by the host and shares human/model state"
   expect((await host.listTools({})).tools).toEqual([]);
 });
 
+it.each([undefined, "inline,fullscreen"])(
+  "advertises display modes at initialization (%s)",
+  async (content) => {
+    const meta = document.createElement("meta");
+    if (content) {
+      meta.name = "prefab-display-modes";
+      meta.content = content;
+      document.head.append(meta);
+    }
+    try {
+      host = new AppBridge(null, { name: "Modes", version: "1" }, {});
+      const [appTransport, hostTransport] =
+        InMemoryTransport.createLinkedPair();
+      await host.connect(hostTransport);
+      await bridge.connect(appTransport);
+      const caps = host.getAppCapabilities();
+      expect(caps?.tools?.listChanged).toBe(true);
+      expect(caps?.availableDisplayModes).toEqual(content?.split(","));
+    } finally {
+      meta.remove();
+    }
+  },
+);
+
 it("uses the locale in each MCP tool result and returns to en-US when omitted", async () => {
   host = new AppBridge(null, { name: "Locale test", version: "1" }, {});
   const [appTransport, hostTransport] = InMemoryTransport.createLinkedPair();
