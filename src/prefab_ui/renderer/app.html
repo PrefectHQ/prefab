@@ -4836,6 +4836,7 @@ import dataclasses
 import json
 from collections.abc import Callable
 from contextvars import ContextVar
+from html import escape
 from typing import Any, Literal
 
 import pydantic_core
@@ -5312,7 +5313,7 @@ class PrefabApp(BaseModel):
         safe_json = data_json.replace("</", r"<\\/")
 
         return _PAGE_TEMPLATE.format(
-            title=self.title,
+            title=escape(self.title, quote=False),
             head="\\n".join(head_parts),
             data=safe_json,
         )
@@ -15217,7 +15218,10 @@ def get_renderer_head(
         # literal <\/script> in the file is always the actual closing tag.
         script_end = html.index("<\/script>")
         head_end = html.index("</head>", script_end)
-        return html[head_start:head_end].rstrip()
+        # The embedding page supplies its own title.
+        return (
+            html[head_start:head_end].replace("<title>Prefab</title>", "", 1).rstrip()
+        )
 
     # External URL override
     return _EXTERNAL_HEAD.format(base_url=resolved)
