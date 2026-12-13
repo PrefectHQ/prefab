@@ -118,6 +118,8 @@ _ACTION_DEF_NAMES = {
     "Action",
     "CallTool",
     "Fetch",
+    "DownloadFile",
+    "ReadResource",
     "RequestDisplayMode",
     "SendMessage",
     "UpdateContext",

@@ -29,6 +29,8 @@ import type { FocusTarget } from "./focus-scope";
 import type { OverlayCloseFn } from "./overlay-context";
 import { interpolateProps, interpolateString } from "./interpolation";
 import { validateAction } from "./validation";
+import { downloadFile } from "./download-file";
+import type { DownloadFileWire } from "./schemas/actions";
 import { openFilePicker } from "./file-picker";
 import { evaluateCondition } from "./conditions";
 import { getCustomActionHandler } from "./custom-handlers";
@@ -287,6 +289,25 @@ export async function executeAction(
         } else {
           window.open(url, "_blank", "noopener,noreferrer");
         }
+        break;
+      }
+      case "readResource": {
+        if (!app?.getHostCapabilities()?.serverResources) {
+          throw new Error("The host does not support reading resources");
+        }
+        const response = await app.readServerResource(
+          { uri: resolved.uri as string },
+          { signal: execution?.signal },
+        );
+        resultData = response.contents;
+        break;
+      }
+      case "downloadFile": {
+        await downloadFile(
+          app,
+          resolved as DownloadFileWire,
+          execution?.signal,
+        );
         break;
       }
       case "requestDisplayMode": {

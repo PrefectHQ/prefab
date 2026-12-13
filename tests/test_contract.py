@@ -25,6 +25,8 @@ from prefab_ui.actions.fetch import Fetch
 from prefab_ui.actions.file import OpenFilePicker
 from prefab_ui.actions.mcp import (
     CallTool,
+    DownloadFile,
+    ReadResource,
     RequestDisplayMode,
     SendMessage,
     UpdateContext,
@@ -56,6 +58,8 @@ ALL_ACTION_CLASSES: list[type[Action]] = [
     InvokeAppTool,
     CallHandler,
     CallTool,
+    DownloadFile,
+    ReadResource,
     RequestDisplayMode,
     SendMessage,
     UpdateContext,
@@ -133,6 +137,7 @@ _M = TypeVar("_M", bound=BaseModel)
 
 
 _MINIMAL_OVERRIDES: dict[str, dict[str, Any]] = {
+    "DownloadFile": {"data": "aGk="},
     "Embed": {"url": "https://example.com"},
     "Focus": {"target_id": "example"},
 }

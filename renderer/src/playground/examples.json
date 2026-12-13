@@ -50,6 +50,16 @@
     "code": "from fastmcp import FastMCP, FastMCPApp\nfrom prefab_ui.actions import SetState\nfrom prefab_ui.actions.mcp import CallTool\nfrom prefab_ui.rx import RESULT\n\napp = FastMCPApp(\"My App\")\n\n@app.tool()\ndef search(q: str) -> list[dict]:\n    return [{\"name\": \"Arthur\"}, {\"name\": \"Ford\"}]\n\n@app.ui()\ndef browse():\n    # Function reference — resolved automatically\n    Button(\"Search\", on_click=CallTool(\n        search,\n        arguments={\"q\": \"{{ query }}\"},\n        on_success=SetState(\"results\", RESULT),\n    ))"
   },
   {
+    "title": "Download File",
+    "category": "Actions",
+    "code": "from prefab_ui.actions import CallTool, DownloadFile, ShowToast\nfrom prefab_ui.components import Button\n\nButton(\n    \"Save report\",\n    on_click=CallTool(\n        \"make_report\",\n        on_success=DownloadFile(\n            filename=\"sales.pdf\",\n            mime_type=\"application/pdf\",\n            data=\"{{ $result.pdf }}\",\n            on_error=ShowToast(\"Could not save the report\", variant=\"error\"),\n        ),\n    ),\n)"
+  },
+  {
+    "title": "Download File",
+    "category": "Actions",
+    "code": "DownloadFile(filename=\"sales.csv\", url=\"{{ report_url }}\")"
+  },
+  {
     "title": "Python icon=\"python\"",
     "category": "Actions",
     "code": "from prefab_ui.components import Button\nfrom prefab_ui.actions import Fetch, SetState, ShowToast\nfrom prefab_ui.rx import RESULT\n\nButton(\n    \"Load Users\",\n    on_click=Fetch.get(\n        \"/api/users\",\n        on_success=[\n            SetState(\"users\", RESULT),\n            ShowToast(\"Users loaded!\", variant=\"success\"),\n        ],\n    ),\n)"
@@ -128,6 +138,11 @@
     "title": "Python icon=\"python\"",
     "category": "Actions",
     "code": "from prefab_ui.components import Input, Button, Column\nfrom prefab_ui.actions import OpenLink\n\nwith Column(gap=3):\n    repo = Input(name=\"repo\", placeholder=\"owner/repo\")\n    Button(\n        \"Open on GitHub\",\n        on_click=OpenLink(f\"https://github.com/{repo.rx}\"),\n    )"
+  },
+  {
+    "title": "Read Resource",
+    "category": "Actions",
+    "code": "from prefab_ui.actions import ReadResource, SetState, ShowToast\nfrom prefab_ui.components import Button\n\nButton(\n    \"Load notes\",\n    on_click=ReadResource(\n        \"notes://projects/{{ project_id }}\",\n        on_success=SetState(\"notes\", \"{{ $result.0.text }}\"),\n        on_error=ShowToast(\"Could not load notes\", variant=\"error\"),\n    ),\n)"
   },
   {
     "title": "Python icon=\"python\"",
