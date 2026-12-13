@@ -43,7 +43,7 @@ from prefab_ui.actions.mcp import (
 from prefab_ui.actions.navigation import OpenLink
 from prefab_ui.actions.state import AppendState, PopState, SetState, ToggleState
 from prefab_ui.actions.timing import SetInterval
-from prefab_ui.actions.ui import CloseOverlay, ShowToast
+from prefab_ui.actions.ui import CloseOverlay, Focus, ShowToast
 
 __all__ = [
     "Action",
@@ -53,6 +53,7 @@ __all__ = [
     "CloseOverlay",
     "Fetch",
     "FileUpload",
+    "Focus",
     "InvokeAppTool",
     "OpenFilePicker",
     "OpenLink",

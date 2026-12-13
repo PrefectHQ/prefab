@@ -14,6 +14,7 @@ import type { App } from "@modelcontextprotocol/ext-apps";
 import type { AccessibleNameProps } from "./accessibility";
 import React, { useContext, useEffect, useRef, type ReactNode } from "react";
 import { applyFieldState, FieldContext } from "./field-context";
+import { FocusScope, useFocusTarget } from "./focus-scope";
 
 /** Fire an action callback once on mount. Renders children transparently. */
 function MountEffect({
@@ -83,6 +84,7 @@ export function RenderNode({
 }: RenderNodeProps) {
   const overlayClose = useOverlayClose();
   const field = useContext(FieldContext);
+  const focusTarget = useFocusTarget();
 
   // $ref resolution: inline a defined template before any other processing
   if ("$ref" in node && typeof node["$ref"] === "string") {
@@ -178,7 +180,14 @@ export function RenderNode({
   // bindActions captures the current scope so action execution can
   // resolve both scope vars ($index, $item) and event vars ($event).
   const withActions = { ...interpolated, ...rawActionSpecs };
-  const bound = bindActions(withActions, app, state, scope, overlayClose);
+  const bound = bindActions(
+    withActions,
+    app,
+    state,
+    scope,
+    overlayClose,
+    focusTarget,
+  );
 
   // Map Python prop names to React/shadcn prop names
   const mapped = mapProps(type, bound);
@@ -728,7 +737,9 @@ export function RenderTree({
   return (
     <StateContext.Provider value={state}>
       <RenderProvider renderNode={renderNodeFn}>
-        <RenderNode node={tree} scope={scope} state={state} app={app} />
+        <FocusScope>
+          <RenderNode node={tree} scope={scope} state={state} app={app} />
+        </FocusScope>
       </RenderProvider>
     </StateContext.Provider>
   );

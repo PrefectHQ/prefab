@@ -1,0 +1,116 @@
+import { expect, test, type Page } from "@playwright/test";
+import type { ComponentNode } from "../src/renderer";
+
+async function show(
+  page: Page,
+  view: ComponentNode,
+  state?: Record<string, unknown>,
+) {
+  await page.goto(
+    `/#preview:${encodeURIComponent(JSON.stringify({ view, state }))}`,
+  );
+}
+
+test("moves focus after a callback shows the error and mounts the control", async ({
+  page,
+}) => {
+  await page.route("**/submit", (route) => route.fulfill({ status: 422 }));
+  await show(
+    page,
+    {
+      type: "Column",
+      children: [
+        {
+          type: "Button",
+          label: "Submit",
+          onClick: {
+            action: "fetch",
+            url: "/submit",
+            onError: [
+              { action: "setState", key: "show_error", value: true },
+              { action: "focus", targetId: "error:reason.1" },
+            ],
+          },
+        },
+        {
+          type: "Condition",
+          cases: [
+            {
+              when: "show_error",
+              children: [
+                {
+                  type: "Field",
+                  invalid: true,
+                  children: [
+                    { type: "Label", text: "Reason", forId: "error:reason.1" },
+                    { type: "Textarea", id: "error:reason.1", name: "reason" },
+                    { type: "FieldError", content: "Enter a reason." },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    { show_error: false, reason: "" },
+  );
+
+  await expect(page.getByRole("textbox")).toHaveCount(0);
+  await page.getByRole("button", { name: "Submit" }).focus();
+  await page.keyboard.press("Enter");
+  const reason = page.getByRole("textbox", { name: "Reason" });
+  await expect(reason).toBeFocused();
+  await expect(reason).toHaveAccessibleDescription("Enter a reason.");
+  await page.keyboard.type("My explanation");
+  await expect(reason).toHaveValue("My explanation");
+});
+
+test("skips missing, disabled, and hidden targets and continues the chain", async ({
+  page,
+}) => {
+  await show(page, {
+    type: "Column",
+    children: [
+      { type: "Input", id: "disabled", disabled: true },
+      {
+        type: "Column",
+        cssClass: "hidden",
+        children: [{ type: "Textarea", id: "hidden" }],
+      },
+      {
+        type: "Button",
+        label: "Keep focus",
+        onClick: [
+          { action: "focus", targetId: "missing" },
+          { action: "focus", targetId: "disabled" },
+          { action: "focus", targetId: "hidden" },
+          { action: "setState", key: "completed", value: "Done" },
+        ],
+      },
+      { type: "Text", content: "{{ completed }}" },
+    ],
+  });
+
+  const button = page.getByRole("button", { name: "Keep focus" });
+  await button.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Done")).toBeVisible();
+  await expect(button).toBeFocused();
+});
+
+test("focuses a portaled dialog control inside the originating shadow mount", async ({
+  page,
+}) => {
+  await page.goto("/browser/focus-action.html");
+  const open = page.getByRole("button", { name: "Open editor" });
+  await open.focus();
+  await page.keyboard.press("Enter");
+
+  const dialog = page.getByRole("dialog", { name: "Editor" });
+  const checkbox = dialog.getByRole("checkbox", { name: "Accept update" });
+  await expect(checkbox).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(checkbox).toBeChecked();
+  await expect(page.getByPlaceholder("Outside the app")).not.toBeFocused();
+});

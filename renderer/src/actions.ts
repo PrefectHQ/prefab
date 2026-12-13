@@ -25,6 +25,7 @@
 import type { App } from "@modelcontextprotocol/ext-apps";
 import { toast } from "sonner";
 import type { StateStore } from "./state";
+import type { FocusTarget } from "./focus-scope";
 import type { OverlayCloseFn } from "./overlay-context";
 import { interpolateProps, interpolateString } from "./interpolation";
 import { validateAction } from "./validation";
@@ -44,6 +45,7 @@ export interface ActionSpec {
 /** Invocation-scoped cancellation and failure reporting for app tools. */
 export interface ActionExecution {
   signal?: AbortSignal;
+  focusTarget?: FocusTarget;
   /** App tools report callback failures; ordinary UI keeps its parent outcome. */
   propagateCallbackFailures?: boolean;
   /** Original app store, including when actions use a guarded invocation store. */
@@ -355,6 +357,13 @@ export async function executeAction(
         else if (variant === "warning") toast.warning(message, opts);
         else if (variant === "info") toast.info(message, opts);
         else toast(message, opts);
+        break;
+      }
+      case "focus": {
+        await execution?.focusTarget?.(
+          resolved.targetId as string,
+          execution.signal,
+        );
         break;
       }
       case "closeOverlay": {

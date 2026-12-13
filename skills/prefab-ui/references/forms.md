@@ -92,6 +92,8 @@ Form.from_model(Contact, on_submit=CallTool("create_contact"))
 
 Wrap the control and its `FieldError` messages in a `Field(invalid=...)`. The error appears while the field is invalid and the control references it for assistive technology. `Field(disabled=True)` disables descendant form controls. `ChoiceCard(disabled=True)` disables its toggle.
 
+To move focus after an error, give the control an explicit `id` and chain `Focus("reason")` from `prefab_ui.actions` after the action that reveals the error.
+
 ## Manual Forms
 
 For full control, compose Field, Input, Select, etc. directly:
