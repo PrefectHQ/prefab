@@ -10,12 +10,10 @@
  *   - $event is injected by action handlers only (see actions.ts)
  */
 
-import {
-  getAccessibleNameProps,
-  type AccessibleNameProps,
-} from "./accessibility";
 import type { App } from "@modelcontextprotocol/ext-apps";
-import React, { useEffect, useRef, type ReactNode } from "react";
+import type { AccessibleNameProps } from "./accessibility";
+import React, { useContext, useEffect, useRef, type ReactNode } from "react";
+import { applyFieldState, FieldContext } from "./field-context";
 
 /** Fire an action callback once on mount. Renders children transparently. */
 function MountEffect({
@@ -50,6 +48,7 @@ import {
   ITEM_CHILD_TYPES,
   SELECT_GROUP_FIELDS,
   bindActions,
+  childAccessibleNameProps,
   isRawProp,
   mapProps,
   filterInternalProps,
@@ -74,20 +73,6 @@ interface RenderNodeProps {
   renderElement?: (element: React.ReactElement) => ReactNode;
 }
 
-/** Resolve naming metadata for children consumed by compound components. */
-function childAccessibleNameProps(
-  child: ComponentNode,
-  ctx: Record<string, unknown>,
-): AccessibleNameProps {
-  const names = interpolateProps(
-    { ariaLabel: child.ariaLabel, ariaLabelledBy: child.ariaLabelledBy },
-    ctx,
-  );
-  return getAccessibleNameProps(
-    mapProps(child.type, names) as AccessibleNameProps,
-  );
-}
-
 /** Render a single node from the JSON component tree. */
 export function RenderNode({
   node,
@@ -97,6 +82,7 @@ export function RenderNode({
   renderElement,
 }: RenderNodeProps) {
   const overlayClose = useOverlayClose();
+  const field = useContext(FieldContext);
 
   // $ref resolution: inline a defined template before any other processing
   if ("$ref" in node && typeof node["$ref"] === "string") {
@@ -215,6 +201,7 @@ export function RenderNode({
 
   // Filter internal props before passing to component
   const finalProps = filterInternalProps(mapped);
+  applyFieldState(type, finalProps, field);
 
   // Auto-assign name to stateful components when missing.
   // This mirrors Python's eager name generation so protocol/JSON authors
