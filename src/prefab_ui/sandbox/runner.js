@@ -16,8 +16,42 @@
  */
 
 import { loadPyodide } from "npm:pyodide@0.27.8";
-import { readLines } from "https://deno.land/std@0.224.0/io/read_lines.ts";
-import { walk } from "https://deno.land/std@0.224.0/fs/walk.ts";
+
+// ── Local helpers ───────────────────────────────────────────────────
+// These replace the remote std imports used previously, so sandbox
+// start-up needs no host besides the ones Pyodide already uses.
+
+// Recursively yield the paths of every `.py` file under `root`.
+async function* walkPythonFiles(root) {
+  const separator = root.endsWith("/") ? "" : "/";
+  for await (const entry of Deno.readDir(root)) {
+    const path = `${root}${separator}${entry.name}`;
+    if (entry.isDirectory) {
+      yield* walkPythonFiles(path);
+    } else if (entry.isFile && entry.name.endsWith(".py")) {
+      yield path;
+    }
+  }
+}
+
+// Yield lines from a byte stream, without their trailing newline
+// (a trailing `\r` is stripped too, matching std's readLines).
+async function* readLines(readable) {
+  let buffer = "";
+  for await (const chunk of readable.pipeThrough(new TextDecoderStream())) {
+    buffer += chunk;
+    let newline;
+    while ((newline = buffer.indexOf("\n")) !== -1) {
+      let line = buffer.slice(0, newline);
+      buffer = buffer.slice(newline + 1);
+      if (line.endsWith("\r")) line = line.slice(0, -1);
+      yield line;
+    }
+  }
+  if (buffer.length > 0) {
+    yield buffer.endsWith("\r") ? buffer.slice(0, -1) : buffer;
+  }
+}
 
 // Suppress Pyodide's loadPackage logs from polluting stdout
 const realLog = console.log;
@@ -47,16 +81,15 @@ if (!prefabSrc) {
 const sitePackages = "/lib/python3.12/site-packages";
 const createdDirs = new Set();
 
-for await (const entry of walk(prefabSrc, { exts: [".py"] })) {
-  if (!entry.isFile) continue;
-  const relPath = entry.path.slice(prefabSrc.length).replaceAll("\\", "/");
+for await (const path of walkPythonFiles(prefabSrc)) {
+  const relPath = path.slice(prefabSrc.length).replaceAll("\\", "/");
   const target = `${sitePackages}/prefab_ui${relPath}`;
   const dir = target.slice(0, target.lastIndexOf("/"));
   if (!createdDirs.has(dir)) {
     pyodide.FS.mkdirTree(dir);
     createdDirs.add(dir);
   }
-  pyodide.FS.writeFile(target, await Deno.readTextFile(entry.path));
+  pyodide.FS.writeFile(target, await Deno.readTextFile(path));
 }
 
 // Verify Prefab loads
@@ -111,9 +144,36 @@ for (const name of ["read", "write", "net"]) {
 
 console.error("pyodide:ready");
 
+// ── Error formatting ────────────────────────────────────────────────
+
+// Errors raised by generated code arrive as a full Python traceback.
+// Its last line is usually the most specific — except for multi-line
+// exceptions such as pydantic ValidationError, whose message ends with a
+// docs URL ("For further information visit ..."), so keeping only the
+// last line drops the exception type, the failing field, and the reason.
+// Keep the whole exception span instead: from the last line that starts
+// an exception to the end of the message. The main caller of generate_ui
+// is an LLM, and the error is the only thing it can correct from.
+const EXCEPTION_START = /^[A-Za-z_][\w.]*(Error|Exception|Warning)\b/;
+const MAX_ERROR_LENGTH = 2000;
+
+function formatSandboxError(err) {
+  const msg = String(err?.message || err);
+  const lines = msg.split(/\r?\n/).filter((l) => l.trim());
+  if (lines.length === 0) return msg;
+  let start = -1;
+  for (let i = 0; i < lines.length; i++) {
+    if (EXCEPTION_START.test(lines[i])) start = i;
+  }
+  const short =
+    start >= 0 ? lines.slice(start).join("\n") : lines[lines.length - 1];
+  if (short.length <= MAX_ERROR_LENGTH) return short;
+  return short.slice(0, MAX_ERROR_LENGTH) + "\n... (truncated)";
+}
+
 // ── Request loop ────────────────────────────────────────────────────
 
-for await (const line of readLines(Deno.stdin)) {
+for await (const line of readLines(Deno.stdin.readable)) {
   if (!line.trim()) continue;
 
   // Keep correlation metadata in JavaScript; generated Python receives only
@@ -129,9 +189,6 @@ for await (const line of readLines(Deno.stdin)) {
     );
     realLog(JSON.stringify({ ...JSON.parse(resultStr), id: requestId }));
   } catch (err) {
-    const msg = String(err.message || err);
-    const lines = msg.split("\n").filter((l) => l.trim());
-    const short = lines[lines.length - 1] || msg;
-    realLog(JSON.stringify({ id: requestId, error: short }));
+    realLog(JSON.stringify({ id: requestId, error: formatSandboxError(err) }));
   }
 }
