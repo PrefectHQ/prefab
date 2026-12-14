@@ -1,0 +1,40 @@
+---
+title: TreeNode
+description: JSON Schema for the TreeNode component.
+---
+
+A labeled record in a tree, identified independently of its position.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "id": {
+      "description": "Unique node ID within this tree.",
+      "minLength": 1,
+      "type": "string"
+    },
+    "label": {
+      "description": "Text shown for this node.",
+      "type": "string"
+    },
+    "parentId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null,
+      "description": "Parent ID. Omit for a root."
+    },
+    "selectable": {
+      "default": true,
+      "description": "Allow selection. A branch can still expand when false.",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "id",
+    "label"
+  ]
+}
+```

@@ -2035,6 +2035,16 @@
     "code": "from prefab_ui.components import Badge, Row, Tooltip\n\nwith Row(gap=4):\n    with Tooltip(\"Deployed 2h ago\", delay=0):\n        Badge(\"In Orbit\")\n    with Tooltip(\"64% — ETA 12 min\", delay=0):\n        Badge(\"Deploying\", variant=\"secondary\")\n    with Tooltip(\"Position 3 of 8\", delay=0):\n        Badge(\"Queued\", variant=\"outline\")"
   },
   {
+    "title": "icon=\"python\"",
+    "category": "Components",
+    "code": "from prefab_ui.components import Column, Text, Tree, TreeNode\n\nwith Column(gap=2):\n    team = Tree(\n        aria_label=\"Teams\",\n        nodes=[\n            TreeNode(id=\"eng\", label=\"Engineering\", selectable=False),\n            TreeNode(id=\"platform\", label=\"Platform\", parent_id=\"eng\"),\n            TreeNode(id=\"apps\", label=\"Applications\", parent_id=\"eng\"),\n            TreeNode(id=\"sales\", label=\"Sales\", selectable=False),\n            TreeNode(id=\"east\", label=\"East\", parent_id=\"sales\"),\n            TreeNode(id=\"west\", label=\"West\", parent_id=\"sales\"),\n        ],\n        value=\"apps\",\n        default_expanded=[\"eng\"],\n    )\n    Text(f\"Selected team: {team.rx}\")"
+  },
+  {
+    "title": "Tree",
+    "category": "Components",
+    "code": "from prefab_ui.actions import CallTool, SetState\nfrom prefab_ui.components import Tree\nfrom prefab_ui.rx import RESULT, STATE\n\nTree(\n    name=\"category\",\n    aria_label=\"Categories\",\n    nodes=STATE.categories,\n    on_mount=CallTool(\"list_categories\", on_success=SetState(\"categories\", RESULT)),\n    on_change=CallTool(\"show_category\", arguments={\"id\": \"{{ $event }}\"}),\n)"
+  },
+  {
     "title": "Python icon=\"python\"",
     "category": "Components",
     "code": "from prefab_ui.components import H1, Lead, P, Muted, Column\n\nwith Column(gap=4):\n    H1(\"Dashboard\")\n    Lead(\"Monitor your application metrics and performance.\")\n    P(\"Everything you need to manage your MCP server, organized in one place.\")\n    Muted(\"Last updated 5 minutes ago\")"
