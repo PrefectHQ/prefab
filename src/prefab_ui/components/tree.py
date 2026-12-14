@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from typing import ClassVar, Literal
+from typing import Any, ClassVar, Literal
 
 from pydantic import BaseModel, Field, field_validator
 
 from prefab_ui.actions import Action
-from prefab_ui.components.base import Component, StatefulMixin
+from prefab_ui.components.base import Component, StatefulMixin, _merge_css_classes
 from prefab_ui.rx import RxStr
 
 
@@ -18,6 +18,7 @@ class TreeNode(BaseModel):
         id: Unique identifier within this tree.
         label: Display text. Sibling labels can repeat.
         parent_id: ID of this node's parent. Omit for roots.
+        icon: Lucide icon name. Defaults to opening folders and document leaves.
         selectable: Set to false for a branch that only opens and closes.
 
     **Example:**
@@ -33,6 +34,9 @@ class TreeNode(BaseModel):
     label: RxStr = Field(description="Text shown for this node.")
     parent_id: str | None = Field(
         default=None, alias="parentId", description="Parent ID. Omit for a root."
+    )
+    icon: str | None = Field(
+        default=None, min_length=1, description="Lucide icon name for this row."
     )
     selectable: bool = Field(
         default=True,
@@ -55,6 +59,10 @@ class Tree(StatefulMixin, Component):
         name: State key for the selected node ID. Generated when omitted.
         value: Initial selected node ID.
         default_expanded: IDs of branches to open initially.
+        collapsible: Set to False to keep every branch open.
+        show_carets: Show expansion buttons. When hidden, activating a branch toggles it.
+        show_icons: Show folder, document and custom icons.
+        show_lines: Draw connecting lines between parents and children.
         on_change: Actions to run when selection changes. `$event` is the selected ID.
 
     **Example:**
@@ -65,7 +73,7 @@ class Tree(StatefulMixin, Component):
     Tree(
         aria_label="Teams",
         nodes=[
-            TreeNode(id="eng", label="Engineering"),
+            TreeNode(id="eng", label="Engineering", icon="users"),
             TreeNode(id="infra", label="Infrastructure", parent_id="eng"),
         ],
         default_expanded=["eng"],
@@ -84,9 +92,23 @@ class Tree(StatefulMixin, Component):
         alias="defaultExpanded",
         description="Initially open branch IDs.",
     )
+    collapsible: bool = Field(default=True, description="Allow branches to collapse.")
+    show_carets: bool = Field(
+        default=True, alias="showCarets", description="Show branch expansion controls."
+    )
+    show_icons: bool = Field(default=True, exclude=True)
+    show_lines: bool = Field(default=True, exclude=True)
     on_change: Action | list[Action] | None = Field(
         default=None, alias="onChange", description="Actions on selection change."
     )
+
+    def model_post_init(self, __context: Any) -> None:
+        self.css_class = _merge_css_classes(
+            None if self.show_icons else "pf-tree-no-icons",
+            None if self.show_lines else "pf-tree-no-lines",
+            self.css_class,
+        )
+        super().model_post_init(__context)
 
     @field_validator("nodes")
     @classmethod
