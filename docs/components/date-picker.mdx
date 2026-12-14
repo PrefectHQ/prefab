@@ -6,7 +6,7 @@ icon: calendar-days
 
 import { ComponentPreview } from '/snippets/component-preview.mdx'
 
-DatePicker combines a trigger button with a popover calendar. The button displays the selected date (or placeholder text when empty), and clicking it opens a calendar for selection. It's the most user-friendly way to collect a single date.
+DatePicker combines a trigger button with a popover calendar. The button displays the selected date (or placeholder text when empty), and clicking it opens a calendar for selection.
 
 ## Basic Usage
 
@@ -160,6 +160,45 @@ with Card():
 </CodeGroup>
 </ComponentPreview>
 
+## Start with a client date
+
+Use `TODAY` to select a date based on the browser’s calendar. A named picker stores this default when the app opens, so a form can submit the date without a click. An existing state value takes precedence.
+
+```python
+from prefab_ui.components import DatePicker
+from prefab_ui.rx import TODAY
+
+DatePicker(value=TODAY.add_days(7), name="delivery_day")
+```
+
+## Collect a local date and time
+
+Compose `DatePicker` with a [native time input](/components/input#date--time-inputs) to use the themed calendar and keep the browser’s keyboard time entry. DatePicker writes the selected date as an ISO timestamp. The `localDate` pipe gets the browser’s calendar day as `YYYY-MM-DD` and leaves an initial date-only value unchanged.
+
+```python
+from prefab_ui import PrefabApp
+from prefab_ui.actions import Fetch
+from prefab_ui.components import Button, DatePicker, Field, Form, Input, Label
+from prefab_ui.rx import Rx
+
+with PrefabApp(state={"day": "2031-05-15", "time": "08:15"}) as app:
+    with Form(
+        on_submit=Fetch.post(
+            "/appointments",
+            body={"starts_at": "{{ (day | localDate) + 'T' + time }}"},
+        )
+    ):
+        with Field():
+            Label("Appointment date", for_id="appointment-day")
+            DatePicker(id="appointment-day", name="day")
+        with Field():
+            Label("Appointment time", for_id="appointment-time")
+            Input(id="appointment-time", name="time", input_type="time", required=True)
+        Button("Book", button_type="submit", disabled=Rx("!(day | localDate) || !time"))
+```
+
+The request sends a local value such as `2031-05-15T08:15`. Include a timezone separately when the server needs a specific instant.
+
 ## API Reference
 
 <Card icon="code" title="DatePicker Parameters">
@@ -167,8 +206,12 @@ with Card():
   Button text when no date is selected.
 </ParamField>
 
+<ParamField body="value" type="str | Rx | None" default="None">
+  An initial ISO date, timestamp, or reactive expression such as `TODAY`.
+</ParamField>
+
 <ParamField body="name" type="str | None" default="None">
-  State key for the selected date (stored as an ISO string).
+  State key for the selected date. Picking a date stores an ISO timestamp.
 </ParamField>
 
 <ParamField body="on_change" type="Action | list[Action] | None" default="None">

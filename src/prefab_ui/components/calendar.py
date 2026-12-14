@@ -39,7 +39,7 @@ class Calendar(StatefulMixin, Component):
 
     Args:
         mode: Selection mode — "single", "multiple", or "range".
-        value: Initial selected date(s); accepts a date, dict, or list of dates.
+        value: Initial selected date(s); accepts a date, dict, list, or Rx.
         name: State key for reactive binding (auto-generated if omitted).
         on_change: Action(s) fired when selection changes.
 

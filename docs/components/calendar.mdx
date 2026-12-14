@@ -25,25 +25,24 @@ Calendar()
 
 ## Initial Value
 
-Pass a `datetime.date` to `value` to preselect a date:
+Pass `TODAY` to `value` to select the current date in the browser. A `datetime.date` or ISO date string selects a fixed date.
 
-<ComponentPreview json={{"view":{"name":"calendar_2","value":"2026-07-04T12:00:00.000Z","type":"Calendar","mode":"single"},"state":{"calendar_2":"2026-07-04T12:00:00.000Z"}}} playground="aW1wb3J0IGRhdGV0aW1lCmZyb20gcHJlZmFiX3VpLmNvbXBvbmVudHMgaW1wb3J0IENhbGVuZGFyCgpDYWxlbmRhcih2YWx1ZT1kYXRldGltZS5kYXRlKDIwMjYsIDcsIDQpKQo">
+<ComponentPreview json={{"view":{"name":"calendar_2","value":"{{ $today }}","type":"Calendar","mode":"single"}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgQ2FsZW5kYXIKZnJvbSBwcmVmYWJfdWkucnggaW1wb3J0IFRPREFZCgpDYWxlbmRhcih2YWx1ZT1UT0RBWSkK">
 <CodeGroup>
 ```python Python icon="python"
-import datetime
 from prefab_ui.components import Calendar
+from prefab_ui.rx import TODAY
 
-Calendar(value=datetime.date(2026, 7, 4))
+Calendar(value=TODAY)
 ```
 ```json Protocol icon="brackets-curly"
 {
   "view": {
     "name": "calendar_2",
-    "value": "2026-07-04T12:00:00.000Z",
+    "value": "{{ $today }}",
     "type": "Calendar",
     "mode": "single"
-  },
-  "state": {"calendar_2": "2026-07-04T12:00:00.000Z"}
+  }
 }
 ```
 </CodeGroup>
@@ -180,7 +179,7 @@ Click a date and the input updates instantly. The `.date("long")` pipe formats a
 </ParamField>
 
 <ParamField body="value" type="date | Rx | dict | list[date] | None" default="None">
-  Initial selected date(s). Single: a `datetime.date`. Range: `{"from": date, "to": date}`. Multiple: a list of dates. Any position also accepts an `Rx` for reactive binding.
+  Initial selected date(s). Single: a `datetime.date`, ISO string, or `Rx` such as `TODAY`. Range: `{"from": date, "to": date}`. Multiple: a list of dates. Any position also accepts an `Rx` for reactive binding.
 </ParamField>
 
 <ParamField body="name" type="str | None" default="None">
