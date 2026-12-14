@@ -45,10 +45,12 @@ InputType = Literal[
 class Input(StatefulMixin, Component):
     """Text input field component.
 
-    The date, time, and datetime-local types use native browser controls.
+    Use `DatePicker(name="due")` for a calendar that matches your Prefab theme.
+    Import it alongside `Input` from `prefab_ui.components`. For the browser's
+    native controls, use `input_type="date"`, `"time"`, or `"datetime-local"`.
 
     Args:
-        input_type: Input type (text, email, password, etc.)
+        input_type: Native input type. Use `DatePicker` for a themed date field.
         placeholder: Placeholder text
         value: Initial value
         name: Form field name
@@ -70,7 +72,7 @@ class Input(StatefulMixin, Component):
     input_type: InputType = Field(
         default="text",
         serialization_alias="inputType",
-        description="Input type (text, email, password, etc.)",
+        description="Native input type. Use DatePicker for a themed date field.",
     )
     placeholder: RxStr | None = Field(
         default=None,
