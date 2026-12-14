@@ -15,6 +15,7 @@ Most components in a Prefab layout are defined up front — you know at build ti
 Pass the state key name as the first argument. Here, `info` holds a Card component tree in state:
 
 <ComponentPreview json={{"view":{"cssClass":"gap-4","type":"Column","children":[{"content":"Starship Registry","type":"Heading","level":3},{"type":"Slot","name":"info"}]}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgQ29sdW1uLCBIZWFkaW5nLCBTbG90CgoKd2l0aCBDb2x1bW4oZ2FwPTQpOgogICAgSGVhZGluZygiU3RhcnNoaXAgUmVnaXN0cnkiLCBsZXZlbD0zKQogICAgU2xvdCgiaW5mbyIpCg">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Python icon="python"
 from prefab_ui.components import Column, Heading, Slot
@@ -46,6 +47,7 @@ The layout defines *where* the dynamic content goes. The state (or an action tha
 Nest children inside `Slot` to define what shows when the state key is empty. Toggle the switch to see the transition — the ternary expression pulls the `detail_card` component tree from state when on, or `null` when off.
 
 <ComponentPreview json={{"view":{"cssClass":"gap-4","type":"Column","children":[{"content":"Item Detail","type":"Heading","level":3},{"name":"selected_item","value":false,"type":"Switch","label":"Show details","size":"default","disabled":false,"required":false,"onChange":{"action":"setState","key":"selected_item","value":"{{ $event ? detail_card : null }}"}},{"type":"Slot","name":"selected_item","children":[{"cssClass":"text-muted-foreground","content":"Toggle the switch to load details","type":"Text"}]}]},"state":{"selected_item":false}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgQ29sdW1uLCBIZWFkaW5nLCBTbG90LCBTd2l0Y2gsIFRleHQKZnJvbSBwcmVmYWJfdWkuYWN0aW9ucyBpbXBvcnQgU2V0U3RhdGUKCgp3aXRoIENvbHVtbihnYXA9NCk6CiAgICBIZWFkaW5nKCJJdGVtIERldGFpbCIsIGxldmVsPTMpCiAgICBTd2l0Y2goCiAgICAgICAgbGFiZWw9IlNob3cgZGV0YWlscyIsCiAgICAgICAgbmFtZT0ic2VsZWN0ZWRfaXRlbSIsCiAgICAgICAgb25fY2hhbmdlPVNldFN0YXRlKAogICAgICAgICAgICAic2VsZWN0ZWRfaXRlbSIsCiAgICAgICAgICAgICJ7eyAkZXZlbnQgPyBkZXRhaWxfY2FyZCA6IG51bGwgfX0iLAogICAgICAgICksCiAgICApCiAgICB3aXRoIFNsb3QoInNlbGVjdGVkX2l0ZW0iKToKICAgICAgICBUZXh0KAogICAgICAgICAgICAiVG9nZ2xlIHRoZSBzd2l0Y2ggdG8gbG9hZCBkZXRhaWxzIiwKICAgICAgICAgICAgY3NzX2NsYXNzPSJ0ZXh0LW11dGVkLWZvcmVncm91bmQiLAogICAgICAgICkK">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Python icon="python"
 from prefab_ui.components import Column, Heading, Slot, Switch, Text

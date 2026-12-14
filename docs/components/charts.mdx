@@ -14,6 +14,7 @@ Every Prefab chart — bar, line, area, scatter, radar, and the rest — is buil
 `data` is a list of dictionaries, one per row. Each row holds a category label plus one value per series. A `ChartSeries` maps a single `data_key` to a drawn series, so plotting two metrics side by side means two `ChartSeries` reading two keys from the same rows.
 
 <ComponentPreview json={{"view":{"type":"BarChart","data":[{"month":"Jan","desktop":186,"mobile":80},{"month":"Feb","desktop":305,"mobile":200},{"month":"Mar","desktop":237,"mobile":120}],"series":[{"dataKey":"desktop","label":"Desktop"},{"dataKey":"mobile","label":"Mobile"}],"xAxis":"month","height":300,"stacked":false,"horizontal":false,"barRadius":4,"showLegend":true,"showTooltip":true,"animate":true,"showGrid":true,"showYAxis":true,"valueFormat":"auto"}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cy5jaGFydHMgaW1wb3J0IEJhckNoYXJ0LCBDaGFydFNlcmllcwoKZGF0YSA9IFsKICAgIHsibW9udGgiOiAiSmFuIiwgImRlc2t0b3AiOiAxODYsICJtb2JpbGUiOiA4MH0sCiAgICB7Im1vbnRoIjogIkZlYiIsICJkZXNrdG9wIjogMzA1LCAibW9iaWxlIjogMjAwfSwKICAgIHsibW9udGgiOiAiTWFyIiwgImRlc2t0b3AiOiAyMzcsICJtb2JpbGUiOiAxMjB9LApdCgpCYXJDaGFydCgKICAgIGRhdGE9ZGF0YSwKICAgIHNlcmllcz1bCiAgICAgICAgQ2hhcnRTZXJpZXMoZGF0YV9rZXk9ImRlc2t0b3AiLCBsYWJlbD0iRGVza3RvcCIpLAogICAgICAgIENoYXJ0U2VyaWVzKGRhdGFfa2V5PSJtb2JpbGUiLCBsYWJlbD0iTW9iaWxlIiksCiAgICBdLAogICAgeF9heGlzPSJtb250aCIsCikK">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Python icon="python"
 from prefab_ui.components.charts import BarChart, ChartSeries
@@ -75,6 +76,7 @@ You can also omit `series` on a list of row dictionaries to infer both the
 category axis and numeric series.
 
 <ComponentPreview json={{"view":{"type":"BarChart","data":[{"product":"A","revenue":100,"cost":80},{"product":"B","revenue":200,"cost":120},{"product":"C","revenue":150,"cost":90}],"series":[{"dataKey":"revenue"},{"dataKey":"cost"}],"xAxis":"product","height":300,"stacked":false,"horizontal":false,"barRadius":4,"showLegend":true,"showTooltip":true,"animate":true,"showGrid":true,"showYAxis":true,"valueFormat":"auto"}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cy5jaGFydHMgaW1wb3J0IEJhckNoYXJ0CgpCYXJDaGFydChkYXRhPXsKICAgICJwcm9kdWN0IjogWyJBIiwgIkIiLCAiQyJdLAogICAgInJldmVudWUiOiBbMTAwLCAyMDAsIDE1MF0sCiAgICAiY29zdCI6IFs4MCwgMTIwLCA5MF0sCn0pCg">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python icon="python"
 from prefab_ui.components.charts import BarChart

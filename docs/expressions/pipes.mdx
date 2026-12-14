@@ -14,6 +14,7 @@ Pipes handle this formatting. They're the `|` in expressions like `{{ revenue | 
 Here's a dashboard card that uses several pipes together:
 
 <ComponentPreview json={{"view":{"type":"Card","children":[{"type":"CardHeader","children":[{"type":"CardTitle","content":"Q4 Revenue"},{"type":"CardDescription","content":"{{ revenue | currency }}"}]},{"type":"CardContent","children":[{"cssClass":"gap-2","type":"Column","children":[{"type":"Progress","value":"{{ revenue / target * 100 }}","max":100.0,"variant":"default","size":"default"},{"cssClass":"gap-2 items-center","type":"Row","children":[{"content":"{{ revenue / target | percent:1 }} of target","type":"Text"},{"type":"Badge","label":"{{ growth | percent:1 }} YoY","variant":"secondary"}]}]}]}]}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgKAogICAgU1RBVEUgYXMgc3RhdGUsCiAgICBCYWRnZSwKICAgIENhcmQsCiAgICBDYXJkQ29udGVudCwKICAgIENhcmREZXNjcmlwdGlvbiwKICAgIENhcmRIZWFkZXIsCiAgICBDYXJkVGl0bGUsCiAgICBDb2x1bW4sCiAgICBQcm9ncmVzcywKICAgIFJvdywKICAgIFRleHQsCikKCgp3aXRoIENhcmQoKToKICAgIHdpdGggQ2FyZEhlYWRlcigpOgogICAgICAgIENhcmRUaXRsZSgiUTQgUmV2ZW51ZSIpCiAgICAgICAgQ2FyZERlc2NyaXB0aW9uKHN0YXRlLnJldmVudWUuY3VycmVuY3koKSkKICAgIHdpdGggQ2FyZENvbnRlbnQoKToKICAgICAgICB3aXRoIENvbHVtbihnYXA9Mik6CiAgICAgICAgICAgIFByb2dyZXNzKHZhbHVlPShzdGF0ZS5yZXZlbnVlIC8gc3RhdGUudGFyZ2V0ICogMTAwKSwgbWF4PTEwMCkKICAgICAgICAgICAgd2l0aCBSb3coZ2FwPTIsIGFsaWduPSJjZW50ZXIiKToKICAgICAgICAgICAgICAgIFRleHQoZiJ7KHN0YXRlLnJldmVudWUgLyBzdGF0ZS50YXJnZXQpLnBlcmNlbnQoMSl9IG9mIHRhcmdldCIpCiAgICAgICAgICAgICAgICBCYWRnZShmIntzdGF0ZS5ncm93dGgucGVyY2VudCgxKX0gWW9ZIiwgdmFyaWFudD0ic2Vjb25kYXJ5IikK">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Python icon="python"
 from prefab_ui.components import (
@@ -110,6 +111,7 @@ One thing to watch for: `percent` multiplies by 100 before formatting. A value o
 ISO date strings are precise but unreadable. The date and time pipes turn them into human-friendly formats:
 
 <ComponentPreview json={{"view":{"type":"Card","children":[{"type":"CardHeader","children":[{"type":"CardTitle","content":"Team Standup"},{"type":"CardDescription","content":"{{ starts | date:long }}"}]},{"type":"CardContent","children":[{"cssClass":"gap-2 items-center","type":"Row","children":[{"type":"Badge","label":"{{ starts | time }}","variant":"outline"},{"content":"{{ starts | datetime }}","type":"Text"}]}]}]}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgKAogICAgU1RBVEUgYXMgc3RhdGUsCiAgICBCYWRnZSwKICAgIENhcmQsCiAgICBDYXJkQ29udGVudCwKICAgIENhcmREZXNjcmlwdGlvbiwKICAgIENhcmRIZWFkZXIsCiAgICBDYXJkVGl0bGUsCiAgICBSb3csCiAgICBUZXh0LAopCgoKd2l0aCBDYXJkKCk6CiAgICB3aXRoIENhcmRIZWFkZXIoKToKICAgICAgICBDYXJkVGl0bGUoIlRlYW0gU3RhbmR1cCIpCiAgICAgICAgQ2FyZERlc2NyaXB0aW9uKHN0YXRlLnN0YXJ0cy5kYXRlKCJsb25nIikpCiAgICB3aXRoIENhcmRDb250ZW50KCk6CiAgICAgICAgd2l0aCBSb3coZ2FwPTIsIGFsaWduPSJjZW50ZXIiKToKICAgICAgICAgICAgQmFkZ2Uoc3RhdGUuc3RhcnRzLnRpbWUoKSwgdmFyaWFudD0ib3V0bGluZSIpCiAgICAgICAgICAgIFRleHQoc3RhdGUuc3RhcnRzLmRhdGV0aW1lKCkpCg">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Python icon="python"
 from prefab_ui.components import (
@@ -196,6 +198,7 @@ These pipes return civil dates in `YYYY-MM-DD` format. They operate on calendar 
 ## String Formatting
 
 <ComponentPreview json={{"view":{"type":"Card","children":[{"type":"CardHeader","children":[{"type":"CardTitle","content":"{{ name | upper }}"}]},{"type":"CardContent","children":[{"cssClass":"gap-2","type":"Column","children":[{"type":"Badge","label":"{{ name | lower }}","variant":"secondary"},{"content":"{{ bio | truncate:80 }}","type":"Text"}]}]}]}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgKAogICAgU1RBVEUgYXMgc3RhdGUsCiAgICBCYWRnZSwKICAgIENhcmQsCiAgICBDYXJkQ29udGVudCwKICAgIENhcmRIZWFkZXIsCiAgICBDYXJkVGl0bGUsCiAgICBDb2x1bW4sCiAgICBUZXh0LAopCgoKd2l0aCBDYXJkKCk6CiAgICB3aXRoIENhcmRIZWFkZXIoKToKICAgICAgICBDYXJkVGl0bGUoc3RhdGUubmFtZS51cHBlcigpKQogICAgd2l0aCBDYXJkQ29udGVudCgpOgogICAgICAgIHdpdGggQ29sdW1uKGdhcD0yKToKICAgICAgICAgICAgQmFkZ2Uoc3RhdGUubmFtZS5sb3dlcigpLCB2YXJpYW50PSJzZWNvbmRhcnkiKQogICAgICAgICAgICBUZXh0KHN0YXRlLmJpby50cnVuY2F0ZSg4MCkpCg">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Python icon="python"
 from prefab_ui.components import (
@@ -261,6 +264,7 @@ with Card():
 When state contains a list of objects, you often need to summarize it — count the elements, extract a subset, or join names into a string. Array pipes handle this without any server logic:
 
 <ComponentPreview json={{"view":{"cssClass":"gap-2","type":"Column","children":[{"cssClass":"gap-2 items-center","type":"Row","children":[{"content":"{{ todos | rejectattr:done | length }} remaining","type":"Text"},{"type":"Badge","label":"{{ todos | length }} total","variant":"outline"}]},{"content":"First: {{ todos | selectattr:name | first }}","type":"Text"},{"content":"All: {{ todos | selectattr:name | join:', ' }}","type":"Text"}]}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgU1RBVEUgYXMgc3RhdGUsIEJhZGdlLCBDb2x1bW4sIFJvdywgVGV4dAoKCndpdGggQ29sdW1uKGdhcD0yKToKICAgIHdpdGggUm93KGdhcD0yLCBhbGlnbj0iY2VudGVyIik6CiAgICAgICAgVGV4dChmIntzdGF0ZS50b2Rvcy5yZWplY3RhdHRyKCdkb25lJykubGVuZ3RoKCl9IHJlbWFpbmluZyIpCiAgICAgICAgQmFkZ2UoZiJ7c3RhdGUudG9kb3MubGVuZ3RoKCl9IHRvdGFsIiwgdmFyaWFudD0ib3V0bGluZSIpCiAgICBUZXh0KGYiRmlyc3Q6IHtzdGF0ZS50b2Rvcy5zZWxlY3RhdHRyKCduYW1lJykuZmlyc3QoKX0iKQogICAgVGV4dChmIkFsbDoge3N0YXRlLnRvZG9zLnNlbGVjdGF0dHIoJ25hbWUnKS5qb2luKCcsICcpfSIpCg">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Python icon="python"
 from prefab_ui.components import STATE as state, Badge, Column, Row, Text

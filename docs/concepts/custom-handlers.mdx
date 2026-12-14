@@ -21,6 +21,7 @@ Register formatting functions that become available in `{{ }}` expressions. The 
    full picture even though the preview ignores them. */}
 
 <ComponentPreview json={{"view":{"cssClass":"pf-app-root","type":"Div","children":[{"cssClass":"gap-2","type":"Column","children":[{"cssClass":"items-center gap-4","type":"Row","children":[{"name":"rating","value":3.0,"type":"Slider","min":0.0,"max":5.0,"step":0.5,"disabled":false,"size":"default"},{"cssClass":"font-bold","content":"{{ rating | stars }}","type":"Text"}]}]}]},"state":{"rating":3.0}}} playground="ZnJvbSBwcmVmYWJfdWkuYXBwIGltcG9ydCBQcmVmYWJBcHAKZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgQ29sdW1uLCBSb3csIFNsaWRlciwgVGV4dAoKanNfcGlwZXMgPSB7CiAgICAic3RhcnMiOiAiIiIodmFsdWUpID0-IHsKICAgICAgICBjb25zdCBuID0gTnVtYmVyKHZhbHVlKTsKICAgICAgICBjb25zdCBmdWxsID0gTWF0aC5mbG9vcihuKTsKICAgICAgICBjb25zdCBoYWxmID0gbiAlIDEgPj0gMC41ID8gMSA6IDA7CiAgICAgICAgY29uc3QgZW1wdHkgPSA1IC0gZnVsbCAtIGhhbGY7CiAgICAgICAgcmV0dXJuICfimIUnLnJlcGVhdChmdWxsKSArIChoYWxmID8gJ8K9JyA6ICcnKSArICfimIYnLnJlcGVhdChlbXB0eSk7CiAgICB9IiIiLAp9Cgp3aXRoIFByZWZhYkFwcChqc19waXBlcz1qc19waXBlcykgYXMgYXBwOgogICAgd2l0aCBDb2x1bW4oZ2FwPTIpOgogICAgICAgIHdpdGggUm93KGNzc19jbGFzcz0iaXRlbXMtY2VudGVyIGdhcC00Iik6CiAgICAgICAgICAgIFNsaWRlcihuYW1lPSJyYXRpbmciLCB2YWx1ZT0zLCBtaW49MCwgbWF4PTUsIHN0ZXA9MC41KQogICAgICAgICAgICBUZXh0KCJ7eyByYXRpbmcgfCBzdGFycyB9fSIsIGJvbGQ9VHJ1ZSkK">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Python icon="python"
 from prefab_ui.app import PrefabApp
@@ -82,6 +83,7 @@ with PrefabApp(js_pipes=js_pipes) as app:
 The `tempColor` pipe adds contextual emoji based on the value:
 
 <ComponentPreview json={{"view":{"cssClass":"pf-app-root","type":"Div","children":[{"cssClass":"gap-2","type":"Column","children":[{"cssClass":"items-center gap-4","type":"Row","children":[{"name":"temp","value":72.0,"type":"Slider","min":32.0,"max":120.0,"step":1.0,"disabled":false,"size":"default"},{"cssClass":"font-bold","content":"{{ temp | tempColor }}","type":"Text"}]}]}]},"state":{"temp":72.0}}} playground="ZnJvbSBwcmVmYWJfdWkuYXBwIGltcG9ydCBQcmVmYWJBcHAKZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgQ29sdW1uLCBSb3csIFNsaWRlciwgVGV4dAoKanNfcGlwZXMgPSB7CiAgICAidGVtcENvbG9yIjogIiIiKHZhbHVlKSA9PiB7CiAgICAgICAgY29uc3QgZiA9IE51bWJlcih2YWx1ZSk7CiAgICAgICAgaWYgKGYgPj0gMTAwKSByZXR1cm4gZiArICfCsEYg8J-UpSc7CiAgICAgICAgaWYgKGYgPj0gODApIHJldHVybiBmICsgJ8KwRiDimIDvuI8nOwogICAgICAgIGlmIChmID49IDYwKSByZXR1cm4gZiArICfCsEYg8J-MpO-4jyc7CiAgICAgICAgcmV0dXJuIGYgKyAnwrBGIOKdhO-4jyc7CiAgICB9IiIiLAp9Cgp3aXRoIFByZWZhYkFwcChqc19waXBlcz1qc19waXBlcykgYXMgYXBwOgogICAgd2l0aCBDb2x1bW4oZ2FwPTIpOgogICAgICAgIHdpdGggUm93KGNzc19jbGFzcz0iaXRlbXMtY2VudGVyIGdhcC00Iik6CiAgICAgICAgICAgIFNsaWRlcihuYW1lPSJ0ZW1wIiwgdmFsdWU9NzIsIG1pbj0zMiwgbWF4PTEyMCwgc3RlcD0xKQogICAgICAgICAgICBUZXh0KCJ7eyB0ZW1wIHwgdGVtcENvbG9yIH19IiwgYm9sZD1UcnVlKQo">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Python icon="python"
 from prefab_ui.app import PrefabApp
@@ -143,6 +145,7 @@ with PrefabApp(js_pipes=js_pipes) as app:
 The `initials` pipe extracts first letters. Type a name to see it update:
 
 <ComponentPreview json={{"view":{"cssClass":"pf-app-root","type":"Div","children":[{"cssClass":"gap-2","type":"Column","children":[{"name":"full_name","value":"Arthur Dent","type":"Input","inputType":"text","placeholder":"Type a name...","disabled":false,"readOnly":false,"required":false},{"cssClass":"items-center gap-2","type":"Row","children":[{"content":"Initials:","type":"Text"},{"cssClass":"font-bold","content":"{{ full_name | initials }}","type":"Text"}]}]}]},"state":{"full_name":"Arthur Dent"}}} playground="ZnJvbSBwcmVmYWJfdWkuYXBwIGltcG9ydCBQcmVmYWJBcHAKZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgQ29sdW1uLCBJbnB1dCwgUm93LCBUZXh0Cgpqc19waXBlcyA9IHsKICAgICJpbml0aWFscyI6ICIiIih2YWx1ZSkgPT4gewogICAgICAgIHJldHVybiBTdHJpbmcodmFsdWUpLnNwbGl0KCcgJykubWFwKHcgPT4gd1swXSkuam9pbignJykudG9VcHBlckNhc2UoKTsKICAgIH0iIiIsCn0KCndpdGggUHJlZmFiQXBwKGpzX3BpcGVzPWpzX3BpcGVzKSBhcyBhcHA6CiAgICB3aXRoIENvbHVtbihnYXA9Mik6CiAgICAgICAgSW5wdXQobmFtZT0iZnVsbF9uYW1lIiwgdmFsdWU9IkFydGh1ciBEZW50IiwgcGxhY2Vob2xkZXI9IlR5cGUgYSBuYW1lLi4uIikKICAgICAgICB3aXRoIFJvdyhjc3NfY2xhc3M9Iml0ZW1zLWNlbnRlciBnYXAtMiIpOgogICAgICAgICAgICBUZXh0KCJJbml0aWFsczoiKQogICAgICAgICAgICBUZXh0KCJ7eyBmdWxsX25hbWUgfCBpbml0aWFscyB9fSIsIGJvbGQ9VHJ1ZSkK">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Python icon="python"
 from prefab_ui.app import PrefabApp

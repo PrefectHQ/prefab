@@ -13,6 +13,7 @@ Like PieChart and RadialChart, WaterfallChart doesn't use `ChartSeries` — inst
 ## Basic Usage
 
 <ComponentPreview json={{"view":{"type":"WaterfallChart","data":[{"label":"Revenue","value":42000},{"label":"COGS","value":-18000},{"label":"Marketing","value":-6500},{"label":"R&D","value":-8200},{"label":"Other Income","value":3100}],"dataKey":"value","nameKey":"label","height":300,"barRadius":4,"showConnectors":true,"showLegend":true,"showTooltip":true,"animate":true,"showGrid":true,"showYAxis":true,"valueFormat":"auto"}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cy5jaGFydHMgaW1wb3J0IFdhdGVyZmFsbENoYXJ0CgpkYXRhID0gWwogICAgeyJsYWJlbCI6ICJSZXZlbnVlIiwgInZhbHVlIjogNDIwMDB9LAogICAgeyJsYWJlbCI6ICJDT0dTIiwgInZhbHVlIjogLTE4MDAwfSwKICAgIHsibGFiZWwiOiAiTWFya2V0aW5nIiwgInZhbHVlIjogLTY1MDB9LAogICAgeyJsYWJlbCI6ICJSJkQiLCAidmFsdWUiOiAtODIwMH0sCiAgICB7ImxhYmVsIjogIk90aGVyIEluY29tZSIsICJ2YWx1ZSI6IDMxMDB9LApdCgpXYXRlcmZhbGxDaGFydCgKICAgIGRhdGE9ZGF0YSwKICAgIGRhdGFfa2V5PSJ2YWx1ZSIsCiAgICBuYW1lX2tleT0ibGFiZWwiLAopCg">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python icon="python"
 from prefab_ui.components.charts import WaterfallChart
@@ -64,6 +65,7 @@ WaterfallChart(
 Mark a row as a total with `total_key` — a boolean field on each row. Total bars draw from zero instead of stacking on the running total, and they reset the running total for the rows that follow. This is how a waterfall shows a starting balance, a series of changes, and an ending balance in one chart.
 
 <ComponentPreview json={{"view":{"type":"WaterfallChart","data":[{"label":"Starting Cash","value":50000,"total":true},{"label":"Sales","value":32000},{"label":"Payroll","value":-21000},{"label":"Marketing","value":-6500},{"label":"Ending Cash","value":54500,"total":true}],"dataKey":"value","nameKey":"label","totalKey":"total","height":300,"barRadius":4,"showConnectors":true,"showLegend":true,"showTooltip":true,"animate":true,"showGrid":true,"showYAxis":true,"valueFormat":"auto"}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cy5jaGFydHMgaW1wb3J0IFdhdGVyZmFsbENoYXJ0CgpkYXRhID0gWwogICAgeyJsYWJlbCI6ICJTdGFydGluZyBDYXNoIiwgInZhbHVlIjogNTAwMDAsICJ0b3RhbCI6IFRydWV9LAogICAgeyJsYWJlbCI6ICJTYWxlcyIsICJ2YWx1ZSI6IDMyMDAwfSwKICAgIHsibGFiZWwiOiAiUGF5cm9sbCIsICJ2YWx1ZSI6IC0yMTAwMH0sCiAgICB7ImxhYmVsIjogIk1hcmtldGluZyIsICJ2YWx1ZSI6IC02NTAwfSwKICAgIHsibGFiZWwiOiAiRW5kaW5nIENhc2giLCAidmFsdWUiOiA1NDUwMCwgInRvdGFsIjogVHJ1ZX0sCl0KCldhdGVyZmFsbENoYXJ0KAogICAgZGF0YT1kYXRhLAogICAgZGF0YV9rZXk9InZhbHVlIiwKICAgIG5hbWVfa2V5PSJsYWJlbCIsCiAgICB0b3RhbF9rZXk9InRvdGFsIiwKKQo">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python icon="python"
 from prefab_ui.components.charts import WaterfallChart
@@ -117,6 +119,7 @@ WaterfallChart(
 Bridge lines connecting each bar's ending height to the next bar are on by default. Set `show_connectors=False` to drop them for a cleaner, more compact read.
 
 <ComponentPreview json={{"view":{"type":"WaterfallChart","data":[{"label":"Starting Cash","value":50000,"total":true},{"label":"Sales","value":32000},{"label":"Payroll","value":-21000},{"label":"Marketing","value":-6500},{"label":"Ending Cash","value":54500,"total":true}],"dataKey":"value","nameKey":"label","totalKey":"total","height":300,"barRadius":4,"showConnectors":false,"showLegend":true,"showTooltip":true,"animate":true,"showGrid":true,"showYAxis":true,"valueFormat":"auto"}}} playground="V2F0ZXJmYWxsQ2hhcnQoCiAgICBkYXRhPWRhdGEsCiAgICBkYXRhX2tleT0idmFsdWUiLAogICAgbmFtZV9rZXk9ImxhYmVsIiwKICAgIHRvdGFsX2tleT0idG90YWwiLAogICAgc2hvd19jb25uZWN0b3JzPUZhbHNlLAopCg">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python icon="python"
 WaterfallChart(
@@ -161,6 +164,7 @@ WaterfallChart(
 Override the automatic increase/decrease/total colors with `increase_color`, `decrease_color`, and `total_color`. Each accepts any CSS color or theme variable.
 
 <ComponentPreview json={{"view":{"type":"WaterfallChart","data":[{"label":"Starting Cash","value":50000,"total":true},{"label":"Sales","value":32000},{"label":"Payroll","value":-21000},{"label":"Marketing","value":-6500},{"label":"Ending Cash","value":54500,"total":true}],"dataKey":"value","nameKey":"label","totalKey":"total","height":300,"increaseColor":"#0ea5e9","decreaseColor":"#f97316","totalColor":"#64748b","barRadius":4,"showConnectors":true,"showLegend":true,"showTooltip":true,"animate":true,"showGrid":true,"showYAxis":true,"valueFormat":"auto"}}} playground="V2F0ZXJmYWxsQ2hhcnQoCiAgICBkYXRhPWRhdGEsCiAgICBkYXRhX2tleT0idmFsdWUiLAogICAgbmFtZV9rZXk9ImxhYmVsIiwKICAgIHRvdGFsX2tleT0idG90YWwiLAogICAgaW5jcmVhc2VfY29sb3I9IiMwZWE1ZTkiLAogICAgZGVjcmVhc2VfY29sb3I9IiNmOTczMTYiLAogICAgdG90YWxfY29sb3I9IiM2NDc0OGIiLAopCg">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python icon="python"
 WaterfallChart(
@@ -210,6 +214,7 @@ WaterfallChart(
 Use `value_format` to format numeric values on the value axis and in tooltips, same as every other chart. See [Charts](/components/charts#formatting-values) for the full set of pipe strings.
 
 <ComponentPreview json={{"view":{"type":"WaterfallChart","data":[{"label":"Starting Cash","value":50000,"total":true},{"label":"Sales","value":32000},{"label":"Payroll","value":-21000},{"label":"Marketing","value":-6500},{"label":"Ending Cash","value":54500,"total":true}],"dataKey":"value","nameKey":"label","totalKey":"total","height":300,"barRadius":4,"showConnectors":true,"showLegend":true,"showTooltip":true,"animate":true,"showGrid":true,"showYAxis":true,"valueFormat":"currency:0"}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cy5jaGFydHMgaW1wb3J0IFdhdGVyZmFsbENoYXJ0CgpkYXRhID0gWwogICAgeyJsYWJlbCI6ICJTdGFydGluZyBDYXNoIiwgInZhbHVlIjogNTAwMDAsICJ0b3RhbCI6IFRydWV9LAogICAgeyJsYWJlbCI6ICJTYWxlcyIsICJ2YWx1ZSI6IDMyMDAwfSwKICAgIHsibGFiZWwiOiAiUGF5cm9sbCIsICJ2YWx1ZSI6IC0yMTAwMH0sCiAgICB7ImxhYmVsIjogIk1hcmtldGluZyIsICJ2YWx1ZSI6IC02NTAwfSwKICAgIHsibGFiZWwiOiAiRW5kaW5nIENhc2giLCAidmFsdWUiOiA1NDUwMCwgInRvdGFsIjogVHJ1ZX0sCl0KCldhdGVyZmFsbENoYXJ0KAogICAgZGF0YT1kYXRhLAogICAgZGF0YV9rZXk9InZhbHVlIiwKICAgIG5hbWVfa2V5PSJsYWJlbCIsCiAgICB0b3RhbF9rZXk9InRvdGFsIiwKICAgIHZhbHVlX2Zvcm1hdD0iY3VycmVuY3k6MCIsCikK">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python icon="python"
 from prefab_ui.components.charts import WaterfallChart

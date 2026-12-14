@@ -14,6 +14,7 @@ The expression language is intentionally bounded. Prefab UIs are designed to be 
 The `{{ }}` syntax is the protocol-level unit of reactivity. Any string prop on any component can contain `{{ }}` expressions, and the renderer treats each one as a live dependency.
 
 <ComponentPreview json={{"view":{"cssClass":"pf-app-root","type":"Div","children":[{"cssClass":"gap-3 items-center","type":"Row","children":[{"type":"Button","label":"-","variant":"outline","size":"default","disabled":false,"onClick":{"action":"setState","key":"count","value":"{{ count - 1 }}"}},{"type":"Badge","label":"{{ count }}","variant":"{{ count > 0 ? 'success' : 'destructive' }}"},{"type":"Button","label":"+","variant":"outline","size":"default","disabled":false,"onClick":{"action":"setState","key":"count","value":"{{ count + 1 }}"}}]}]},"state":{"count":0}}} playground="ZnJvbSBwcmVmYWJfdWkuYXBwIGltcG9ydCBQcmVmYWJBcHAKZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgQnV0dG9uLCBSb3csIEJhZGdlCmZyb20gcHJlZmFiX3VpLmFjdGlvbnMgaW1wb3J0IFNldFN0YXRlCgoKd2l0aCBQcmVmYWJBcHAoc3RhdGU9eyJjb3VudCI6IDB9KToKICAgIHdpdGggUm93KGdhcD0zLCBhbGlnbj0iY2VudGVyIik6CiAgICAgICAgQnV0dG9uKCItIiwgdmFyaWFudD0ib3V0bGluZSIsIG9uX2NsaWNrPVNldFN0YXRlKCJjb3VudCIsICJ7eyBjb3VudCAtIDEgfX0iKSkKICAgICAgICBCYWRnZSgie3sgY291bnQgfX0iLCB2YXJpYW50PSJ7eyBjb3VudCA-IDAgPyAnc3VjY2VzcycgOiAnZGVzdHJ1Y3RpdmUnIH19IikKICAgICAgICBCdXR0b24oIisiLCB2YXJpYW50PSJvdXRsaW5lIiwgb25fY2xpY2s9U2V0U3RhdGUoImNvdW50IiwgInt7IGNvdW50ICsgMSB9fSIpKQo">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Python icon="python"
 from prefab_ui.app import PrefabApp
@@ -117,6 +118,7 @@ Every interactive component manages a state key through its `name` prop, and tha
 The `.rx` property solves this. It returns `Rx(component.name)`, giving you a reactive reference to that component's state without needing to know or repeat the key name:
 
 <ComponentPreview json={{"view":{"cssClass":"gap-3","type":"Column","children":[{"name":"slider_24","value":50.0,"type":"Slider","min":0.0,"max":100.0,"disabled":false,"size":"default"},{"content":"Volume: {{ slider_24 }}%","type":"Text"},{"type":"Progress","value":"{{ slider_24 }}","variant":"default","size":"default"}]},"state":{"slider_24":50.0}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgQ29sdW1uLCBQcm9ncmVzcywgU2xpZGVyLCBUZXh0Cgp3aXRoIENvbHVtbihnYXA9Myk6CiAgICBzbGlkZXIgPSBTbGlkZXIodmFsdWU9NTAsIG1pbj0wLCBtYXg9MTAwKQogICAgVGV4dChmIlZvbHVtZToge3NsaWRlci5yeH0lIikKICAgIFByb2dyZXNzKHZhbHVlPXNsaWRlci5yeCkK">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Python icon="python"
 from prefab_ui.components import Column, Progress, Slider, Text
@@ -181,6 +183,7 @@ Sometimes you need a component's `.rx` before the component exists — a label a
 Arithmetic expressions can appear anywhere a value is expected: in a `Text` component, in a `SetState` action value, or in a prop like `Progress(value=...)`.
 
 <ComponentPreview json={{"view":{"cssClass":"gap-3","type":"Column","children":[{"cssClass":"gap-2 items-center","type":"Row","children":[{"content":"Quantity:","type":"Text"},{"type":"Button","label":"-","variant":"outline","size":"default","disabled":false,"onClick":{"action":"setState","key":"quantity","value":"{{ quantity - 1 }}"}},{"content":"{{ quantity }}","type":"Text"},{"type":"Button","label":"+","variant":"outline","size":"default","disabled":false,"onClick":{"action":"setState","key":"quantity","value":"{{ quantity + 1 }}"}}]},{"content":"Total: {{ price * quantity | currency }}","type":"Text"}]}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgU1RBVEUgYXMgc3RhdGUsIEJ1dHRvbiwgQ29sdW1uLCBSb3csIFRleHQKZnJvbSBwcmVmYWJfdWkuYWN0aW9ucyBpbXBvcnQgU2V0U3RhdGUKCgp3aXRoIENvbHVtbihnYXA9Myk6CiAgICB3aXRoIFJvdyhnYXA9MiwgYWxpZ249ImNlbnRlciIpOgogICAgICAgIFRleHQoIlF1YW50aXR5OiIpCiAgICAgICAgQnV0dG9uKCItIiwgdmFyaWFudD0ib3V0bGluZSIsIG9uX2NsaWNrPVNldFN0YXRlKCJxdWFudGl0eSIsIHN0YXRlLnF1YW50aXR5IC0gMSkpCiAgICAgICAgVGV4dChzdGF0ZS5xdWFudGl0eSkKICAgICAgICBCdXR0b24oIisiLCB2YXJpYW50PSJvdXRsaW5lIiwgb25fY2xpY2s9U2V0U3RhdGUoInF1YW50aXR5Iiwgc3RhdGUucXVhbnRpdHkgKyAxKSkKICAgIFRleHQoZiJUb3RhbDogeyhzdGF0ZS5wcmljZSAqIHN0YXRlLnF1YW50aXR5KS5jdXJyZW5jeSgpfSIpCg">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Python icon="python"
 from prefab_ui.components import STATE as state, Button, Column, Row, Text
@@ -311,6 +314,7 @@ This is a Python quirk. The `{{ }}` protocol expressions use standard precedence
 `.then(if_true, if_false)` chooses between two values based on a boolean expression. It compiles to the ternary operator `? :` in the protocol:
 
 <ComponentPreview json={{"view":{"cssClass":"gap-2","type":"Column","children":[{"cssClass":"gap-3 items-center","type":"Row","children":[{"name":"active","value":false,"type":"Switch","size":"default","disabled":false,"required":false},{"content":"{{ active ? 'Online' : 'Offline' }}","type":"Text"}]}]},"state":{"active":false}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgU1RBVEUgYXMgc3RhdGUsIENvbHVtbiwgUm93LCBTd2l0Y2gsIFRleHQKCgp3aXRoIENvbHVtbihnYXA9Mik6CiAgICB3aXRoIFJvdyhnYXA9MywgYWxpZ249ImNlbnRlciIpOgogICAgICAgIFN3aXRjaChuYW1lPSJhY3RpdmUiKQogICAgICAgIFRleHQoc3RhdGUuYWN0aXZlLnRoZW4oIk9ubGluZSIsICJPZmZsaW5lIikpCg">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Python icon="python"
 from prefab_ui.components import STATE as state, Column, Row, Switch, Text
@@ -361,6 +365,7 @@ Pipes process values left to right. In `{{ todos | rejectattr:done | length }}`,
 ### Number Formatting
 
 <ComponentPreview json={{"view":{"type":"Card","children":[{"type":"CardHeader","children":[{"type":"CardTitle","content":"Q4 Revenue"},{"type":"CardDescription","content":"{{ revenue | currency }}"}]},{"type":"CardContent","children":[{"cssClass":"gap-2","type":"Column","children":[{"type":"Progress","value":"{{ revenue / target * 100 }}","max":100.0,"variant":"default","size":"default"},{"cssClass":"gap-2 items-center","type":"Row","children":[{"content":"{{ revenue / target | percent:1 }} of target","type":"Text"},{"type":"Badge","label":"{{ growth | percent:1 }} YoY","variant":"secondary"}]}]}]}]}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgKAogICAgU1RBVEUgYXMgc3RhdGUsIEJhZGdlLCBDYXJkLCBDYXJkQ29udGVudCwgQ2FyZERlc2NyaXB0aW9uLAogICAgQ2FyZEhlYWRlciwgQ2FyZFRpdGxlLCBDb2x1bW4sIFByb2dyZXNzLCBSb3csIFRleHQsCikKCgp3aXRoIENhcmQoKToKICAgIHdpdGggQ2FyZEhlYWRlcigpOgogICAgICAgIENhcmRUaXRsZSgiUTQgUmV2ZW51ZSIpCiAgICAgICAgQ2FyZERlc2NyaXB0aW9uKHN0YXRlLnJldmVudWUuY3VycmVuY3koKSkKICAgIHdpdGggQ2FyZENvbnRlbnQoKToKICAgICAgICB3aXRoIENvbHVtbihnYXA9Mik6CiAgICAgICAgICAgIFByb2dyZXNzKHZhbHVlPShzdGF0ZS5yZXZlbnVlIC8gc3RhdGUudGFyZ2V0ICogMTAwKSwgbWF4PTEwMCkKICAgICAgICAgICAgd2l0aCBSb3coZ2FwPTIsIGFsaWduPSJjZW50ZXIiKToKICAgICAgICAgICAgICAgIFRleHQoZiJ7KHN0YXRlLnJldmVudWUgLyBzdGF0ZS50YXJnZXQpLnBlcmNlbnQoMSl9IG9mIHRhcmdldCIpCiAgICAgICAgICAgICAgICBCYWRnZShmIntzdGF0ZS5ncm93dGgucGVyY2VudCgxKX0gWW9ZIiwgdmFyaWFudD0ic2Vjb25kYXJ5IikK">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Python icon="python"
 from prefab_ui.components import (
@@ -458,6 +463,7 @@ The locale applies to `number`, `compact`, `currency`, `date`, `time`, and `date
 ### Date and Time
 
 <ComponentPreview json={{"view":{"type":"Card","children":[{"type":"CardHeader","children":[{"type":"CardTitle","content":"Team Standup"},{"type":"CardDescription","content":"{{ starts | date:long }}"}]},{"type":"CardContent","children":[{"cssClass":"gap-2 items-center","type":"Row","children":[{"type":"Badge","label":"{{ starts | time }}","variant":"outline"},{"content":"{{ starts | datetime }}","type":"Text"}]}]}]}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgKAogICAgU1RBVEUgYXMgc3RhdGUsIEJhZGdlLCBDYXJkLCBDYXJkQ29udGVudCwgQ2FyZERlc2NyaXB0aW9uLAogICAgQ2FyZEhlYWRlciwgQ2FyZFRpdGxlLCBSb3csIFRleHQsCikKCgp3aXRoIENhcmQoKToKICAgIHdpdGggQ2FyZEhlYWRlcigpOgogICAgICAgIENhcmRUaXRsZSgiVGVhbSBTdGFuZHVwIikKICAgICAgICBDYXJkRGVzY3JpcHRpb24oc3RhdGUuc3RhcnRzLmRhdGUoImxvbmciKSkKICAgIHdpdGggQ2FyZENvbnRlbnQoKToKICAgICAgICB3aXRoIFJvdyhnYXA9MiwgYWxpZ249ImNlbnRlciIpOgogICAgICAgICAgICBCYWRnZShzdGF0ZS5zdGFydHMudGltZSgpLCB2YXJpYW50PSJvdXRsaW5lIikKICAgICAgICAgICAgVGV4dChzdGF0ZS5zdGFydHMuZGF0ZXRpbWUoKSkK">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Python icon="python"
 from prefab_ui.components import (
@@ -520,6 +526,7 @@ Input must be an ISO date string. The `time` pipe also accepts time-only strings
 ### String Formatting
 
 <ComponentPreview json={{"view":{"type":"Card","children":[{"type":"CardHeader","children":[{"type":"CardTitle","content":"{{ name | upper }}"}]},{"type":"CardContent","children":[{"cssClass":"gap-2","type":"Column","children":[{"type":"Badge","label":"{{ name | lower }}","variant":"secondary"},{"content":"{{ bio | truncate:80 }}","type":"Text"}]}]}]}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgKAogICAgU1RBVEUgYXMgc3RhdGUsIEJhZGdlLCBDYXJkLCBDYXJkQ29udGVudCwgQ2FyZEhlYWRlciwgQ2FyZFRpdGxlLCBDb2x1bW4sIFRleHQsCikKCgp3aXRoIENhcmQoKToKICAgIHdpdGggQ2FyZEhlYWRlcigpOgogICAgICAgIENhcmRUaXRsZShzdGF0ZS5uYW1lLnVwcGVyKCkpCiAgICB3aXRoIENhcmRDb250ZW50KCk6CiAgICAgICAgd2l0aCBDb2x1bW4oZ2FwPTIpOgogICAgICAgICAgICBCYWRnZShzdGF0ZS5uYW1lLmxvd2VyKCksIHZhcmlhbnQ9InNlY29uZGFyeSIpCiAgICAgICAgICAgIFRleHQoc3RhdGUuYmlvLnRydW5jYXRlKDgwKSkK">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Python icon="python"
 from prefab_ui.components import (
@@ -580,6 +587,7 @@ Array pipes filter and summarize lists stored in state. Given a list of todo ite
 `selectattr("done")` keeps only items where `done` is truthy. `rejectattr("done")` keeps items where it's falsy. Chain `.length()` to count the filtered results. These pipes work together to turn a raw array into meaningful summary numbers.
 
 <ComponentPreview json={{"view":{"cssClass":"gap-2","type":"Column","children":[{"content":"Total items: {{ todos | length }}","type":"Text"},{"content":"Done: {{ todos | selectattr:done | length }}","type":"Text"},{"content":"Remaining: {{ todos | rejectattr:done | length }}","type":"Text"}]}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgU1RBVEUgYXMgc3RhdGUsIEJhZGdlLCBDb2x1bW4sIFJvdywgVGV4dAoKCndpdGggQ29sdW1uKGdhcD0yKToKICAgIFRleHQoZiJUb3RhbCBpdGVtczoge3N0YXRlLnRvZG9zLmxlbmd0aCgpfSIpCiAgICBUZXh0KGYiRG9uZToge3N0YXRlLnRvZG9zLnNlbGVjdGF0dHIoJ2RvbmUnKS5sZW5ndGgoKX0iKQogICAgVGV4dChmIlJlbWFpbmluZzoge3N0YXRlLnRvZG9zLnJlamVjdGF0dHIoJ2RvbmUnKS5sZW5ndGgoKX0iKQo">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Python icon="python"
 from prefab_ui.components import STATE as state, Badge, Column, Row, Text
@@ -645,6 +653,7 @@ Unknown pipe names pass the value through unchanged; no error, just unformatted 
 The `let` prop on any container introduces scoped bindings visible to its children only:
 
 <ComponentPreview json={{"view":{"cssClass":"gap-2","let":{"greeting":"Don't Panic","name":"Arthur"},"type":"Column","children":[{"content":"{{ greeting }}, {{ name }}","type":"Text"},{"let":{"name":"Ford"},"type":"Column","children":[{"content":"{{ greeting }}, {{ name }}","type":"Text"}]}]}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgQ29sdW1uLCBUZXh0Cgp3aXRoIENvbHVtbihnYXA9MiwgbGV0PXsiZ3JlZXRpbmciOiAiRG9uJ3QgUGFuaWMiLCAibmFtZSI6ICJBcnRodXIifSk6CiAgICBUZXh0KCJ7eyBncmVldGluZyB9fSwge3sgbmFtZSB9fSIpCiAgICB3aXRoIENvbHVtbihsZXQ9eyJuYW1lIjogIkZvcmQifSk6CiAgICAgICAgVGV4dCgie3sgZ3JlZXRpbmcgfX0sIHt7IG5hbWUgfX0iKQo">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Python icon="python"
 from prefab_ui.components import Column, Text
