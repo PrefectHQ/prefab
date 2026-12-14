@@ -319,3 +319,39 @@ test("keeps calendars usable when a reactive selection is invalid", async ({
   await expect(page.getByRole("grid", { name: "Calendar" })).toBeVisible();
   await expect(page.locator('[aria-selected="true"]')).toHaveCount(0);
 });
+
+test("named date defaults are available before the first selection", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date("2032-02-01T12:00:00Z"));
+  await renderApp(
+    page,
+    {
+      type: "Column",
+      children: [
+        { type: "DatePicker", name: "due", value: "{{ $today | addDays:7 }}" },
+        { type: "Calendar", name: "start", value: "{{ $today }}" },
+        { type: "DatePicker", name: "saved", value: "{{ $today }}" },
+        {
+          type: "Button",
+          label: "Submit dates",
+          onClick: {
+            action: "setState",
+            key: "submitted",
+            value: "{{ start }} to {{ due }} saved {{ saved }}",
+          },
+        },
+        { type: "Text", content: "Dates: {{ submitted }}" },
+      ],
+    },
+    { saved: "2032-02-14" },
+  );
+  await page.getByRole("button", { name: "Submit dates" }).click();
+  const today = await page.evaluate(() => new Date().getDate());
+  const day = (n: number) => String(n).padStart(2, "0");
+  await expect(
+    page.getByText(
+      `Dates: 2032-02-${day(today)} to 2032-02-${day(today + 7)} saved 2032-02-14`,
+    ),
+  ).toBeVisible();
+});
