@@ -33,7 +33,11 @@ quantity > 0                          # {{ quantity > 0 }}
 ```
 
 Pipe methods: `.currency()`, `.percent()`, `.compact()`, `.date()`,
-`.upper()`, `.lower()`, `.truncate(N)`, `.length()`, `.join(sep)`.
+`.upper()`, `.lower()`, `.truncate(N)`, `.length()`, `.join(sep)`,
+and `.pluralize("mouse", "mice")`. Call custom pipes with
+`Rx("value").pipe("wrap", "[", "]")`. Template pipe arguments use one colon
+per literal, as in `{{ count | pluralize:'mouse':'mice' }}`. Parenthesize a
+multi-argument pipe in the true branch of a template ternary.
 
 Set `PrefabApp(locale="es-CL")` to format reactive numbers, compact values, currency, dates, and times for that locale. For example, `(price * quantity).currency("CLP")` formats a total in Chilean pesos. The default is `en-US`.
 

@@ -76,6 +76,45 @@ describe("pluralize pipe", () => {
   });
 });
 
+describe("multi-argument pipes", () => {
+  it.each([
+    [0, "mice"],
+    [1, "mouse"],
+    [2, "mice"],
+  ])("handles an explicit plural for count %i", (count, expected) => {
+    expect(evaluate("count | pluralize:'mouse':'mice'", { count })).toBe(
+      expected,
+    );
+  });
+
+  it("keeps empty explicit forms and chains other pipes", () => {
+    expect(evaluate("n | pluralize:mouse:''", { n: 2 })).toBe("");
+    expect(evaluate("n | pluralize:mouse:mice | upper", { n: 2 })).toBe("MICE");
+  });
+
+  it("keeps the colon after a single argument as the ternary separator", () => {
+    const expr = "show ? n | pluralize:mouse : 'hidden'";
+    expect(evaluate(expr, { show: true, n: 2 })).toBe("mouses");
+    expect(evaluate(expr, { show: false, n: 2 })).toBe("hidden");
+  });
+
+  it("accepts multiple arguments in parenthesized true branches and in false branches", () => {
+    const left = "show ? (n | pluralize:mouse:mice) : 'hidden'";
+    const right = "show ? 'hidden' : n | pluralize:mouse:mice";
+    expect(evaluate(left, { show: true, n: 2 })).toBe("mice");
+    expect(evaluate(right, { show: false, n: 2 })).toBe("mice");
+  });
+
+  it("applies a pipe to a grouped conditional and keeps locale-specific formatting", () => {
+    expect(evaluate("(ok ? 2 : 1) | pluralize:mouse:mice", { ok: true })).toBe(
+      "mice",
+    );
+    expect(evaluate("value | number:2", { value: 1234.5 }, "de-DE")).toBe(
+      "1.234,50",
+    );
+  });
+});
+
 describe("round pipe", () => {
   it("default (0 decimals)", () => {
     expect(evaluate("val | round", { val: 3.7 })).toBe(4);

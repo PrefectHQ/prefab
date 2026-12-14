@@ -30,6 +30,7 @@ quantity > 0                  # {{ quantity > 0 }}
 
 from __future__ import annotations
 
+import json
 import math
 import re
 from collections.abc import Callable, Generator
@@ -123,7 +124,7 @@ class _Ternary(NamedTuple):
 class _Pipe(NamedTuple):
     expr: Rx
     name: str
-    arg: object  # None if no arg
+    args: tuple[object, ...]
 
 
 class _DotPath(NamedTuple):
@@ -247,9 +248,10 @@ def _resolve(raw: str | Callable[[], Rx] | _Node) -> str:
 
     if isinstance(raw, _Pipe):
         inner_key = raw.expr.key
-        if raw.arg is not None:
-            return f"{inner_key} | {raw.name}:{_format_pipe_arg(raw.arg)}"
-        return f"{inner_key} | {raw.name}"
+        if raw.expr.prec == _PREC_TERNARY:
+            inner_key = f"({inner_key})"
+        args = "".join(f":{_format_pipe_arg(arg)}" for arg in raw.args)
+        return f"{inner_key} | {raw.name}{args}"
 
     if isinstance(raw, _DotPath):
         return f"{raw.expr.key}.{raw.attr}"
@@ -288,19 +290,26 @@ _OP_PREC: dict[str, int] = {
 
 
 def _format_pipe_arg(value: object) -> str:
-    """Format a pipe argument (after the colon).
-
-    Unlike expression tokens, pipe args are bare tokens — strings are
-    NOT quoted unless they contain spaces (then use single quotes).
-    """
+    """Format a literal pipe argument, preserving bare identifiers."""
+    if value is None:
+        return "null"
     if isinstance(value, bool):
         return "true" if value else "false"
     if isinstance(value, (int, float)):
         return str(value)
-    s = str(value)
-    if " " in s:
-        return f"'{s}'"
-    return s
+    text = str(value)
+    if re.fullmatch(r"[a-zA-Z_$][a-zA-Z0-9_.$]*", text) and text not in {
+        "true",
+        "false",
+        "null",
+        "and",
+        "or",
+        "not",
+    }:
+        return text
+    if "'" in text:
+        return json.dumps(text, ensure_ascii=False)
+    return f"'{text}'"
 
 
 # ── Rx ────────────────────────────────────────────────────────────────
@@ -498,7 +507,12 @@ class Rx:
 
     def _pipe(self, name: str, arg: object = None) -> Rx:
         """Apply a pipe: `key | name` or `key | name:arg`."""
-        return Rx(_Pipe(self, name, arg), _PREC_PIPE)
+        args = () if arg is None else (arg,)
+        return Rx(_Pipe(self, name, args), _PREC_PIPE)
+
+    def pipe(self, name: str, *args: str | int | float | bool | None) -> Rx:
+        """Apply a named pipe, with literal arguments separated by colons."""
+        return Rx(_Pipe(self, name, args), _PREC_PIPE)
 
     # Number pipes
     def currency(self, code: str | None = None) -> Rx:
@@ -539,8 +553,11 @@ class Rx:
     def truncate(self, max_length: int) -> Rx:
         return self._pipe("truncate", max_length)
 
-    def pluralize(self, word: str | None = None) -> Rx:
-        return self._pipe("pluralize", word)
+    def pluralize(self, word: str | None = None, plural: str | None = None) -> Rx:
+        """Choose a singular or plural label for this count."""
+        if plural is None:
+            return self._pipe("pluralize", word)
+        return self.pipe("pluralize", word, plural)
 
     # Array pipes
     def length(self) -> Rx:
