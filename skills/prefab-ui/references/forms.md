@@ -94,6 +94,10 @@ Wrap the control and its `FieldError` messages in a `Field(invalid=...)`. The er
 
 To move focus after an error, give the control an explicit `id` and chain `Focus("reason")` from `prefab_ui.actions` after the action that reveals the error.
 
+## Local dates and times
+
+`Input(input_type="date")`, `"time"`, and `"datetime-local"` use the native browser controls and store strings without timezone offsets. For a themed calendar, use `DatePicker`. To combine it with a native time input named `time`, use `{{ (day | localDate) + 'T' + time }}`, where the picker's name is `day`. The pipe yields the browser's calendar day and preserves an initial `YYYY-MM-DD` value.
+
 ## Manual Forms
 
 For full control, compose Field, Input, Select, etc. directly:

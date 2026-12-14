@@ -77,7 +77,6 @@ _WIN2K_CSS = """\
 /* Cards read as raised panels. The ring utility would draw a rounded halo
    over the bevel, so drop it. */
 .pf-card {
-  background: #d4d0c8;
   box-shadow: var(--w2k-raised);
   --tw-ring-shadow: 0 0 #0000;
   padding: 3px;

@@ -304,7 +304,8 @@ class ScatterChart(Component):
     """Scatter (or bubble) chart plotting points from shared data.
 
     Each series references the same dataset and plots (x_axis, y_axis) pairs.
-    Optionally set `z_axis` to size dots proportionally (bubble chart).
+    Set `--pf-scatter-point-radius` in CSS to resize fixed-size dots.
+    Set `z_axis` to size dots by data in a bubble chart.
 
     Args:
         data: Row data or reactive interpolation reference.

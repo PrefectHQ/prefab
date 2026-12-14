@@ -71,6 +71,20 @@ describe("custom-handlers", () => {
       expect(evaluate("val | suffix:px", { val: 42 })).toBe("42px");
     });
 
+    it("passes literal arguments in order without changing zero-argument calls", () => {
+      _resetHandlers({ pipes: { capture: (...args) => args } });
+
+      expect(evaluate("val | capture", { val: 42 }, "de-DE")).toEqual([
+        42,
+        undefined,
+      ]);
+      expect(
+        evaluate(`val | capture:word:':|':"it's fine":null:true:-2:1e-3`, {
+          val: 42,
+        }),
+      ).toEqual([42, "word", ":|", "it's fine", null, true, -2, 0.001]);
+    });
+
     it("chains custom and built-in pipes", () => {
       expect(evaluate("val | double | number", { val: 1234 })).toBe("2,468");
     });

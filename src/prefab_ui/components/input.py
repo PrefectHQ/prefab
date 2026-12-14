@@ -45,6 +45,8 @@ InputType = Literal[
 class Input(StatefulMixin, Component):
     """Text input field component.
 
+    The date, time, and datetime-local types use native browser controls.
+
     Args:
         input_type: Input type (text, email, password, etc.)
         placeholder: Placeholder text

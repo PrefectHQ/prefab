@@ -2,7 +2,7 @@
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { PrefabBarChart, PrefabLineChart } from "./charts";
+import { PrefabBarChart, PrefabLineChart, PrefabScatterChart } from "./charts";
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
@@ -233,6 +233,54 @@ describe("Chart axis titles", () => {
         expect(
           container.querySelector(".recharts-legend-wrapper .pt-3"),
         ).toBeTruthy();
+      },
+    );
+  });
+});
+
+describe("Scatter point shapes", () => {
+  const props = {
+    type: "ScatterChart" as const,
+    data: [
+      { x: 1, y: 2, size: 10 },
+      { x: 3, y: 4, size: 30 },
+    ],
+    series: [{ dataKey: "points" }],
+    xAxis: "x",
+    yAxis: "y",
+    animate: false,
+  };
+
+  it("renders fixed-size points as native circles with item IDs", async () => {
+    await withChart(
+      React.createElement(PrefabScatterChart, props),
+      (container) => {
+        const points = [
+          ...container.querySelectorAll("circle.pf-scatter-point"),
+        ];
+        expect(points).toHaveLength(2);
+        for (const point of points) {
+          expect(Number(point.getAttribute("r"))).toBeCloseTo(4.51);
+          expect(point.getAttribute("data-recharts-item-id")).toBeTruthy();
+          expect(point.getAttribute("fill")).toBe("var(--color-points)");
+        }
+        expect(points[0].getAttribute("transform")).not.toBe(
+          points[1].getAttribute("transform"),
+        );
+      },
+    );
+  });
+
+  it("retains data-driven sizes when zAxis is supplied", async () => {
+    await withChart(
+      React.createElement(PrefabScatterChart, { ...props, zAxis: "size" }),
+      (container) => {
+        const points = [...container.querySelectorAll("path.recharts-symbols")];
+        expect(points).toHaveLength(2);
+        expect(points[0].getAttribute("d")).not.toBe(
+          points[1].getAttribute("d"),
+        );
+        expect(container.querySelector("circle.pf-scatter-point")).toBeNull();
       },
     );
   });

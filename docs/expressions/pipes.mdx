@@ -175,8 +175,25 @@ with Card():
 | `date` | `long` | `January 15, 2025` |
 | `time` | | `2:30 PM` |
 | `datetime` | | `Jan 15, 2025, 2:30 PM` |
+| `localDate` | | `2025-01-15` |
 
 Pass an ISO date string as the input value. The `time` pipe also accepts time-only strings like `"14:30"`.
+
+### Local calendar dates
+
+`{{ value | localDate }}` returns `YYYY-MM-DD`. It preserves a date-only string and reads an ISO timestamp in the browser’s timezone. An empty or invalid value yields an empty string. Use it to [combine a DatePicker selection with a native time input](/components/date-picker#collect-a-local-date-and-time).
+
+### Calendar date arithmetic
+
+These pipes return civil dates in `YYYY-MM-DD` format. They operate on calendar days, including across daylight-saving changes. An ISO timestamp is first read as a date in the browser’s timezone. An empty or invalid input yields an empty string.
+
+| Pipe | Argument | Python |
+|------|----------|--------|
+| `addDays` | Signed integer | `TODAY.add_days(7)` |
+| `addMonths` | Signed integer | `TODAY.add_months(-1)` |
+| `startOfMonth` | | `TODAY.start_of_month()` |
+
+`addMonths` uses the last day of the destination month when that month is shorter. For example, `{{ '2032-01-31' | addMonths:1 }}` returns `2032-02-29`. Pass a civil date through `date` for display without shifting the calendar day.
 
 ## String Formatting
 
@@ -238,7 +255,7 @@ with Card():
 | `upper` | | Uppercase the string |
 | `lower` | | Lowercase the string |
 | `truncate` | max length | Clamp to N characters, append `...` if truncated |
-| `pluralize` | singular word (default `item`) | Returns the word as-is for count 1, appends `s` otherwise |
+| `pluralize` | singular word (default `item`), optional plural | Uses the singular for count 1. Otherwise uses the supplied plural or adds `s`. |
 
 `pluralize` pairs well with `length` for labeling dynamic counts: `Rx("items").length().pluralize("item")` produces `{{ items | length | pluralize:'item' }}`, which renders as "1 item" or "3 items" depending on the array size.
 
@@ -308,9 +325,18 @@ Each method call returns a new `Rx` object, so you can keep building. The chain 
 
 ## Pipe Arguments
 
-Some pipes take an argument that modifies their behavior. In the protocol, the argument follows a colon: `{{ score | percent:1 }}`. In Python, it's a method parameter: `.percent(1)`.
+A colon introduces each pipe argument. Use `{{ score | percent:1 }}` for one
+argument or `{{ count | pluralize:'mouse':'mice' }}` for two. In Python, pass the
+arguments to the corresponding method, such as `.percent(1)` or
+`.pluralize("mouse", "mice")`.
 
-The argument is always a simple token — a number, a string, or an identifier. It cannot be a sub-expression.
+Arguments are literal strings, numbers, booleans, or `null`. Bare identifiers
+are strings. Quote strings that contain spaces or colons. Use `Rx.pipe(name,
+*args)` to call a [custom pipe](/concepts/custom-handlers#custom-pipes).
+
+Group a multi-argument pipe in the true branch of a ternary so the ternary
+separator stays outside the pipe, as in
+`{{ show ? (count | pluralize:'mouse':'mice') : 'hidden' }}`.
 
 | Python | Protocol | Effect |
 |--------|----------|--------|

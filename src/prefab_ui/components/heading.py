@@ -12,6 +12,8 @@ from prefab_ui.components.typography import _text_init, _TextComponent
 class Heading(_TextComponent):
     """Section heading (h1-h4).
 
+    Headings use `--pf-display-font` when the theme sets it.
+
     Renders as an HTML heading element. Level 1 is the largest (page
     title), level 4 is the smallest.
 

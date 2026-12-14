@@ -467,7 +467,7 @@
   {
     "title": "Python icon=\"python\"",
     "category": "Components",
-    "code": "import datetime\nfrom prefab_ui.components import Calendar\n\nCalendar(value=datetime.date(2026, 7, 4))"
+    "code": "from prefab_ui.components import Calendar\nfrom prefab_ui.rx import TODAY\n\nCalendar(value=TODAY)"
   },
   {
     "title": "Python icon=\"python\"",
@@ -498,6 +498,11 @@
     "title": "Python icon=\"python\"",
     "category": "Components",
     "code": "from prefab_ui.components import (\n    Card,\n    H3,\n    P,\n)\n\nwith Card(css_class=\"p-6\"):\n    H3(\"Quick Stats\")\n    P(\"42 active connections, 3 pending requests.\")"
+  },
+  {
+    "title": "Card Variants icon=\"python\"",
+    "category": "Components",
+    "code": "from prefab_ui.components import Card, CardHeader, CardTitle, Grid\n\nwith Grid(min_column_width=\"12rem\", gap=4):\n    for variant, title in [\n        (\"default\", \"Active\"),\n        (\"outline\", \"Scheduled\"),\n        (\"muted\", \"Archived\"),\n        (\"destructive\", \"Needs attention\"),\n    ]:\n        with Card(variant=variant):\n            with CardHeader():\n                CardTitle(title)"
   },
   {
     "title": "Python icon=\"python\"",
@@ -868,6 +873,16 @@
     "title": "Python icon=\"python\"",
     "category": "Components",
     "code": "from prefab_ui.components import (\n    Button,\n    Card,\n    CardContent,\n    CardFooter,\n    CardHeader,\n    CardTitle,\n    Column,\n    DatePicker,\n    Input,\n    Label,\n)\n\nwith Card():\n    with CardHeader():\n        CardTitle(\"New Event\")\n    with CardContent():\n        with Column(gap=3):\n            Label(\"Event Name\")\n            Input(placeholder=\"Team standup\")\n            Label(\"Date\")\n            DatePicker(placeholder=\"Pick a date\")\n    with CardFooter():\n        Button(\"Create Event\")"
+  },
+  {
+    "title": "Date Picker",
+    "category": "Components",
+    "code": "from prefab_ui.components import DatePicker\nfrom prefab_ui.rx import TODAY\n\nDatePicker(value=TODAY.add_days(7), name=\"delivery_day\")"
+  },
+  {
+    "title": "Date Picker",
+    "category": "Components",
+    "code": "from prefab_ui import PrefabApp\nfrom prefab_ui.actions import Fetch\nfrom prefab_ui.components import Button, DatePicker, Field, Form, Input, Label\nfrom prefab_ui.rx import Rx\n\nwith PrefabApp(state={\"day\": \"2031-05-15\", \"time\": \"08:15\"}) as app:\n    with Form(\n        on_submit=Fetch.post(\n            \"/appointments\",\n            body={\"starts_at\": \"{{ (day | localDate) + 'T' + time }}\"},\n        )\n    ):\n        with Field():\n            Label(\"Appointment date\", for_id=\"appointment-day\")\n            DatePicker(id=\"appointment-day\", name=\"day\")\n        with Field():\n            Label(\"Appointment time\", for_id=\"appointment-time\")\n            Input(id=\"appointment-time\", name=\"time\", input_type=\"time\", required=True)\n        Button(\"Book\", button_type=\"submit\", disabled=Rx(\"!(day | localDate) || !time\"))"
   },
   {
     "title": "Define Use",
@@ -1247,7 +1262,7 @@
   {
     "title": "Python icon=\"python\"",
     "category": "Components",
-    "code": "from prefab_ui.components import (\n    Column,\n    Input,\n    Label,\n    Row,\n)\n\nwith Row(gap=4):\n    with Column(gap=2, css_class=\"flex-1\"):\n        Label(\"Date\")\n        Input(input_type=\"date\", name=\"date\")\n    with Column(gap=2, css_class=\"flex-1\"):\n        Label(\"Time\")\n        Input(input_type=\"time\", name=\"time\")\n    with Column(gap=2, css_class=\"flex-1\"):\n        Label(\"Date & Time\")\n        Input(input_type=\"datetime-local\", name=\"datetime\")"
+    "code": "from prefab_ui.components import (\n    Column,\n    Input,\n    Label,\n    Row,\n)\n\nwith Row(gap=4):\n    with Column(gap=2, css_class=\"flex-1\"):\n        Label(\"Date\", for_id=\"native-date\")\n        Input(id=\"native-date\", input_type=\"date\", name=\"date\")\n    with Column(gap=2, css_class=\"flex-1\"):\n        Label(\"Time\", for_id=\"native-time\")\n        Input(id=\"native-time\", input_type=\"time\", name=\"time\")\n    with Column(gap=2, css_class=\"flex-1\"):\n        Label(\"Date & Time\", for_id=\"native-datetime\")\n        Input(id=\"native-datetime\", input_type=\"datetime-local\", name=\"datetime\")"
   },
   {
     "title": "Python icon=\"python\"",
@@ -2025,6 +2040,16 @@
     "code": "from prefab_ui.components import Badge, Row, Tooltip\n\nwith Row(gap=4):\n    with Tooltip(\"Deployed 2h ago\", delay=0):\n        Badge(\"In Orbit\")\n    with Tooltip(\"64% — ETA 12 min\", delay=0):\n        Badge(\"Deploying\", variant=\"secondary\")\n    with Tooltip(\"Position 3 of 8\", delay=0):\n        Badge(\"Queued\", variant=\"outline\")"
   },
   {
+    "title": "icon=\"python\"",
+    "category": "Components",
+    "code": "from prefab_ui.components import Column, Text, Tree, TreeNode\n\nwith Column(gap=2):\n    team = Tree(\n        aria_label=\"Teams\",\n        nodes=[\n            TreeNode(id=\"eng\", label=\"Engineering\", selectable=False),\n            TreeNode(id=\"platform\", label=\"Platform\", parent_id=\"eng\"),\n            TreeNode(id=\"apps\", label=\"Applications\", parent_id=\"eng\"),\n            TreeNode(id=\"sales\", label=\"Sales\", selectable=False),\n            TreeNode(id=\"east\", label=\"East\", parent_id=\"sales\"),\n            TreeNode(id=\"west\", label=\"West\", parent_id=\"sales\"),\n        ],\n        value=\"apps\",\n        default_expanded=[\"eng\"],\n    )\n    Text(f\"Selected team: {team.rx}\")"
+  },
+  {
+    "title": "Tree",
+    "category": "Components",
+    "code": "from prefab_ui.actions import CallTool, SetState\nfrom prefab_ui.components import Tree\nfrom prefab_ui.rx import RESULT, STATE\n\nTree(\n    name=\"category\",\n    aria_label=\"Categories\",\n    nodes=STATE.categories,\n    on_mount=CallTool(\"list_categories\", on_success=SetState(\"categories\", RESULT)),\n    on_change=CallTool(\"show_category\", arguments={\"id\": \"{{ $event }}\"}),\n)"
+  },
+  {
     "title": "Python icon=\"python\"",
     "category": "Components",
     "code": "from prefab_ui.components import H1, Lead, P, Muted, Column\n\nwith Column(gap=4):\n    H1(\"Dashboard\")\n    Lead(\"Monitor your application metrics and performance.\")\n    P(\"Everything you need to manage your MCP server, organized in one place.\")\n    Muted(\"Last updated 5 minutes ago\")"
@@ -2478,6 +2503,11 @@
     "title": "Context",
     "category": "Expressions",
     "code": "from prefab_ui.rx import Rx\n\nuser = Rx(\"user\")\nuser.address.city        # → {{ user.address.city }}"
+  },
+  {
+    "title": "Context",
+    "category": "Expressions",
+    "code": "from prefab_ui.actions import SetState\nfrom prefab_ui.components import Button, Calendar\nfrom prefab_ui.rx import NOW, TODAY\n\nCalendar(value=TODAY)\nButton(\"Record time\", on_click=SetState(\"recorded_at\", NOW))"
   },
   {
     "title": "Context",
@@ -2993,6 +3023,11 @@
     "title": "Themes",
     "category": "Styling",
     "code": "Theme(\n    light_css=\"--primary: oklch(0.60 0.24 260); --ring: oklch(0.60 0.24 260);\",\n    dark_css=\"--primary: oklch(0.70 0.18 260); --ring: oklch(0.70 0.18 260);\",\n)"
+  },
+  {
+    "title": "Dashboard Theme",
+    "category": "Styling",
+    "code": "from prefab_ui.app import PrefabApp\nfrom prefab_ui.components import (\n    Badge, Card, CardContent, CardHeader, CardTitle, Column, Heading,\n    Metric, Progress, Slider,\n)\nfrom prefab_ui.themes import Theme\n\ntheme = Theme(\n    light_css=\"\"\"\n        --success: #166534;\n        --warning: #854d0e;\n        --destructive: #991b1b;\n        --info: #1e40af;\n    \"\"\",\n    dark_css=\"\"\"\n        --success: #86efac;\n        --warning: #fcd34d;\n        --destructive: #fca5a5;\n        --info: #93c5fd;\n    \"\"\",\n    css=\"\"\"\n        :root {\n            --radius: 0.75rem;\n            --pf-display-font: Georgia, 'Times New Roman', serif;\n            --pf-action-cursor: default;\n            --pf-badge-height: 1.5rem;\n            --pf-progress-thickness: 0.5rem;\n            --pf-slider-track-thickness: 0.5rem;\n        }\n    \"\"\",\n)\n\nwith PrefabApp(theme=theme) as app:\n    with Column(gap=4):\n        Heading(\"Service overview\")\n        with Card():\n            with CardHeader():\n                CardTitle(\"Requests\")\n            with CardContent():\n                with Column(gap=3):\n                    Metric(label=\"This hour\", value=\"1,240\")\n                    Badge(\"On track\", variant=\"success\")\n                    Progress(value=70, variant=\"info\", aria_label=\"Capacity used\")\n                    Slider(value=60, variant=\"warning\", aria_label=\"Alert threshold\")"
   },
   {
     "title": "Python icon=\"python\"",

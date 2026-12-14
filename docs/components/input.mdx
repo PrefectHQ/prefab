@@ -145,9 +145,11 @@ with Column(gap=2):
 
 ## Date & Time Inputs
 
-Native date and time pickers use the browser's built-in UI:
+`Input(input_type="date")`, `"time"`, and `"datetime-local"` use the browser’s picker and keyboard entry. The state value is a string with no timezone offset. Date values use `YYYY-MM-DD`, time values use `HH:MM` with optional seconds, and local date-time values use a format such as `YYYY-MM-DDTHH:MM`. The browser may display these values differently depending on the user’s locale.
 
-<ComponentPreview json={{"view":{"cssClass":"gap-4","type":"Row","children":[{"cssClass":"gap-2 flex-1","type":"Column","children":[{"type":"Label","text":"Date","optional":false},{"name":"date","type":"Input","inputType":"date","disabled":false,"readOnly":false,"required":false}]},{"cssClass":"gap-2 flex-1","type":"Column","children":[{"type":"Label","text":"Time","optional":false},{"name":"time","type":"Input","inputType":"time","disabled":false,"readOnly":false,"required":false}]},{"cssClass":"gap-2 flex-1","type":"Column","children":[{"type":"Label","text":"Date & Time","optional":false},{"name":"datetime","type":"Input","inputType":"datetime-local","disabled":false,"readOnly":false,"required":false}]}]}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgKAogICAgQ29sdW1uLAogICAgSW5wdXQsCiAgICBMYWJlbCwKICAgIFJvdywKKQoKd2l0aCBSb3coZ2FwPTQpOgogICAgd2l0aCBDb2x1bW4oZ2FwPTIsIGNzc19jbGFzcz0iZmxleC0xIik6CiAgICAgICAgTGFiZWwoIkRhdGUiKQogICAgICAgIElucHV0KGlucHV0X3R5cGU9ImRhdGUiLCBuYW1lPSJkYXRlIikKICAgIHdpdGggQ29sdW1uKGdhcD0yLCBjc3NfY2xhc3M9ImZsZXgtMSIpOgogICAgICAgIExhYmVsKCJUaW1lIikKICAgICAgICBJbnB1dChpbnB1dF90eXBlPSJ0aW1lIiwgbmFtZT0idGltZSIpCiAgICB3aXRoIENvbHVtbihnYXA9MiwgY3NzX2NsYXNzPSJmbGV4LTEiKToKICAgICAgICBMYWJlbCgiRGF0ZSAmIFRpbWUiKQogICAgICAgIElucHV0KGlucHV0X3R5cGU9ImRhdGV0aW1lLWxvY2FsIiwgbmFtZT0iZGF0ZXRpbWUiKQo">
+For a Prefab-styled calendar, use [DatePicker](/components/date-picker). To collect both parts, [pair it with a native time input](/components/date-picker#collect-a-local-date-and-time).
+
+<ComponentPreview json={{"view":{"cssClass":"gap-4","type":"Row","children":[{"cssClass":"gap-2 flex-1","type":"Column","children":[{"type":"Label","text":"Date","forId":"native-date","optional":false},{"id":"native-date","name":"date","type":"Input","inputType":"date","disabled":false,"readOnly":false,"required":false}]},{"cssClass":"gap-2 flex-1","type":"Column","children":[{"type":"Label","text":"Time","forId":"native-time","optional":false},{"id":"native-time","name":"time","type":"Input","inputType":"time","disabled":false,"readOnly":false,"required":false}]},{"cssClass":"gap-2 flex-1","type":"Column","children":[{"type":"Label","text":"Date & Time","forId":"native-datetime","optional":false},{"id":"native-datetime","name":"datetime","type":"Input","inputType":"datetime-local","disabled":false,"readOnly":false,"required":false}]}]}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgKAogICAgQ29sdW1uLAogICAgSW5wdXQsCiAgICBMYWJlbCwKICAgIFJvdywKKQoKd2l0aCBSb3coZ2FwPTQpOgogICAgd2l0aCBDb2x1bW4oZ2FwPTIsIGNzc19jbGFzcz0iZmxleC0xIik6CiAgICAgICAgTGFiZWwoIkRhdGUiLCBmb3JfaWQ9Im5hdGl2ZS1kYXRlIikKICAgICAgICBJbnB1dChpZD0ibmF0aXZlLWRhdGUiLCBpbnB1dF90eXBlPSJkYXRlIiwgbmFtZT0iZGF0ZSIpCiAgICB3aXRoIENvbHVtbihnYXA9MiwgY3NzX2NsYXNzPSJmbGV4LTEiKToKICAgICAgICBMYWJlbCgiVGltZSIsIGZvcl9pZD0ibmF0aXZlLXRpbWUiKQogICAgICAgIElucHV0KGlkPSJuYXRpdmUtdGltZSIsIGlucHV0X3R5cGU9InRpbWUiLCBuYW1lPSJ0aW1lIikKICAgIHdpdGggQ29sdW1uKGdhcD0yLCBjc3NfY2xhc3M9ImZsZXgtMSIpOgogICAgICAgIExhYmVsKCJEYXRlICYgVGltZSIsIGZvcl9pZD0ibmF0aXZlLWRhdGV0aW1lIikKICAgICAgICBJbnB1dChpZD0ibmF0aXZlLWRhdGV0aW1lIiwgaW5wdXRfdHlwZT0iZGF0ZXRpbWUtbG9jYWwiLCBuYW1lPSJkYXRldGltZSIpCg">
 {/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python Python icon="python"
@@ -160,14 +162,14 @@ from prefab_ui.components import (
 
 with Row(gap=4):
     with Column(gap=2, css_class="flex-1"):
-        Label("Date")
-        Input(input_type="date", name="date")
+        Label("Date", for_id="native-date")
+        Input(id="native-date", input_type="date", name="date")
     with Column(gap=2, css_class="flex-1"):
-        Label("Time")
-        Input(input_type="time", name="time")
+        Label("Time", for_id="native-time")
+        Input(id="native-time", input_type="time", name="time")
     with Column(gap=2, css_class="flex-1"):
-        Label("Date & Time")
-        Input(input_type="datetime-local", name="datetime")
+        Label("Date & Time", for_id="native-datetime")
+        Input(id="native-datetime", input_type="datetime-local", name="datetime")
 ```
 ```json Protocol icon="brackets-curly"
 {
@@ -179,8 +181,9 @@ with Row(gap=4):
         "cssClass": "gap-2 flex-1",
         "type": "Column",
         "children": [
-          {"type": "Label", "text": "Date", "optional": false},
+          {"type": "Label", "text": "Date", "forId": "native-date", "optional": false},
           {
+            "id": "native-date",
             "name": "date",
             "type": "Input",
             "inputType": "date",
@@ -194,8 +197,9 @@ with Row(gap=4):
         "cssClass": "gap-2 flex-1",
         "type": "Column",
         "children": [
-          {"type": "Label", "text": "Time", "optional": false},
+          {"type": "Label", "text": "Time", "forId": "native-time", "optional": false},
           {
+            "id": "native-time",
             "name": "time",
             "type": "Input",
             "inputType": "time",
@@ -209,8 +213,14 @@ with Row(gap=4):
         "cssClass": "gap-2 flex-1",
         "type": "Column",
         "children": [
-          {"type": "Label", "text": "Date & Time", "optional": false},
           {
+            "type": "Label",
+            "text": "Date & Time",
+            "forId": "native-datetime",
+            "optional": false
+          },
+          {
+            "id": "native-datetime",
             "name": "datetime",
             "type": "Input",
             "inputType": "datetime-local",

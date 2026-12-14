@@ -100,6 +100,7 @@ from prefab_ui.components.svg import Svg
 from prefab_ui.components.switch import Switch
 from prefab_ui.components.tabs import Tab, Tabs
 from prefab_ui.components.tooltip import Tooltip
+from prefab_ui.components.tree import Tree, TreeNode
 from prefab_ui.components.table import (
     Table,
     TableBody,
@@ -243,6 +244,8 @@ __all__ = [
     "Text",
     "Textarea",
     "Tooltip",
+    "Tree",
+    "TreeNode",
     "Video",
     "defer",
     "insert",

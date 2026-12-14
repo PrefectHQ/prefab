@@ -302,10 +302,7 @@ export function RenderNode({
       if (stateValue !== undefined) {
         finalProps.value = String(stateValue);
       }
-      finalProps.onValueChange = withStateUpdate(
-        finalProps.onValueChange,
-        (val: string) => state.set(name, val),
-      );
+      bindNamedValueChange(finalProps, state, name);
     }
 
     return wrapMount(<Component {...finalProps}>{textContent}</Component>);
@@ -417,10 +414,7 @@ export function RenderNode({
       if (stateValue !== undefined) {
         finalProps.value = String(stateValue);
       }
-      finalProps.onValueChange = withStateUpdate(
-        finalProps.onValueChange,
-        (val: string) => state.set(name, val),
-      );
+      bindNamedValueChange(finalProps, state, name);
     }
 
     return wrapMount(<Component {...finalProps}>{textContent}</Component>);
@@ -439,6 +433,9 @@ export function RenderNode({
         finalProps.onChange,
         (e: { target: { value: string } }) => state.set(name, e.target.value),
       );
+    } else if (type === "Tree") {
+      if (stateValue !== undefined) finalProps.value = stateValue;
+      bindNamedValueChange(finalProps, state, name);
     } else if (type === "Checkbox" || type === "Switch") {
       if (stateValue !== undefined) {
         finalProps.value = Boolean(stateValue);

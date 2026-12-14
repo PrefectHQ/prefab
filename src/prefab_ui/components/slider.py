@@ -55,6 +55,8 @@ class Slider(StatefulMixin, Component):
     `value` field accepts a `[low, high]` list and `on_change`
     emits the pair as `[low, high]`.
 
+    Set `--pf-slider-track-thickness` in a theme to change the default track thickness.
+
     Args:
         min: Minimum value
         max: Maximum value
@@ -64,6 +66,7 @@ class Slider(StatefulMixin, Component):
         name: Form field name
         disabled: Whether slider is disabled
         variant: Visual variant for the filled track
+        size: Track thickness (sm, default, lg)
         indicator_class: Custom CSS classes for the filled track
         orientation: Layout direction (horizontal or vertical)
         handle_style: Thumb shape (circle or bar)

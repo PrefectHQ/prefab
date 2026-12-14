@@ -66,7 +66,7 @@ from prefab_ui.components import (
     # Cards
     Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter,
     # Data display
-    DataTable, DataTableColumn, Metric, Badge, Dot,
+    DataTable, DataTableColumn, Tree, TreeNode, Metric, Badge, Dot,
     Ring, Progress, Separator, Loader, Icon,
     Table, TableHeader, TableBody, TableRow, TableHead, TableCell,
     # Form controls
@@ -158,6 +158,10 @@ with Card(css_class="p-6"):
     Metric(label="Total", value="{{ total }}")
 ```
 
+Use `Card(variant="outline")` for a transparent surface, `Card(variant="muted")`
+for secondary content, and `Card(variant="destructive")` for error or destructive
+states. Use `css_class` for per-card surface and spacing overrides.
+
 ### Tabs
 
 A named `Tabs` writes its selected value before `on_change` actions run.
@@ -186,6 +190,25 @@ Metric(label="Revenue", value="$1.2M", delta="+12%", trend="up",
 `delta=` is the change text. `trend=` is "up"/"down"/"neutral" (sets the
 arrow icon). `trend_sentiment=` is "positive"/"negative"/"neutral" (sets
 the color).
+
+### Tree
+
+Use `Tree` for single selection from flat parent/child records. IDs are
+unique strings. Omit `parent_id` on roots. Use `selectable=False` for
+branches that only expand. The selected ID is available in `.rx` and as
+`$event` in `on_change`. A reactive `nodes` list uses wire keys (`parentId`).
+
+```python
+team = Tree(
+    nodes=[
+        TreeNode(id="eng", label="Engineering"),
+        TreeNode(id="infra", label="Infrastructure", parent_id="eng"),
+    ],
+    default_expanded=["eng"],
+    aria_label="Teams",
+)
+Text(f"Team ID: {team.rx}")
+```
 
 ### DataTable
 
@@ -231,6 +254,19 @@ Use `css_class` for anything beyond these: `Column(css_class="max-w-2xl mx-auto"
 For app-level styling, use `PrefabApp(css=[...])` for inline CSS strings and
 `PrefabApp(stylesheets=[...])` only for external CSS URLs. Stylesheet URLs are
 loaded as `<link>` tags and may affect CSP; inline CSS is loaded as `<style>`.
+
+### Theme CSS
+
+Set semantic colors with `--success`, `--warning`, `--destructive`, and
+`--info` in `Theme(light_css=..., dark_css=...)`. Shared declarations such as
+`--radius`, `--pf-badge-height`, `--pf-progress-thickness`, and
+`--pf-slider-track-thickness` go in a `:root` rule in `Theme(css=...)`.
+Progress and Slider use the themed thickness when `size` is omitted or
+`"default"`. Use their `"sm"` or `"lg"` presets or set Ring geometry with
+`Ring(size=..., thickness=...)`.
+
+Set `--pf-display-font` for headings, card titles, and metric values. Use
+`--pf-action-cursor: default` to use the system arrow on Prefab's hand-cursor controls.
 
 ### Carousel
 

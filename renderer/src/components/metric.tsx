@@ -94,7 +94,7 @@ export function PrefabMetric({
     >
       <p className="text-sm font-medium text-muted-foreground">{label}</p>
       <div className="flex items-center gap-2 flex-wrap">
-        <span className="text-3xl font-bold tracking-tight leading-none">
+        <span className="pf-display-text text-3xl font-bold tracking-tight leading-none">
           {String(value)}
         </span>
         {delta != null && (

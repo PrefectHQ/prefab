@@ -6,6 +6,7 @@ import datetime
 import json
 
 from prefab_ui.components import Calendar
+from prefab_ui.rx import TODAY
 
 
 class TestCalendarComponent:
@@ -69,3 +70,7 @@ class TestCalendarValue:
     def test_string_value_passthrough(self):
         c = Calendar(value="2026-05-04T12:00:00.000Z")
         assert c.value == "2026-05-04T12:00:00.000Z"
+
+    def test_value_accepts_a_client_date(self) -> None:
+        calendar = Calendar(value=TODAY.start_of_month())
+        assert calendar.to_json()["value"] == "{{ $today | startOfMonth }}"

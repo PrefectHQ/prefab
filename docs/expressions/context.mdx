@@ -116,6 +116,21 @@ In the protocol, write the path directly: `{{ user.address.city }}`. If any segm
 
 Several variables are injected by the framework at specific points in the component tree. These are **runtime values** — they don't exist in your global state. Each has a corresponding Python-side `Rx` constant (importable from `prefab_ui.rx`) that you can use instead of raw `{{ }}` template strings.
 
+### `$today` and `$now`
+
+`$today` is the browser’s current calendar date in `YYYY-MM-DD` format. `$now` is the current instant as a UTC ISO timestamp. Both read the client clock when an expression evaluates. Time passing alone does not refresh the view.
+
+```python
+from prefab_ui.actions import SetState
+from prefab_ui.components import Button, Calendar
+from prefab_ui.rx import NOW, TODAY
+
+Calendar(value=TODAY)
+Button("Record time", on_click=SetState("recorded_at", NOW))
+```
+
+See the [date arithmetic pipes](/expressions/pipes#calendar-date-arithmetic) for dates relative to today.
+
 ### `$event`
 
 Available inside action handlers. It contains the value from the interaction that triggered the action — what that value is depends on the component:

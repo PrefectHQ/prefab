@@ -95,7 +95,10 @@ static `ChartSeries` lists.
 - `stacked`: stack areas
 
 **ScatterChart** — individual data points.
-- Each series needs `data_key` for Y values; `x_axis` is the X field.
+- Set `x_axis` and `y_axis` to the X and Y fields.
+- Set `css_class="[--pf-scatter-point-radius:8px]"` to resize fixed-size points.
+  Set the same CSS property in your theme to share it across charts.
+- `z_axis` sizes bubbles from data and takes precedence over the CSS radius.
 
 ```python
 from prefab_ui.components.charts import LineChart, AreaChart, ChartSeries

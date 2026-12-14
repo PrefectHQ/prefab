@@ -1,0 +1,111 @@
+---
+title: Tree
+description: Browse parent and child records and select one by ID.
+icon: sitemap
+---
+
+import { ComponentPreview } from '/snippets/component-preview.mdx'
+
+Use a `Tree` when a list has a hierarchy, such as teams, categories or folders. Pass flat records in the order you want siblings to appear. Each record has a unique string ID and a label. Set `parent_id` to attach a record to a branch. Omit it for a root.
+
+<ComponentPreview json={{"view":{"cssClass":"gap-2","type":"Column","children":[{"ariaLabel":"Teams","name":"tree_1","value":"apps","type":"Tree","nodes":[{"id":"eng","label":"Engineering","selectable":false},{"id":"platform","label":"Platform","parentId":"eng","selectable":true},{"id":"apps","label":"Applications","parentId":"eng","selectable":true},{"id":"sales","label":"Sales","selectable":false},{"id":"east","label":"East","parentId":"sales","selectable":true},{"id":"west","label":"West","parentId":"sales","selectable":true}],"defaultExpanded":["eng"]},{"content":"Selected team: {{ tree_1 }}","type":"Text"}]},"state":{"tree_1":"apps"}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgQ29sdW1uLCBUZXh0LCBUcmVlLCBUcmVlTm9kZQoKd2l0aCBDb2x1bW4oZ2FwPTIpOgogICAgdGVhbSA9IFRyZWUoCiAgICAgICAgYXJpYV9sYWJlbD0iVGVhbXMiLAogICAgICAgIG5vZGVzPVsKICAgICAgICAgICAgVHJlZU5vZGUoaWQ9ImVuZyIsIGxhYmVsPSJFbmdpbmVlcmluZyIsIHNlbGVjdGFibGU9RmFsc2UpLAogICAgICAgICAgICBUcmVlTm9kZShpZD0icGxhdGZvcm0iLCBsYWJlbD0iUGxhdGZvcm0iLCBwYXJlbnRfaWQ9ImVuZyIpLAogICAgICAgICAgICBUcmVlTm9kZShpZD0iYXBwcyIsIGxhYmVsPSJBcHBsaWNhdGlvbnMiLCBwYXJlbnRfaWQ9ImVuZyIpLAogICAgICAgICAgICBUcmVlTm9kZShpZD0ic2FsZXMiLCBsYWJlbD0iU2FsZXMiLCBzZWxlY3RhYmxlPUZhbHNlKSwKICAgICAgICAgICAgVHJlZU5vZGUoaWQ9ImVhc3QiLCBsYWJlbD0iRWFzdCIsIHBhcmVudF9pZD0ic2FsZXMiKSwKICAgICAgICAgICAgVHJlZU5vZGUoaWQ9Indlc3QiLCBsYWJlbD0iV2VzdCIsIHBhcmVudF9pZD0ic2FsZXMiKSwKICAgICAgICBdLAogICAgICAgIHZhbHVlPSJhcHBzIiwKICAgICAgICBkZWZhdWx0X2V4cGFuZGVkPVsiZW5nIl0sCiAgICApCiAgICBUZXh0KGYiU2VsZWN0ZWQgdGVhbToge3RlYW0ucnh9IikK">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
+<CodeGroup>
+```python icon="python"
+from prefab_ui.components import Column, Text, Tree, TreeNode
+
+with Column(gap=2):
+    team = Tree(
+        aria_label="Teams",
+        nodes=[
+            TreeNode(id="eng", label="Engineering", selectable=False),
+            TreeNode(id="platform", label="Platform", parent_id="eng"),
+            TreeNode(id="apps", label="Applications", parent_id="eng"),
+            TreeNode(id="sales", label="Sales", selectable=False),
+            TreeNode(id="east", label="East", parent_id="sales"),
+            TreeNode(id="west", label="West", parent_id="sales"),
+        ],
+        value="apps",
+        default_expanded=["eng"],
+    )
+    Text(f"Selected team: {team.rx}")
+```
+```json Protocol icon="brackets-curly"
+{
+  "view": {
+    "cssClass": "gap-2",
+    "type": "Column",
+    "children": [
+      {
+        "ariaLabel": "Teams",
+        "name": "tree_1",
+        "value": "apps",
+        "type": "Tree",
+        "nodes": [
+          {"id": "eng", "label": "Engineering", "selectable": false},
+          {"id": "platform", "label": "Platform", "parentId": "eng", "selectable": true},
+          {"id": "apps", "label": "Applications", "parentId": "eng", "selectable": true},
+          {"id": "sales", "label": "Sales", "selectable": false},
+          {"id": "east", "label": "East", "parentId": "sales", "selectable": true},
+          {"id": "west", "label": "West", "parentId": "sales", "selectable": true}
+        ],
+        "defaultExpanded": ["eng"]
+      },
+      {"content": "Selected team: {{ tree_1 }}", "type": "Text"}
+    ]
+  },
+  "state": {"tree_1": "apps"}
+}
+```
+</CodeGroup>
+</ComponentPreview>
+
+## Selection and expansion
+
+Click a label to select it or use the chevron to open and close a branch. A branch with `selectable=False` opens and closes when you click its label. Closing a branch preserves its selection.
+
+Use Up and Down to move through visible rows. Right opens a branch or moves to its first child. Left closes a branch or returns to its parent. Press Enter or Space to activate the focused row. You can also type the start of a label.
+
+## Loading records
+
+Set `nodes` to a reactive list to refresh the hierarchy from state. Each response supplies a complete list. Use the protocol spelling `parentId` in JSON. Reuse IDs across refreshes so selection and expansion stay attached to the same records.
+
+```python
+from prefab_ui.actions import CallTool, SetState
+from prefab_ui.components import Tree
+from prefab_ui.rx import RESULT, STATE
+
+Tree(
+    name="category",
+    aria_label="Categories",
+    nodes=STATE.categories,
+    on_mount=CallTool("list_categories", on_success=SetState("categories", RESULT)),
+    on_change=CallTool("show_category", arguments={"id": "{{ $event }}"}),
+)
+```
+
+## API reference
+
+| Argument | Meaning |
+| --- | --- |
+| `nodes` | Required list of `TreeNode` objects, dictionaries, or a reactive reference to records. |
+| `name` | State key for the selected ID. Generated when omitted. |
+| `value` | Initially selected ID. |
+| `default_expanded` | Branch IDs to expand on mount. Defaults to an empty list. |
+| `on_change` | Actions invoked after the selected ID changes. Read it with `$event`. |
+
+## Protocol reference
+
+See [Tree](/protocol/tree) and [TreeNode](/protocol/tree-node).
+
+## Browse files
+
+The [file browser example](https://github.com/PrefectHQ/prefab/blob/main/examples/file_browser.py) uses a `Tree` to browse a small directory of documentation. Its FastMCP server chooses the root and extensions, skips hidden entries and symbolic links, and takes a snapshot at startup. Only folders with matching files appear.
+
+```bash
+PREFAB_BUNDLED_RENDERER=1 uv run --with 'fastmcp[apps]' --with-editable . examples/file_browser.py
+```
+
+Call `browse_files` in an MCP Apps host. Folders expand without selecting anything. Selecting a file sends its ID to `file_info`, which returns the name and byte count from the snapshot. The tool never accepts a filesystem path. Restart the example to pick up changes on disk.
+
+The example assumes every user may see the same documents. For private storage, authorize both the listing and the metadata lookup for the current user.

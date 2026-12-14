@@ -78,7 +78,7 @@ function Slider({
       thumbAlignment="edge"
       {...props}
     >
-      <SliderPrimitive.Control className={cn("pf-slider relative flex w-full cursor-pointer touch-none items-center select-none data-disabled:cursor-not-allowed data-disabled:opacity-50 data-vertical:h-full data-vertical:w-auto data-vertical:flex-col", `pf-slider-size-${size}`)}>
+      <SliderPrimitive.Control className={cn("pf-slider relative flex w-full pf-action-cursor touch-none items-center select-none data-disabled:cursor-not-allowed data-disabled:opacity-50 data-vertical:h-full data-vertical:w-auto data-vertical:flex-col", `pf-slider-size-${size}`)}>
         <SliderPrimitive.Track
           data-slot="slider-track"
           className="pf-slider-track bg-muted relative grow overflow-hidden data-horizontal:w-full data-vertical:h-full"
