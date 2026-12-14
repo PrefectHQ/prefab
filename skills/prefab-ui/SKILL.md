@@ -162,6 +162,10 @@ Use `Card(variant="outline")` for a transparent surface, `Card(variant="muted")`
 for secondary content, and `Card(variant="destructive")` for error or destructive
 states. Use `css_class` for per-card surface and spacing overrides.
 
+### Date fields
+
+Use `DatePicker(name="due")` for a themed calendar or `Input(input_type="date", name="due")` for the native picker. Both come from `prefab_ui.components`. For a date and time, see [Local dates and times](references/forms.md#local-dates-and-times).
+
 ### Tabs
 
 A named `Tabs` writes its selected value before `on_change` actions run.
