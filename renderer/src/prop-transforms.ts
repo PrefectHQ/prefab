@@ -342,11 +342,12 @@ export function mapProps(
     }
   }
 
-  // Select/RadioGroup/Combobox/Tabs: onChange → onValueChange
+  // Select/RadioGroup/Combobox/Tree/Tabs: onChange → onValueChange
   if (
     (type === "Select" ||
       type === "RadioGroup" ||
       type === "Combobox" ||
+      type === "Tree" ||
       type === "Tabs") &&
     "onChange" in mapped
   ) {

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from prefab_ui.components import DatePicker
+from prefab_ui.rx import TODAY
 
 
 class TestDatePickerComponent:
@@ -17,3 +18,7 @@ class TestDatePickerComponent:
         dp = DatePicker(name="date")
         j = dp.to_json()
         assert j["placeholder"] == "Pick a date"
+
+    def test_date_picker_value_accepts_a_client_date(self) -> None:
+        picker = DatePicker(value=TODAY.add_days(7))
+        assert picker.to_json()["value"] == "{{ $today | addDays:7 }}"

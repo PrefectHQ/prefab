@@ -9,19 +9,15 @@ runs:
       with:
         deno-version: v2.x
 
-    - name: Pre-cache Deno dependencies
-      if: runner.os != 'Windows'
-      shell: bash
-      run: deno cache src/prefab_ui/sandbox/runner.js || true
-
-    - name: Warm Pyodide package cache on Windows
-      if: runner.os == 'Windows'
+    - name: Warm Pyodide package cache
       shell: bash
       run: |
         # Pyodide writes downloaded wheels into a shared cache. Initialize it
         # before pytest workers can start multiple cold runtimes concurrently.
         uv run --no-sync python - <<'PY'
         import asyncio
+        import sys
+
         from prefab_ui.sandbox import Sandbox
 
         async def warm_cache():
@@ -30,7 +26,15 @@ runs:
                     'from prefab_ui.components import Text\nview = Text("ready")'
                 )
 
-        asyncio.run(warm_cache())
+        async def main():
+            try:
+                await warm_cache()
+            except RuntimeError as error:
+                print(f"Pyodide warm-up failed. Retrying once.\n{error}", file=sys.stderr)
+                await asyncio.sleep(1)
+                await warm_cache()
+
+        asyncio.run(main())
         PY
 
     - name: Run pytest

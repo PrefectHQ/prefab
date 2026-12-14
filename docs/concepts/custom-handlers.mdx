@@ -12,7 +12,7 @@ Custom handlers are **host-level configuration**, not protocol. You write the JS
 
 ## Custom Pipes
 
-Register formatting functions that become available in `{{ }}` expressions. Each pipe receives the current value and an optional colon-separated argument, just like built-in pipes. Drag the slider to see the `stars` pipe update live:
+Register formatting functions that become available in `{{ }}` expressions. The function receives the current value followed by any arguments you supply with colons. Drag the slider to see the `stars` pipe update live:
 
 {/* NOTE: The js_pipes shown in these previews are auto-injected on this docs
    page via custom-pipes-demo.js (Mintlify limitation — previews can't run
@@ -205,6 +205,11 @@ with PrefabApp(js_pipes=js_pipes) as app:
 
 Custom pipes follow the same rules as built-in ones — they're synchronous, pure functions. Built-in pipes always take priority, so you can't accidentally shadow `number` or `currency`.
 
+For example, register `wrap` with the function
+`(value, before, after) => before + String(value) + after`.
+Call it with `{{ amount | wrap:'[':']' }}` or
+`Rx("amount").pipe("wrap", "[", "]")`.
+
 ## Custom Action Handlers
 
 Register functions that transform state in response to events. Handlers receive a context object with the current state snapshot and the triggering event, and return an object of state updates to merge.
@@ -342,7 +347,7 @@ Run it with `uv run python examples/linked_sliders.py` to see it in action. The 
 
 <Card icon="code" title="PrefabApp Fields">
 <ParamField body="js_pipes" type="dict[str, str] | None" default="None">
-  Custom pipe functions. Keys are pipe names, values are JavaScript function expressions. Each function receives `(value, arg?)` and returns the transformed value.
+  Custom pipe functions. Keys are pipe names, values are JavaScript function expressions. Each function receives the current value and the pipe arguments in order.
 </ParamField>
 
 <ParamField body="js_actions" type="dict[str, str] | None" default="None">

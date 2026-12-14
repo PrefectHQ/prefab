@@ -1,0 +1,101 @@
+---
+title: Tree
+description: JSON Schema for the Tree component.
+---
+
+Browse a hierarchy of records and select one by ID.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "Tree",
+      "default": "Tree",
+      "type": "string"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null,
+      "description": "HTML id attribute for CSS targeting. Applied to the outermost element."
+    },
+    "ariaLabel": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null,
+      "description": "Accessible name, independent of visible text."
+    },
+    "ariaLabelledBy": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null,
+      "description": "Space-separated IDs of elements providing the accessible name."
+    },
+    "cssClass": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null,
+      "description": "CSS/Tailwind classes for styling. Accepts a Responsive() for breakpoint-aware classes."
+    },
+    "onMount": {
+      "default": null,
+      "description": "Action(s) to execute when this component mounts."
+    },
+    "name": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null,
+      "description": "State key for selection."
+    },
+    "value": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null,
+      "description": "Initial selected ID."
+    },
+    "nodes": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "TreeNode"
+          },
+          "type": "array"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "description": "Parent and child records."
+    },
+    "defaultExpanded": {
+      "description": "Initially open branch IDs.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "onChange": {
+      "$ref": "Action",
+      "description": "Actions on selection change.",
+      "default": null
+    }
+  },
+  "required": [
+    "type",
+    "nodes"
+  ]
+}
+```

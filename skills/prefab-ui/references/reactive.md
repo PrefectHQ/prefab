@@ -33,7 +33,11 @@ quantity > 0                          # {{ quantity > 0 }}
 ```
 
 Pipe methods: `.currency()`, `.percent()`, `.compact()`, `.date()`,
-`.upper()`, `.lower()`, `.truncate(N)`, `.length()`, `.join(sep)`.
+`.upper()`, `.lower()`, `.truncate(N)`, `.length()`, `.join(sep)`,
+and `.pluralize("mouse", "mice")`. Call custom pipes with
+`Rx("value").pipe("wrap", "[", "]")`. Template pipe arguments use one colon
+per literal, as in `{{ count | pluralize:'mouse':'mice' }}`. Parenthesize a
+multi-argument pipe in the true branch of a template ternary.
 
 Set `PrefabApp(locale="es-CL")` to format reactive numbers, compact values, currency, dates, and times for that locale. For example, `(price * quantity).currency("CLP")` formats a total in Chilean pesos. The default is `en-US`.
 
@@ -77,6 +81,12 @@ when they should share app state. Reuse the namespace and construction order
 to keep generated state keys across replacements. Pass the tree to `SetState`
 by reference, such as `SetState("detail_view", RESULT)` from a tool or Fetch
 callback. Literal dictionary values are interpolated before the Slot mounts.
+
+## Client dates and time
+
+`TODAY` (`$today`) and `NOW` (`$now`) from `prefab_ui.rx` read the browser clock when the expression evaluates. `TODAY` yields a civil date and `NOW` yields a UTC ISO timestamp. They work in values and action arguments. They do not schedule updates.
+
+Use `Calendar(value=TODAY)`, `DatePicker(value=TODAY.add_days(7))`, or `SetState("recorded_at", NOW)`. `.add_days(n)`, `.add_months(n)`, and `.start_of_month()` return `YYYY-MM-DD` dates. Month arithmetic clamps to the last day of the destination month. Use `.local_date()` to get the browser-local date portion of a timestamp.
 
 ## ForEach
 

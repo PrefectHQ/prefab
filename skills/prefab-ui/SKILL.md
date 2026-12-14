@@ -66,7 +66,7 @@ from prefab_ui.components import (
     # Cards
     Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter,
     # Data display
-    DataTable, DataTableColumn, Metric, Badge, Dot,
+    DataTable, DataTableColumn, Tree, TreeNode, Metric, Badge, Dot,
     Ring, Progress, Separator, Loader, Icon,
     Table, TableHeader, TableBody, TableRow, TableHead, TableCell,
     # Form controls
@@ -190,6 +190,25 @@ Metric(label="Revenue", value="$1.2M", delta="+12%", trend="up",
 `delta=` is the change text. `trend=` is "up"/"down"/"neutral" (sets the
 arrow icon). `trend_sentiment=` is "positive"/"negative"/"neutral" (sets
 the color).
+
+### Tree
+
+Use `Tree` for single selection from flat parent/child records. IDs are
+unique strings. Omit `parent_id` on roots. Use `selectable=False` for
+branches that only expand. The selected ID is available in `.rx` and as
+`$event` in `on_change`. A reactive `nodes` list uses wire keys (`parentId`).
+
+```python
+team = Tree(
+    nodes=[
+        TreeNode(id="eng", label="Engineering"),
+        TreeNode(id="infra", label="Infrastructure", parent_id="eng"),
+    ],
+    default_expanded=["eng"],
+    aria_label="Teams",
+)
+Text(f"Team ID: {team.rx}")
+```
 
 ### DataTable
 

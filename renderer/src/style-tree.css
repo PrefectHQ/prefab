@@ -1,0 +1,59 @@
+/* MARK: Tree */
+.pf-tree {
+  @apply min-w-0 text-sm;
+}
+
+.pf-tree-list,
+.pf-tree-group {
+  @apply m-0 list-none p-0;
+}
+
+.pf-tree-item {
+  @apply min-w-0 outline-none;
+}
+
+.pf-tree-group {
+  @apply ms-4 border-s border-border ps-2.5;
+}
+
+.pf-tree-row {
+  @apply flex min-h-8 min-w-0 items-center gap-1.5 rounded-md px-1.5 py-0.5;
+}
+
+.pf-tree-row[data-interactive] {
+  cursor: var(--pf-action-cursor, pointer);
+  @apply hover:bg-accent hover:text-accent-foreground;
+}
+
+.pf-tree-item[aria-selected="true"] > .pf-tree-row {
+  @apply bg-primary/10 font-medium text-primary;
+}
+
+.pf-tree-item:focus-visible > .pf-tree-row {
+  @apply ring-2 ring-ring ring-inset;
+}
+
+.pf-tree-chevron {
+  @apply grid size-6 shrink-0 place-items-center rounded-sm text-muted-foreground;
+}
+
+.pf-tree-chevron[data-branch] {
+  cursor: var(--pf-action-cursor, pointer);
+  @apply hover:bg-foreground/10 hover:text-foreground;
+}
+
+.pf-tree-chevron svg {
+  @apply size-4 transition-transform motion-reduce:transition-none rtl:-scale-x-100;
+}
+
+.pf-tree-item[aria-expanded="true"] > .pf-tree-row .pf-tree-chevron svg {
+  @apply rotate-90 rtl:-rotate-90;
+}
+
+.pf-tree-label {
+  @apply min-w-0 wrap-break-word;
+}
+
+.pf-tree-message {
+  @apply px-2 py-1.5 text-sm text-muted-foreground;
+}

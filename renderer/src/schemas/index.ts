@@ -72,6 +72,7 @@ import { conditionSchema } from "./conditional.ts";
 import { columnSchema } from "./column.ts";
 import { containerSchema } from "./container.ts";
 import { dashboardSchema, dashboardItemSchema } from "./dashboard.ts";
+import { treeSchema } from "./tree.ts";
 import { dataTableSchema } from "./data_table.ts";
 import { datePickerSchema } from "./date_picker.ts";
 import { dialogSchema } from "./dialog.ts";
@@ -189,6 +190,7 @@ export const SCHEMA_REGISTRY: Record<string, z.ZodType> = {
   Dashboard: dashboardSchema,
   DashboardItem: dashboardItemSchema,
   DataTable: dataTableSchema,
+  Tree: treeSchema,
   DatePicker: datePickerSchema,
   Dialog: dialogSchema,
   Div: divSchema,

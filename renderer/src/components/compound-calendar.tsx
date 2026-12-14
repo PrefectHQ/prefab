@@ -5,7 +5,7 @@
  */
 
 import { useState, useMemo } from "react";
-import { format, parseISO } from "date-fns";
+import { format, isValid, parseISO } from "date-fns";
 import { CalendarIcon, ChevronDownIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -21,6 +21,12 @@ import {
 
 import type { DateRange } from "react-day-picker";
 import { getFieldControlProps, type FieldControlProps } from "../field-context";
+
+function parseCalendarDate(value: unknown): Date | undefined {
+  if (typeof value !== "string" || !value) return undefined;
+  const date = parseISO(value);
+  return isValid(date) ? date : undefined;
+}
 
 // ── Calendar ────────────────────────────────────────────────────────────
 
@@ -41,13 +47,13 @@ export function PrefabCalendar({
   ...accessibleName
 }: PrefabCalendarProps) {
   const selected = useMemo(() => {
-    if (!value) return undefined;
+    if (typeof value !== "string" || !value) return undefined;
     if (mode === "range") {
       try {
         const parsed = JSON.parse(value) as { from?: string; to?: string };
         return {
-          from: parsed.from ? parseISO(parsed.from) : undefined,
-          to: parsed.to ? parseISO(parsed.to) : undefined,
+          from: parseCalendarDate(parsed.from),
+          to: parseCalendarDate(parsed.to),
         } as DateRange;
       } catch {
         return undefined;
@@ -56,12 +62,14 @@ export function PrefabCalendar({
     if (mode === "multiple") {
       try {
         const dates = JSON.parse(value) as string[];
-        return dates.map((d) => parseISO(d));
+        return dates
+          .map(parseCalendarDate)
+          .filter((date) => date !== undefined);
       } catch {
         return undefined;
       }
     }
-    return parseISO(value);
+    return parseCalendarDate(value);
   }, [value, mode]);
 
   const defaultMonth = useMemo(() => {
@@ -168,10 +176,7 @@ export function PrefabDatePicker({
   const [open, setOpen] = useState(false);
   if (disabled && open) setOpen(false);
 
-  const selectedDate = useMemo(() => {
-    if (!value) return undefined;
-    return parseISO(value);
-  }, [value]);
+  const selectedDate = useMemo(() => parseCalendarDate(value), [value]);
 
   const handleSelect = (date: unknown) => {
     const d = date as Date | undefined;
@@ -201,6 +206,7 @@ export function PrefabDatePicker({
       <PopoverContent className="w-auto p-0" align="start">
         <ShadcnCalendar
           mode="single"
+          defaultMonth={selectedDate}
           selected={selectedDate}
           onSelect={handleSelect}
         />
