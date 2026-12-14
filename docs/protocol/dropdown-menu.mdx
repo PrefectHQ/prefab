@@ -1,0 +1,87 @@
+---
+title: DropdownMenu
+description: JSON Schema for the DropdownMenu component.
+---
+
+A button-triggered menu for contextual actions.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "DropdownMenu",
+      "default": "DropdownMenu",
+      "type": "string"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null,
+      "description": "HTML id attribute for CSS targeting. Applied to the outermost element."
+    },
+    "ariaLabel": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null,
+      "description": "Accessible name, independent of visible text."
+    },
+    "ariaLabelledBy": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null,
+      "description": "Space-separated IDs of elements providing the accessible name."
+    },
+    "cssClass": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null,
+      "description": "CSS/Tailwind classes for styling. Accepts a Responsive() for breakpoint-aware classes."
+    },
+    "onMount": {
+      "default": null,
+      "description": "Action(s) to execute when this component mounts."
+    },
+    "children": {
+      "type": "array",
+      "items": {
+        "$ref": "Component"
+      }
+    },
+    "let": {
+      "additionalProperties": true,
+      "type": [
+        "object",
+        "null"
+      ],
+      "default": null,
+      "description": "Scoped bindings available to children. Values are template strings."
+    },
+    "side": {
+      "enum": [
+        "top",
+        "right",
+        "bottom",
+        "left"
+      ],
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null,
+      "description": "Preferred side of the trigger for the menu."
+    }
+  },
+  "required": [
+    "type"
+  ]
+}
+```

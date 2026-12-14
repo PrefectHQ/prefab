@@ -162,6 +162,18 @@ Use `Card(variant="outline")` for a transparent surface, `Card(variant="muted")`
 for secondary content, and `Card(variant="destructive")` for error or destructive
 states. Use `css_class` for per-card surface and spacing overrides.
 
+### Dropdown menus
+
+Put a Button first in a DropdownMenu, then add DropdownMenuItem actions. A
+menu item runs its `on_click` action and dismisses the menu. Give an icon-only
+Button a descriptive label.
+
+```python
+with DropdownMenu():
+    Button("Document actions", icon="ellipsis", size="icon")
+    DropdownMenuItem("Archive", on_click=SetState("archived", True))
+```
+
 ### Tabs
 
 A named `Tabs` writes its selected value before `on_change` actions run.
