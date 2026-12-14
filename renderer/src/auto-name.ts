@@ -7,6 +7,9 @@
  * don't need to supply names manually.
  */
 
+import { interpolateString } from "./interpolation";
+import { localDate } from "./local-date";
+
 /**
  * Stateful component types that get auto-generated names when `name` is
  * missing.  Mirrors the Python `StatefulMixin` subclass list.
@@ -69,6 +72,17 @@ export function collectComponentState(
       !(n.name in existing)
     ) {
       let val: unknown = n.type === "DropZone" ? [] : n.value;
+
+      // A clock-based default must be readable on submit even if the user
+      // never opens the picker. Leave state-bound templates live.
+      if (
+        (n.type === "DatePicker" || n.type === "Calendar") &&
+        typeof val === "string" &&
+        /^\s*\{\{\s*\$(today|now)\s*(?:\||\}\})/.test(val)
+      ) {
+        const initial = interpolateString(val, existing);
+        if (localDate(initial)) val = initial;
+      }
 
       // Select/RadioGroup: default lives on children (selected/value)
       if (val === undefined && n.children) {

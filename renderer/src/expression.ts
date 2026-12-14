@@ -32,6 +32,13 @@
 
 import { getCustomPipe } from "./custom-handlers";
 import { DEFAULT_LOCALE } from "./locale";
+import {
+  addDays,
+  addMonths,
+  formatLocalDay,
+  localDate,
+  startOfMonth,
+} from "./local-date";
 
 // ── Pipe Registry ──────────────────────────────────────────────────────
 
@@ -77,20 +84,23 @@ const pipes: Record<string, PipeFn> = {
     return num.toLocaleString(locale, { style: "currency", currency });
   },
 
+  localDate,
+  addDays,
+  addMonths,
+  startOfMonth,
+
   date(value, arg, locale) {
-    const d = new Date(String(value));
-    if (isNaN(d.getTime())) return String(value);
-    const style = String(arg ?? "medium") as "short" | "medium" | "long";
-    if (style === "short") return d.toLocaleDateString(locale);
-    if (style === "long")
-      return d.toLocaleDateString(locale, {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      });
-    return d.toLocaleDateString(locale, {
+    const text = String(value);
+    const date = new Date(text);
+    if (Number.isNaN(date.getTime())) return text;
+    const options: Intl.DateTimeFormatOptions = /^\d{4}-\d{2}-\d{2}$/.test(text)
+      ? { timeZone: "UTC" }
+      : {};
+    if (arg === "short") return date.toLocaleDateString(locale, options);
+    return date.toLocaleDateString(locale, {
+      ...options,
       year: "numeric",
-      month: "short",
+      month: arg === "long" ? "long" : "short",
       day: "numeric",
     });
   },
@@ -382,6 +392,7 @@ class Parser {
   private pos = 0;
   private ctx: Record<string, unknown>;
   private locale: string;
+  private clock?: Date;
 
   constructor(tokens: Token[], ctx: Record<string, unknown>, locale: string) {
     this.tokens = tokens;
@@ -660,8 +671,12 @@ class Parser {
 
   /** Resolve a dot-path identifier from context. */
   private resolve(path: string): unknown {
-    const parts = path.split(".");
-    let current: unknown = this.ctx;
+    const [key, ...parts] = path.split(".");
+    let current = this.ctx[key];
+    if (key === "$today" || key === "$now") {
+      const clock = (this.clock ??= new Date());
+      current = key === "$today" ? formatLocalDay(clock) : clock.toISOString();
+    }
     for (const part of parts) {
       if (current == null) return undefined;
       if (

@@ -82,6 +82,12 @@ to keep generated state keys across replacements. Pass the tree to `SetState`
 by reference, such as `SetState("detail_view", RESULT)` from a tool or Fetch
 callback. Literal dictionary values are interpolated before the Slot mounts.
 
+## Client dates and time
+
+`TODAY` (`$today`) and `NOW` (`$now`) from `prefab_ui.rx` read the browser clock when the expression evaluates. `TODAY` yields a civil date and `NOW` yields a UTC ISO timestamp. They work in values and action arguments. They do not schedule updates.
+
+Use `Calendar(value=TODAY)`, `DatePicker(value=TODAY.add_days(7))`, or `SetState("recorded_at", NOW)`. `.add_days(n)`, `.add_months(n)`, and `.start_of_month()` return `YYYY-MM-DD` dates. Month arithmetic clamps to the last day of the destination month. Use `.local_date()` to get the browser-local date portion of a timestamp.
+
 ## ForEach
 
 `ForEach` yields a `LoopItem` (an Rx subclass). Destructure as

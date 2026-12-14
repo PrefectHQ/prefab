@@ -695,6 +695,10 @@ with ForEach("groups", let={"gi": "{{ $index }}"}):
 
 These are runtime values injected by the framework at specific points in the component tree. They don't exist in global state; access them with `{{ }}` template strings.
 
+#### `$today` and `$now`
+
+Use `TODAY` or `NOW` from `prefab_ui.rx` to read the browser’s current calendar date or UTC ISO timestamp. Both work in component expressions and action arguments. Time passing alone does not trigger a render. [See examples](/expressions/context#today-and-now).
+
 #### `$event`
 
 Available inside action handlers. Contains the value emitted by the interaction:
