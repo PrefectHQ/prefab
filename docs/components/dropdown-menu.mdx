@@ -1,0 +1,105 @@
+---
+title: Dropdown Menu
+description: Open a menu of contextual actions from a button.
+icon: ellipsis
+---
+
+Place a [Button](/components/button) first, followed by `DropdownMenuItem` entries. Selecting an item runs its `on_click` action and dismisses the menu.
+
+<ComponentPreview json={{"view":{"cssClass":"pf-app-root","type":"Div","children":[{"cssClass":"gap-3","type":"Column","children":[{"type":"DropdownMenu","children":[{"type":"Button","label":"Document actions","icon":"ellipsis","variant":"outline","size":"icon","disabled":false},{"type":"DropdownMenuItem","label":"Rename","icon":"pencil","disabled":false,"onClick":{"action":"setState","key":"status","value":"Renaming"}},{"type":"DropdownMenuItem","label":"Archive","icon":"archive","disabled":false,"onClick":{"action":"setState","key":"status","value":"Archived"}},{"type":"DropdownMenuItem","label":"Publish","disabled":true}]},{"content":"{{ status }}","type":"Text"}]}]},"state":{"status":"No action selected"}}} playground="ZnJvbSBwcmVmYWJfdWkuYWN0aW9ucyBpbXBvcnQgU2V0U3RhdGUKZnJvbSBwcmVmYWJfdWkuYXBwIGltcG9ydCBQcmVmYWJBcHAKZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgQnV0dG9uLCBDb2x1bW4sIERyb3Bkb3duTWVudSwgRHJvcGRvd25NZW51SXRlbSwgVGV4dAoKd2l0aCBQcmVmYWJBcHAoc3RhdGU9eyJzdGF0dXMiOiAiTm8gYWN0aW9uIHNlbGVjdGVkIn0pOgogICAgd2l0aCBDb2x1bW4oZ2FwPTMpOgogICAgICAgIHdpdGggRHJvcGRvd25NZW51KCk6CiAgICAgICAgICAgIEJ1dHRvbigiRG9jdW1lbnQgYWN0aW9ucyIsIGljb249ImVsbGlwc2lzIiwgc2l6ZT0iaWNvbiIsIHZhcmlhbnQ9Im91dGxpbmUiKQogICAgICAgICAgICBEcm9wZG93bk1lbnVJdGVtKCJSZW5hbWUiLCBpY29uPSJwZW5jaWwiLCBvbl9jbGljaz1TZXRTdGF0ZSgic3RhdHVzIiwgIlJlbmFtaW5nIikpCiAgICAgICAgICAgIERyb3Bkb3duTWVudUl0ZW0oIkFyY2hpdmUiLCBpY29uPSJhcmNoaXZlIiwgb25fY2xpY2s9U2V0U3RhdGUoInN0YXR1cyIsICJBcmNoaXZlZCIpKQogICAgICAgICAgICBEcm9wZG93bk1lbnVJdGVtKCJQdWJsaXNoIiwgZGlzYWJsZWQ9VHJ1ZSkKICAgICAgICBUZXh0KCJ7eyBzdGF0dXMgfX0iKQo">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
+<CodeGroup>
+```python Dropdown Menu icon="python"
+from prefab_ui.actions import SetState
+from prefab_ui.app import PrefabApp
+from prefab_ui.components import Button, Column, DropdownMenu, DropdownMenuItem, Text
+
+with PrefabApp(state={"status": "No action selected"}):
+    with Column(gap=3):
+        with DropdownMenu():
+            Button("Document actions", icon="ellipsis", size="icon", variant="outline")
+            DropdownMenuItem("Rename", icon="pencil", on_click=SetState("status", "Renaming"))
+            DropdownMenuItem("Archive", icon="archive", on_click=SetState("status", "Archived"))
+            DropdownMenuItem("Publish", disabled=True)
+        Text("{{ status }}")
+```
+```json Protocol icon="brackets-curly"
+{
+  "view": {
+    "cssClass": "pf-app-root",
+    "type": "Div",
+    "children": [
+      {
+        "cssClass": "gap-3",
+        "type": "Column",
+        "children": [
+          {
+            "type": "DropdownMenu",
+            "children": [
+              {
+                "type": "Button",
+                "label": "Document actions",
+                "icon": "ellipsis",
+                "variant": "outline",
+                "size": "icon",
+                "disabled": false
+              },
+              {
+                "type": "DropdownMenuItem",
+                "label": "Rename",
+                "icon": "pencil",
+                "disabled": false,
+                "onClick": {"action": "setState", "key": "status", "value": "Renaming"}
+              },
+              {
+                "type": "DropdownMenuItem",
+                "label": "Archive",
+                "icon": "archive",
+                "disabled": false,
+                "onClick": {"action": "setState", "key": "status", "value": "Archived"}
+              },
+              {"type": "DropdownMenuItem", "label": "Publish", "disabled": true}
+            ]
+          },
+          {"content": "{{ status }}", "type": "Text"}
+        ]
+      }
+    ]
+  },
+  "state": {"status": "No action selected"}
+}
+```
+</CodeGroup>
+</ComponentPreview>
+
+Open the menu with Enter, Up Arrow, or Down Arrow. Use Up and Down to move through items. Enter selects the focused item, and Escape dismisses the menu and returns focus to the trigger. An icon-only trigger uses the Button's label as its accessible name.
+
+## API Reference
+
+<Card icon="code" title="DropdownMenu Parameters">
+<ParamField body="side" type="str | None" default="None">
+  Preferred placement. Use `"top"`, `"right"`, `"bottom"`, or `"left"`. The menu defaults to the bottom.
+</ParamField>
+</Card>
+
+<Card icon="code" title="DropdownMenuItem Parameters">
+<ParamField body="label" type="str">
+  Text shown in the menu. Pass the label positionally or as a keyword argument.
+</ParamField>
+<ParamField body="icon" type="str | None" default="None">
+  Optional Lucide icon name.
+</ParamField>
+<ParamField body="disabled" type="bool | str" default="False">
+  Prevents the item from being activated. Accepts a reactive expression.
+</ParamField>
+<ParamField body="on_click" type="Action | list[Action] | None" default="None">
+  Action or sequence of actions to run when the item is selected.
+</ParamField>
+</Card>
+
+## Protocol Reference
+
+<CardGroup cols={2}>
+<Card title="DropdownMenu" href="/protocol/dropdown-menu" icon="brackets-curly" />
+<Card title="DropdownMenuItem" href="/protocol/dropdown-menu-item" icon="brackets-curly" />
+</CardGroup>

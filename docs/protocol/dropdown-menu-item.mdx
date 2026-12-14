@@ -1,0 +1,88 @@
+---
+title: DropdownMenuItem
+description: JSON Schema for the DropdownMenuItem component.
+---
+
+An action in a DropdownMenu.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "DropdownMenuItem",
+      "default": "DropdownMenuItem",
+      "type": "string"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null,
+      "description": "HTML id attribute for CSS targeting. Applied to the outermost element."
+    },
+    "ariaLabel": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null,
+      "description": "Accessible name, independent of visible text."
+    },
+    "ariaLabelledBy": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null,
+      "description": "Space-separated IDs of elements providing the accessible name."
+    },
+    "cssClass": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null,
+      "description": "CSS/Tailwind classes for styling. Accepts a Responsive() for breakpoint-aware classes."
+    },
+    "onMount": {
+      "default": null,
+      "description": "Action(s) to execute when this component mounts."
+    },
+    "label": {
+      "description": "Text shown in the menu.",
+      "type": "string"
+    },
+    "icon": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null,
+      "description": "Optional Lucide icon name."
+    },
+    "disabled": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "default": false,
+      "description": "Whether the item can be activated."
+    },
+    "onClick": {
+      "$ref": "Action",
+      "description": "Actions to run on selection.",
+      "default": null
+    }
+  },
+  "required": [
+    "type",
+    "label"
+  ]
+}
+```

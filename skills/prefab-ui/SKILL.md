@@ -162,6 +162,18 @@ Use `Card(variant="outline")` for a transparent surface, `Card(variant="muted")`
 for secondary content, and `Card(variant="destructive")` for error or destructive
 states. Use `css_class` for per-card surface and spacing overrides.
 
+### Dropdown menus
+
+Put a Button first in a DropdownMenu, then add DropdownMenuItem actions. A
+menu item runs its `on_click` action and dismisses the menu. Give an icon-only
+Button a descriptive label.
+
+```python
+with DropdownMenu():
+    Button("Document actions", icon="ellipsis", size="icon")
+    DropdownMenuItem("Archive", on_click=SetState("archived", True))
+```
+
 ### Date fields
 
 Use `DatePicker(name="due")` for a themed calendar or `Input(input_type="date", name="due")` for the native picker. Both come from `prefab_ui.components`. For a date and time, see [Local dates and times](references/forms.md#local-dates-and-times).
