@@ -8,6 +8,8 @@ import { ComponentPreview } from "/snippets/component-preview.mdx";
 
 Inputs collect text, email, passwords, and other single-line data from users.
 
+For a calendar that matches your theme, use [`DatePicker`](/components/date-picker). Import it alongside `Input` from `prefab_ui.components`. For the browser’s native picker, use `Input(input_type="date")`.
+
 ## Basic Usage
 
 <ComponentPreview json={{"view":{"name":"input_6","type":"Input","inputType":"text","placeholder":"Enter your email...","disabled":false,"readOnly":false,"required":false}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgSW5wdXQKCklucHV0KHBsYWNlaG9sZGVyPSJFbnRlciB5b3VyIGVtYWlsLi4uIikK">
@@ -336,7 +338,7 @@ Type a name and the greeting updates with each keystroke.
 <Card icon="code" title="Input Parameters">
 
 <ParamField body="input_type" type="str" default="text">
-  Input type: `"text"`, `"email"`, `"password"`, `"number"`, `"tel"`, `"url"`, `"search"`, `"date"`, `"time"`, `"datetime-local"`, `"file"`.
+  Native input type. Use [`DatePicker`](/components/date-picker) for a themed calendar. Supported types include `"text"`, `"email"`, `"password"`, `"number"`, `"tel"`, `"url"`, `"search"`, `"date"`, `"time"`, `"datetime-local"`, `"file"`.
 </ParamField>
 
 <ParamField body="placeholder" type="str | None" default="None">
