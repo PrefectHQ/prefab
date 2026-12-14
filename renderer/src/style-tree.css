@@ -13,7 +13,62 @@
 }
 
 .pf-tree-group {
-  @apply ms-4 border-s border-border ps-2.5;
+  @apply ps-8;
+}
+
+/* Connect each child to its parent's disclosure, ending at the last row.
+   Anchor the elbow to the row so wrapped labels stay centered. */
+.pf-tree-group > .pf-tree-item,
+.pf-tree-row {
+  position: relative;
+}
+
+.pf-tree-group > .pf-tree-item:not(:last-child)::before,
+.pf-tree-group > .pf-tree-item > .pf-tree-row::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset-inline-start: -0.875rem;
+  top: 0;
+  bottom: 0;
+  @apply border-s border-muted-foreground/40;
+}
+
+.pf-tree-group > .pf-tree-item > .pf-tree-row::before {
+  bottom: 50%;
+  @apply w-4 rounded-es-md border-b;
+}
+
+.pf-tree-group > .pf-tree-item:not(:last-child) > .pf-tree-row::before {
+  border-inline-start: 0;
+  border-end-start-radius: 0;
+}
+
+/* Leaves have no disclosure control. Continue the rail up to their icon. */
+.pf-tree-group > .pf-tree-item:not([aria-expanded]) > .pf-tree-row::before {
+  width: var(--pf-tree-leaf-line, 2.75rem);
+}
+
+.pf-tree-no-carets {
+  --pf-tree-leaf-line: 1rem;
+}
+
+.pf-tree-no-lines .pf-tree-group > .pf-tree-item::before,
+.pf-tree-no-lines .pf-tree-group > .pf-tree-item > .pf-tree-row::before,
+.pf-tree-no-icons .pf-tree-icon {
+  display: none;
+}
+
+.pf-tree-icon {
+  @apply size-4 shrink-0 text-muted-foreground;
+}
+
+.pf-tree-item[aria-expanded] > .pf-tree-row > .pf-tree-icon {
+  @apply text-primary fill-primary/10;
+}
+
+.pf-tree-item[aria-selected="true"] > .pf-tree-row > .pf-tree-icon {
+  @apply text-primary;
 }
 
 .pf-tree-row {
@@ -39,7 +94,7 @@
 
 .pf-tree-chevron[data-branch] {
   cursor: var(--pf-action-cursor, pointer);
-  @apply hover:bg-foreground/10 hover:text-foreground;
+  @apply bg-foreground/5 text-foreground hover:bg-foreground/15;
 }
 
 .pf-tree-chevron svg {

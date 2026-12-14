@@ -65,3 +65,35 @@ def test_deep_graph_checks_are_iterative():
         for n in reversed(range(1500))
     ]
     assert len(Tree(nodes=rows).to_json()["nodes"]) == 1500
+
+
+def test_node_icons_are_optional_and_preserve_the_selected_id():
+    tree = Tree(
+        nodes=[
+            TreeNode(id="team", label="Team", icon="users"),
+            TreeNode(id="ops", parent_id="team", label="Operations"),
+        ],
+        value="ops",
+    )
+    wire = tree.to_json()
+    assert wire["nodes"][0]["icon"] == "users"
+    assert "icon" not in wire["nodes"][1]
+    assert wire["value"] == "ops"
+
+
+def test_tree_presentation_keeps_styles_out_of_wire_properties():
+    wire = Tree(
+        nodes=[],
+        show_lines=False,
+        show_icons=False,
+        show_carets=False,
+        collapsible=False,
+        css_class="text-sm",
+    ).to_json()
+    assert set(wire["cssClass"].split()) == {
+        "text-sm",
+        "pf-tree-no-lines",
+        "pf-tree-no-icons",
+    }
+    assert "showIcons" not in wire and "showLines" not in wire
+    assert wire["showCarets"] is False and wire["collapsible"] is False

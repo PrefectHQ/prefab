@@ -8,7 +8,7 @@ import { ComponentPreview } from '/snippets/component-preview.mdx'
 
 Use a `Tree` when a list has a hierarchy, such as teams, categories or folders. Pass flat records in the order you want siblings to appear. Each record has a unique string ID and a label. Set `parent_id` to attach a record to a branch. Omit it for a root.
 
-<ComponentPreview json={{"view":{"cssClass":"gap-2","type":"Column","children":[{"ariaLabel":"Teams","name":"tree_1","value":"apps","type":"Tree","nodes":[{"id":"eng","label":"Engineering","selectable":false},{"id":"platform","label":"Platform","parentId":"eng","selectable":true},{"id":"apps","label":"Applications","parentId":"eng","selectable":true},{"id":"sales","label":"Sales","selectable":false},{"id":"east","label":"East","parentId":"sales","selectable":true},{"id":"west","label":"West","parentId":"sales","selectable":true}],"defaultExpanded":["eng"]},{"content":"Selected team: {{ tree_1 }}","type":"Text"}]},"state":{"tree_1":"apps"}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgQ29sdW1uLCBUZXh0LCBUcmVlLCBUcmVlTm9kZQoKd2l0aCBDb2x1bW4oZ2FwPTIpOgogICAgdGVhbSA9IFRyZWUoCiAgICAgICAgYXJpYV9sYWJlbD0iVGVhbXMiLAogICAgICAgIG5vZGVzPVsKICAgICAgICAgICAgVHJlZU5vZGUoaWQ9ImVuZyIsIGxhYmVsPSJFbmdpbmVlcmluZyIsIHNlbGVjdGFibGU9RmFsc2UpLAogICAgICAgICAgICBUcmVlTm9kZShpZD0icGxhdGZvcm0iLCBsYWJlbD0iUGxhdGZvcm0iLCBwYXJlbnRfaWQ9ImVuZyIpLAogICAgICAgICAgICBUcmVlTm9kZShpZD0iYXBwcyIsIGxhYmVsPSJBcHBsaWNhdGlvbnMiLCBwYXJlbnRfaWQ9ImVuZyIpLAogICAgICAgICAgICBUcmVlTm9kZShpZD0ic2FsZXMiLCBsYWJlbD0iU2FsZXMiLCBzZWxlY3RhYmxlPUZhbHNlKSwKICAgICAgICAgICAgVHJlZU5vZGUoaWQ9ImVhc3QiLCBsYWJlbD0iRWFzdCIsIHBhcmVudF9pZD0ic2FsZXMiKSwKICAgICAgICAgICAgVHJlZU5vZGUoaWQ9Indlc3QiLCBsYWJlbD0iV2VzdCIsIHBhcmVudF9pZD0ic2FsZXMiKSwKICAgICAgICBdLAogICAgICAgIHZhbHVlPSJhcHBzIiwKICAgICAgICBkZWZhdWx0X2V4cGFuZGVkPVsiZW5nIl0sCiAgICApCiAgICBUZXh0KGYiU2VsZWN0ZWQgdGVhbToge3RlYW0ucnh9IikK">
+<ComponentPreview json={{"view":{"cssClass":"gap-2","type":"Column","children":[{"ariaLabel":"Teams","name":"tree_1","value":"apps","type":"Tree","nodes":[{"id":"eng","label":"Engineering","selectable":false},{"id":"platform","label":"Platform","parentId":"eng","icon":"server","selectable":true},{"id":"product","label":"Product","parentId":"eng","selectable":false},{"id":"apps","label":"Applications","parentId":"product","icon":"blocks","selectable":true},{"id":"design","label":"Design","parentId":"product","icon":"palette","selectable":true},{"id":"sales","label":"Sales","selectable":false},{"id":"east","label":"East","parentId":"sales","selectable":true},{"id":"west","label":"West","parentId":"sales","selectable":true}],"defaultExpanded":["eng","product"],"collapsible":true,"showCarets":true},{"content":"Selected team: {{ tree_1 }}","type":"Text"}]},"state":{"tree_1":"apps"}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgQ29sdW1uLCBUZXh0LCBUcmVlLCBUcmVlTm9kZQoKd2l0aCBDb2x1bW4oZ2FwPTIpOgogICAgdGVhbSA9IFRyZWUoCiAgICAgICAgYXJpYV9sYWJlbD0iVGVhbXMiLAogICAgICAgIG5vZGVzPVsKICAgICAgICAgICAgVHJlZU5vZGUoaWQ9ImVuZyIsIGxhYmVsPSJFbmdpbmVlcmluZyIsIHNlbGVjdGFibGU9RmFsc2UpLAogICAgICAgICAgICBUcmVlTm9kZShpZD0icGxhdGZvcm0iLCBsYWJlbD0iUGxhdGZvcm0iLCBwYXJlbnRfaWQ9ImVuZyIsIGljb249InNlcnZlciIpLAogICAgICAgICAgICBUcmVlTm9kZShpZD0icHJvZHVjdCIsIGxhYmVsPSJQcm9kdWN0IiwgcGFyZW50X2lkPSJlbmciLCBzZWxlY3RhYmxlPUZhbHNlKSwKICAgICAgICAgICAgVHJlZU5vZGUoaWQ9ImFwcHMiLCBsYWJlbD0iQXBwbGljYXRpb25zIiwgcGFyZW50X2lkPSJwcm9kdWN0IiwgaWNvbj0iYmxvY2tzIiksCiAgICAgICAgICAgIFRyZWVOb2RlKGlkPSJkZXNpZ24iLCBsYWJlbD0iRGVzaWduIiwgcGFyZW50X2lkPSJwcm9kdWN0IiwgaWNvbj0icGFsZXR0ZSIpLAogICAgICAgICAgICBUcmVlTm9kZShpZD0ic2FsZXMiLCBsYWJlbD0iU2FsZXMiLCBzZWxlY3RhYmxlPUZhbHNlKSwKICAgICAgICAgICAgVHJlZU5vZGUoaWQ9ImVhc3QiLCBsYWJlbD0iRWFzdCIsIHBhcmVudF9pZD0ic2FsZXMiKSwKICAgICAgICAgICAgVHJlZU5vZGUoaWQ9Indlc3QiLCBsYWJlbD0iV2VzdCIsIHBhcmVudF9pZD0ic2FsZXMiKSwKICAgICAgICBdLAogICAgICAgIHZhbHVlPSJhcHBzIiwKICAgICAgICBkZWZhdWx0X2V4cGFuZGVkPVsiZW5nIiwgInByb2R1Y3QiXSwKICAgICkKICAgIFRleHQoZiJTZWxlY3RlZCB0ZWFtOiB7dGVhbS5yeH0iKQo">
 {/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
 <CodeGroup>
 ```python icon="python"
@@ -19,14 +19,16 @@ with Column(gap=2):
         aria_label="Teams",
         nodes=[
             TreeNode(id="eng", label="Engineering", selectable=False),
-            TreeNode(id="platform", label="Platform", parent_id="eng"),
-            TreeNode(id="apps", label="Applications", parent_id="eng"),
+            TreeNode(id="platform", label="Platform", parent_id="eng", icon="server"),
+            TreeNode(id="product", label="Product", parent_id="eng", selectable=False),
+            TreeNode(id="apps", label="Applications", parent_id="product", icon="blocks"),
+            TreeNode(id="design", label="Design", parent_id="product", icon="palette"),
             TreeNode(id="sales", label="Sales", selectable=False),
             TreeNode(id="east", label="East", parent_id="sales"),
             TreeNode(id="west", label="West", parent_id="sales"),
         ],
         value="apps",
-        default_expanded=["eng"],
+        default_expanded=["eng", "product"],
     )
     Text(f"Selected team: {team.rx}")
 ```
@@ -43,13 +45,35 @@ with Column(gap=2):
         "type": "Tree",
         "nodes": [
           {"id": "eng", "label": "Engineering", "selectable": false},
-          {"id": "platform", "label": "Platform", "parentId": "eng", "selectable": true},
-          {"id": "apps", "label": "Applications", "parentId": "eng", "selectable": true},
+          {
+            "id": "platform",
+            "label": "Platform",
+            "parentId": "eng",
+            "icon": "server",
+            "selectable": true
+          },
+          {"id": "product", "label": "Product", "parentId": "eng", "selectable": false},
+          {
+            "id": "apps",
+            "label": "Applications",
+            "parentId": "product",
+            "icon": "blocks",
+            "selectable": true
+          },
+          {
+            "id": "design",
+            "label": "Design",
+            "parentId": "product",
+            "icon": "palette",
+            "selectable": true
+          },
           {"id": "sales", "label": "Sales", "selectable": false},
           {"id": "east", "label": "East", "parentId": "sales", "selectable": true},
           {"id": "west", "label": "West", "parentId": "sales", "selectable": true}
         ],
-        "defaultExpanded": ["eng"]
+        "defaultExpanded": ["eng", "product"],
+        "collapsible": true,
+        "showCarets": true
       },
       {"content": "Selected team: {{ tree_1 }}", "type": "Text"}
     ]
@@ -62,9 +86,299 @@ with Column(gap=2):
 
 ## Selection and expansion
 
-Click a label to select it or use the chevron to open and close a branch. A branch with `selectable=False` opens and closes when you click its label. Closing a branch preserves its selection.
+Click a caret to expand a branch without selecting it. Set `selectable=False` on a branch to make the entire row toggle its children. Closing a branch preserves the selected ID.
 
-Use Up and Down to move through visible rows. Right opens a branch or moves to its first child. Left closes a branch or returns to its parent. Press Enter or Space to activate the focused row. You can also type the start of a label.
+Use Up and Down to move between visible rows. Right opens a branch or moves to its first child. Left closes a branch or returns to its parent. Press Enter or Space to activate the focused row.
+
+## Open specific branches
+
+Branches start closed. Pass branch IDs to `default_expanded` to open a path on first render. Here Docs starts open and API starts closed. Expand API to reveal its pages.
+
+<ComponentPreview json={{"view":{"ariaLabel":"Open specific branches","name":"tree_2","type":"Tree","nodes":[{"id":"docs","label":"Docs","selectable":false},{"id":"intro","label":"Overview","parentId":"docs","selectable":true},{"id":"api","label":"API","parentId":"docs","selectable":false},{"id":"tree","label":"Tree","parentId":"api","selectable":true},{"id":"form","label":"Form","parentId":"api","selectable":true}],"defaultExpanded":["docs"],"collapsible":true,"showCarets":true}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgVHJlZSwgVHJlZU5vZGUKClRyZWUoCiAgICBhcmlhX2xhYmVsPSJPcGVuIHNwZWNpZmljIGJyYW5jaGVzIiwKICAgIGRlZmF1bHRfZXhwYW5kZWQ9WyJkb2NzIl0sCiAgICBub2Rlcz1bCiAgICAgICAgVHJlZU5vZGUoaWQ9ImRvY3MiLCBsYWJlbD0iRG9jcyIsIHNlbGVjdGFibGU9RmFsc2UpLAogICAgICAgIFRyZWVOb2RlKGlkPSJpbnRybyIsIGxhYmVsPSJPdmVydmlldyIsIHBhcmVudF9pZD0iZG9jcyIpLAogICAgICAgIFRyZWVOb2RlKGlkPSJhcGkiLCBsYWJlbD0iQVBJIiwgcGFyZW50X2lkPSJkb2NzIiwgc2VsZWN0YWJsZT1GYWxzZSksCiAgICAgICAgVHJlZU5vZGUoaWQ9InRyZWUiLCBsYWJlbD0iVHJlZSIsIHBhcmVudF9pZD0iYXBpIiksCiAgICAgICAgVHJlZU5vZGUoaWQ9ImZvcm0iLCBsYWJlbD0iRm9ybSIsIHBhcmVudF9pZD0iYXBpIiksCiAgICBdLAopCg">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
+<CodeGroup>
+```python icon="python"
+from prefab_ui.components import Tree, TreeNode
+
+Tree(
+    aria_label="Open specific branches",
+    default_expanded=["docs"],
+    nodes=[
+        TreeNode(id="docs", label="Docs", selectable=False),
+        TreeNode(id="intro", label="Overview", parent_id="docs"),
+        TreeNode(id="api", label="API", parent_id="docs", selectable=False),
+        TreeNode(id="tree", label="Tree", parent_id="api"),
+        TreeNode(id="form", label="Form", parent_id="api"),
+    ],
+)
+```
+```json Protocol icon="brackets-curly"
+{
+  "view": {
+    "ariaLabel": "Open specific branches",
+    "name": "tree_2",
+    "type": "Tree",
+    "nodes": [
+      {"id": "docs", "label": "Docs", "selectable": false},
+      {"id": "intro", "label": "Overview", "parentId": "docs", "selectable": true},
+      {"id": "api", "label": "API", "parentId": "docs", "selectable": false},
+      {"id": "tree", "label": "Tree", "parentId": "api", "selectable": true},
+      {"id": "form", "label": "Form", "parentId": "api", "selectable": true}
+    ],
+    "defaultExpanded": ["docs"],
+    "collapsible": true,
+    "showCarets": true
+  }
+}
+```
+</CodeGroup>
+</ComponentPreview>
+
+## Keep every branch open
+
+Set `collapsible=False` to show the full hierarchy, including records loaded later. This hides the carets and overrides `default_expanded`. Select a page to change the highlight.
+
+<ComponentPreview json={{"view":{"ariaLabel":"Keep every branch open","name":"tree_3","value":"tree","type":"Tree","nodes":[{"id":"docs","label":"Docs","selectable":false},{"id":"intro","label":"Overview","parentId":"docs","selectable":true},{"id":"api","label":"API","parentId":"docs","selectable":false},{"id":"tree","label":"Tree","parentId":"api","selectable":true},{"id":"form","label":"Form","parentId":"api","selectable":true}],"defaultExpanded":[],"collapsible":false,"showCarets":true},"state":{"tree_3":"tree"}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgVHJlZSwgVHJlZU5vZGUKClRyZWUoCiAgICBhcmlhX2xhYmVsPSJLZWVwIGV2ZXJ5IGJyYW5jaCBvcGVuIiwKICAgIGNvbGxhcHNpYmxlPUZhbHNlLAogICAgdmFsdWU9InRyZWUiLAogICAgbm9kZXM9WwogICAgICAgIFRyZWVOb2RlKGlkPSJkb2NzIiwgbGFiZWw9IkRvY3MiLCBzZWxlY3RhYmxlPUZhbHNlKSwKICAgICAgICBUcmVlTm9kZShpZD0iaW50cm8iLCBsYWJlbD0iT3ZlcnZpZXciLCBwYXJlbnRfaWQ9ImRvY3MiKSwKICAgICAgICBUcmVlTm9kZShpZD0iYXBpIiwgbGFiZWw9IkFQSSIsIHBhcmVudF9pZD0iZG9jcyIsIHNlbGVjdGFibGU9RmFsc2UpLAogICAgICAgIFRyZWVOb2RlKGlkPSJ0cmVlIiwgbGFiZWw9IlRyZWUiLCBwYXJlbnRfaWQ9ImFwaSIpLAogICAgICAgIFRyZWVOb2RlKGlkPSJmb3JtIiwgbGFiZWw9IkZvcm0iLCBwYXJlbnRfaWQ9ImFwaSIpLAogICAgXSwKKQo">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
+<CodeGroup>
+```python icon="python"
+from prefab_ui.components import Tree, TreeNode
+
+Tree(
+    aria_label="Keep every branch open",
+    collapsible=False,
+    value="tree",
+    nodes=[
+        TreeNode(id="docs", label="Docs", selectable=False),
+        TreeNode(id="intro", label="Overview", parent_id="docs"),
+        TreeNode(id="api", label="API", parent_id="docs", selectable=False),
+        TreeNode(id="tree", label="Tree", parent_id="api"),
+        TreeNode(id="form", label="Form", parent_id="api"),
+    ],
+)
+```
+```json Protocol icon="brackets-curly"
+{
+  "view": {
+    "ariaLabel": "Keep every branch open",
+    "name": "tree_3",
+    "value": "tree",
+    "type": "Tree",
+    "nodes": [
+      {"id": "docs", "label": "Docs", "selectable": false},
+      {"id": "intro", "label": "Overview", "parentId": "docs", "selectable": true},
+      {"id": "api", "label": "API", "parentId": "docs", "selectable": false},
+      {"id": "tree", "label": "Tree", "parentId": "api", "selectable": true},
+      {"id": "form", "label": "Form", "parentId": "api", "selectable": true}
+    ],
+    "defaultExpanded": [],
+    "collapsible": false,
+    "showCarets": true
+  },
+  "state": {"tree_3": "tree"}
+}
+```
+</CodeGroup>
+</ComponentPreview>
+
+## Hide the carets
+
+With `show_carets=False`, branches still open and close. Click the API row or use the arrow keys. A selectable branch also becomes selected when activated.
+
+<ComponentPreview json={{"view":{"ariaLabel":"Hide the carets","name":"tree_4","type":"Tree","nodes":[{"id":"docs","label":"Docs","selectable":false},{"id":"intro","label":"Overview","parentId":"docs","selectable":true},{"id":"api","label":"API","parentId":"docs","selectable":false},{"id":"tree","label":"Tree","parentId":"api","selectable":true},{"id":"form","label":"Form","parentId":"api","selectable":true}],"defaultExpanded":["docs","api"],"collapsible":true,"showCarets":false}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgVHJlZSwgVHJlZU5vZGUKClRyZWUoCiAgICBhcmlhX2xhYmVsPSJIaWRlIHRoZSBjYXJldHMiLAogICAgc2hvd19jYXJldHM9RmFsc2UsCiAgICBkZWZhdWx0X2V4cGFuZGVkPVsiZG9jcyIsICJhcGkiXSwKICAgIG5vZGVzPVsKICAgICAgICBUcmVlTm9kZShpZD0iZG9jcyIsIGxhYmVsPSJEb2NzIiwgc2VsZWN0YWJsZT1GYWxzZSksCiAgICAgICAgVHJlZU5vZGUoaWQ9ImludHJvIiwgbGFiZWw9Ik92ZXJ2aWV3IiwgcGFyZW50X2lkPSJkb2NzIiksCiAgICAgICAgVHJlZU5vZGUoaWQ9ImFwaSIsIGxhYmVsPSJBUEkiLCBwYXJlbnRfaWQ9ImRvY3MiLCBzZWxlY3RhYmxlPUZhbHNlKSwKICAgICAgICBUcmVlTm9kZShpZD0idHJlZSIsIGxhYmVsPSJUcmVlIiwgcGFyZW50X2lkPSJhcGkiKSwKICAgICAgICBUcmVlTm9kZShpZD0iZm9ybSIsIGxhYmVsPSJGb3JtIiwgcGFyZW50X2lkPSJhcGkiKSwKICAgIF0sCikK">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
+<CodeGroup>
+```python icon="python"
+from prefab_ui.components import Tree, TreeNode
+
+Tree(
+    aria_label="Hide the carets",
+    show_carets=False,
+    default_expanded=["docs", "api"],
+    nodes=[
+        TreeNode(id="docs", label="Docs", selectable=False),
+        TreeNode(id="intro", label="Overview", parent_id="docs"),
+        TreeNode(id="api", label="API", parent_id="docs", selectable=False),
+        TreeNode(id="tree", label="Tree", parent_id="api"),
+        TreeNode(id="form", label="Form", parent_id="api"),
+    ],
+)
+```
+```json Protocol icon="brackets-curly"
+{
+  "view": {
+    "ariaLabel": "Hide the carets",
+    "name": "tree_4",
+    "type": "Tree",
+    "nodes": [
+      {"id": "docs", "label": "Docs", "selectable": false},
+      {"id": "intro", "label": "Overview", "parentId": "docs", "selectable": true},
+      {"id": "api", "label": "API", "parentId": "docs", "selectable": false},
+      {"id": "tree", "label": "Tree", "parentId": "api", "selectable": true},
+      {"id": "form", "label": "Form", "parentId": "api", "selectable": true}
+    ],
+    "defaultExpanded": ["docs", "api"],
+    "collapsible": true,
+    "showCarets": false
+  }
+}
+```
+</CodeGroup>
+</ComponentPreview>
+
+## Choose icons
+
+Branches switch between closed and open folders. Leaves use a document icon. Assign a Lucide name to `TreeNode.icon` to replace either default. A custom icon stays the same as the branch opens and closes.
+
+<ComponentPreview json={{"view":{"ariaLabel":"Choose icons","name":"tree_5","type":"Tree","nodes":[{"id":"repo","label":"prefab","icon":"github","selectable":false},{"id":"src","label":"src","parentId":"repo","selectable":false},{"id":"main","label":"main.py","parentId":"src","icon":"file-code","selectable":true},{"id":"readme","label":"README.md","parentId":"repo","icon":"book-open","selectable":true},{"id":"config","label":"config.json","parentId":"repo","icon":"braces","selectable":true}],"defaultExpanded":["repo"],"collapsible":true,"showCarets":true}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgVHJlZSwgVHJlZU5vZGUKClRyZWUoCiAgICBhcmlhX2xhYmVsPSJDaG9vc2UgaWNvbnMiLAogICAgZGVmYXVsdF9leHBhbmRlZD1bInJlcG8iXSwKICAgIG5vZGVzPVsKICAgICAgICBUcmVlTm9kZShpZD0icmVwbyIsIGxhYmVsPSJwcmVmYWIiLCBpY29uPSJnaXRodWIiLCBzZWxlY3RhYmxlPUZhbHNlKSwKICAgICAgICBUcmVlTm9kZShpZD0ic3JjIiwgbGFiZWw9InNyYyIsIHBhcmVudF9pZD0icmVwbyIsIHNlbGVjdGFibGU9RmFsc2UpLAogICAgICAgIFRyZWVOb2RlKGlkPSJtYWluIiwgbGFiZWw9Im1haW4ucHkiLCBwYXJlbnRfaWQ9InNyYyIsIGljb249ImZpbGUtY29kZSIpLAogICAgICAgIFRyZWVOb2RlKGlkPSJyZWFkbWUiLCBsYWJlbD0iUkVBRE1FLm1kIiwgcGFyZW50X2lkPSJyZXBvIiwgaWNvbj0iYm9vay1vcGVuIiksCiAgICAgICAgVHJlZU5vZGUoaWQ9ImNvbmZpZyIsIGxhYmVsPSJjb25maWcuanNvbiIsIHBhcmVudF9pZD0icmVwbyIsIGljb249ImJyYWNlcyIpLAogICAgXSwKKQo">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
+<CodeGroup>
+```python icon="python"
+from prefab_ui.components import Tree, TreeNode
+
+Tree(
+    aria_label="Choose icons",
+    default_expanded=["repo"],
+    nodes=[
+        TreeNode(id="repo", label="prefab", icon="github", selectable=False),
+        TreeNode(id="src", label="src", parent_id="repo", selectable=False),
+        TreeNode(id="main", label="main.py", parent_id="src", icon="file-code"),
+        TreeNode(id="readme", label="README.md", parent_id="repo", icon="book-open"),
+        TreeNode(id="config", label="config.json", parent_id="repo", icon="braces"),
+    ],
+)
+```
+```json Protocol icon="brackets-curly"
+{
+  "view": {
+    "ariaLabel": "Choose icons",
+    "name": "tree_5",
+    "type": "Tree",
+    "nodes": [
+      {"id": "repo", "label": "prefab", "icon": "github", "selectable": false},
+      {"id": "src", "label": "src", "parentId": "repo", "selectable": false},
+      {
+        "id": "main",
+        "label": "main.py",
+        "parentId": "src",
+        "icon": "file-code",
+        "selectable": true
+      },
+      {
+        "id": "readme",
+        "label": "README.md",
+        "parentId": "repo",
+        "icon": "book-open",
+        "selectable": true
+      },
+      {
+        "id": "config",
+        "label": "config.json",
+        "parentId": "repo",
+        "icon": "braces",
+        "selectable": true
+      }
+    ],
+    "defaultExpanded": ["repo"],
+    "collapsible": true,
+    "showCarets": true
+  }
+}
+```
+</CodeGroup>
+</ComponentPreview>
+
+## Hide the guide lines
+
+Set `show_lines=False` to use indentation alone. Carets and icons stay visible.
+
+<ComponentPreview json={{"view":{"ariaLabel":"Hide the guide lines","cssClass":"pf-tree-no-lines","name":"tree_6","type":"Tree","nodes":[{"id":"docs","label":"Docs","selectable":false},{"id":"intro","label":"Overview","parentId":"docs","selectable":true},{"id":"api","label":"API","parentId":"docs","selectable":false},{"id":"tree","label":"Tree","parentId":"api","selectable":true},{"id":"form","label":"Form","parentId":"api","selectable":true}],"defaultExpanded":["docs","api"],"collapsible":true,"showCarets":true}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgVHJlZSwgVHJlZU5vZGUKClRyZWUoCiAgICBhcmlhX2xhYmVsPSJIaWRlIHRoZSBndWlkZSBsaW5lcyIsCiAgICBzaG93X2xpbmVzPUZhbHNlLAogICAgZGVmYXVsdF9leHBhbmRlZD1bImRvY3MiLCAiYXBpIl0sCiAgICBub2Rlcz1bCiAgICAgICAgVHJlZU5vZGUoaWQ9ImRvY3MiLCBsYWJlbD0iRG9jcyIsIHNlbGVjdGFibGU9RmFsc2UpLAogICAgICAgIFRyZWVOb2RlKGlkPSJpbnRybyIsIGxhYmVsPSJPdmVydmlldyIsIHBhcmVudF9pZD0iZG9jcyIpLAogICAgICAgIFRyZWVOb2RlKGlkPSJhcGkiLCBsYWJlbD0iQVBJIiwgcGFyZW50X2lkPSJkb2NzIiwgc2VsZWN0YWJsZT1GYWxzZSksCiAgICAgICAgVHJlZU5vZGUoaWQ9InRyZWUiLCBsYWJlbD0iVHJlZSIsIHBhcmVudF9pZD0iYXBpIiksCiAgICAgICAgVHJlZU5vZGUoaWQ9ImZvcm0iLCBsYWJlbD0iRm9ybSIsIHBhcmVudF9pZD0iYXBpIiksCiAgICBdLAopCg">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
+<CodeGroup>
+```python icon="python"
+from prefab_ui.components import Tree, TreeNode
+
+Tree(
+    aria_label="Hide the guide lines",
+    show_lines=False,
+    default_expanded=["docs", "api"],
+    nodes=[
+        TreeNode(id="docs", label="Docs", selectable=False),
+        TreeNode(id="intro", label="Overview", parent_id="docs"),
+        TreeNode(id="api", label="API", parent_id="docs", selectable=False),
+        TreeNode(id="tree", label="Tree", parent_id="api"),
+        TreeNode(id="form", label="Form", parent_id="api"),
+    ],
+)
+```
+```json Protocol icon="brackets-curly"
+{
+  "view": {
+    "ariaLabel": "Hide the guide lines",
+    "cssClass": "pf-tree-no-lines",
+    "name": "tree_6",
+    "type": "Tree",
+    "nodes": [
+      {"id": "docs", "label": "Docs", "selectable": false},
+      {"id": "intro", "label": "Overview", "parentId": "docs", "selectable": true},
+      {"id": "api", "label": "API", "parentId": "docs", "selectable": false},
+      {"id": "tree", "label": "Tree", "parentId": "api", "selectable": true},
+      {"id": "form", "label": "Form", "parentId": "api", "selectable": true}
+    ],
+    "defaultExpanded": ["docs", "api"],
+    "collapsible": true,
+    "showCarets": true
+  }
+}
+```
+</CodeGroup>
+</ComponentPreview>
+
+## Use a text outline
+
+Set `show_icons=False` to hide all icons, including custom ones. Keep the lines to trace each page back to its parent, or combine this with `show_lines=False` for a simpler outline.
+
+<ComponentPreview json={{"view":{"ariaLabel":"Use a text outline","cssClass":"pf-tree-no-icons","name":"tree_7","type":"Tree","nodes":[{"id":"docs","label":"Docs","selectable":false},{"id":"intro","label":"Overview","parentId":"docs","selectable":true},{"id":"api","label":"API","parentId":"docs","selectable":false},{"id":"tree","label":"Tree","parentId":"api","selectable":true},{"id":"form","label":"Form","parentId":"api","selectable":true}],"defaultExpanded":["docs","api"],"collapsible":true,"showCarets":true}}} playground="ZnJvbSBwcmVmYWJfdWkuY29tcG9uZW50cyBpbXBvcnQgVHJlZSwgVHJlZU5vZGUKClRyZWUoCiAgICBhcmlhX2xhYmVsPSJVc2UgYSB0ZXh0IG91dGxpbmUiLAogICAgc2hvd19pY29ucz1GYWxzZSwKICAgIGRlZmF1bHRfZXhwYW5kZWQ9WyJkb2NzIiwgImFwaSJdLAogICAgbm9kZXM9WwogICAgICAgIFRyZWVOb2RlKGlkPSJkb2NzIiwgbGFiZWw9IkRvY3MiLCBzZWxlY3RhYmxlPUZhbHNlKSwKICAgICAgICBUcmVlTm9kZShpZD0iaW50cm8iLCBsYWJlbD0iT3ZlcnZpZXciLCBwYXJlbnRfaWQ9ImRvY3MiKSwKICAgICAgICBUcmVlTm9kZShpZD0iYXBpIiwgbGFiZWw9IkFQSSIsIHBhcmVudF9pZD0iZG9jcyIsIHNlbGVjdGFibGU9RmFsc2UpLAogICAgICAgIFRyZWVOb2RlKGlkPSJ0cmVlIiwgbGFiZWw9IlRyZWUiLCBwYXJlbnRfaWQ9ImFwaSIpLAogICAgICAgIFRyZWVOb2RlKGlkPSJmb3JtIiwgbGFiZWw9IkZvcm0iLCBwYXJlbnRfaWQ9ImFwaSIpLAogICAgXSwKKQo">
+{/* Generated preview data via tools/render_previews.py. Edit the Python block below. */}
+<CodeGroup>
+```python icon="python"
+from prefab_ui.components import Tree, TreeNode
+
+Tree(
+    aria_label="Use a text outline",
+    show_icons=False,
+    default_expanded=["docs", "api"],
+    nodes=[
+        TreeNode(id="docs", label="Docs", selectable=False),
+        TreeNode(id="intro", label="Overview", parent_id="docs"),
+        TreeNode(id="api", label="API", parent_id="docs", selectable=False),
+        TreeNode(id="tree", label="Tree", parent_id="api"),
+        TreeNode(id="form", label="Form", parent_id="api"),
+    ],
+)
+```
+```json Protocol icon="brackets-curly"
+{
+  "view": {
+    "ariaLabel": "Use a text outline",
+    "cssClass": "pf-tree-no-icons",
+    "name": "tree_7",
+    "type": "Tree",
+    "nodes": [
+      {"id": "docs", "label": "Docs", "selectable": false},
+      {"id": "intro", "label": "Overview", "parentId": "docs", "selectable": true},
+      {"id": "api", "label": "API", "parentId": "docs", "selectable": false},
+      {"id": "tree", "label": "Tree", "parentId": "api", "selectable": true},
+      {"id": "form", "label": "Form", "parentId": "api", "selectable": true}
+    ],
+    "defaultExpanded": ["docs", "api"],
+    "collapsible": true,
+    "showCarets": true
+  }
+}
+```
+</CodeGroup>
+</ComponentPreview>
 
 ## Loading records
 
@@ -92,6 +406,10 @@ Tree(
 | `name` | State key for the selected ID. Generated when omitted. |
 | `value` | Initially selected ID. |
 | `default_expanded` | Branch IDs to expand on mount. Defaults to an empty list. |
+| `collapsible` | Allow expansion and collapse. Set to `False` to keep all branches open. |
+| `show_carets` | Show branch toggles. Defaults to `True` when collapsible. |
+| `show_icons` | Show default and custom icons. Defaults to `True`. |
+| `show_lines` | Connect parent and child rows. Defaults to `True`. |
 | `on_change` | Actions invoked after the selected ID changes. Read it with `$event`. |
 
 ## Protocol reference

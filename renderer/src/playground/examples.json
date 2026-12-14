@@ -2047,7 +2047,37 @@
   {
     "title": "icon=\"python\"",
     "category": "Components",
-    "code": "from prefab_ui.components import Column, Text, Tree, TreeNode\n\nwith Column(gap=2):\n    team = Tree(\n        aria_label=\"Teams\",\n        nodes=[\n            TreeNode(id=\"eng\", label=\"Engineering\", selectable=False),\n            TreeNode(id=\"platform\", label=\"Platform\", parent_id=\"eng\"),\n            TreeNode(id=\"apps\", label=\"Applications\", parent_id=\"eng\"),\n            TreeNode(id=\"sales\", label=\"Sales\", selectable=False),\n            TreeNode(id=\"east\", label=\"East\", parent_id=\"sales\"),\n            TreeNode(id=\"west\", label=\"West\", parent_id=\"sales\"),\n        ],\n        value=\"apps\",\n        default_expanded=[\"eng\"],\n    )\n    Text(f\"Selected team: {team.rx}\")"
+    "code": "from prefab_ui.components import Column, Text, Tree, TreeNode\n\nwith Column(gap=2):\n    team = Tree(\n        aria_label=\"Teams\",\n        nodes=[\n            TreeNode(id=\"eng\", label=\"Engineering\", selectable=False),\n            TreeNode(id=\"platform\", label=\"Platform\", parent_id=\"eng\", icon=\"server\"),\n            TreeNode(id=\"product\", label=\"Product\", parent_id=\"eng\", selectable=False),\n            TreeNode(id=\"apps\", label=\"Applications\", parent_id=\"product\", icon=\"blocks\"),\n            TreeNode(id=\"design\", label=\"Design\", parent_id=\"product\", icon=\"palette\"),\n            TreeNode(id=\"sales\", label=\"Sales\", selectable=False),\n            TreeNode(id=\"east\", label=\"East\", parent_id=\"sales\"),\n            TreeNode(id=\"west\", label=\"West\", parent_id=\"sales\"),\n        ],\n        value=\"apps\",\n        default_expanded=[\"eng\", \"product\"],\n    )\n    Text(f\"Selected team: {team.rx}\")"
+  },
+  {
+    "title": "icon=\"python\"",
+    "category": "Components",
+    "code": "from prefab_ui.components import Tree, TreeNode\n\nTree(\n    aria_label=\"Open specific branches\",\n    default_expanded=[\"docs\"],\n    nodes=[\n        TreeNode(id=\"docs\", label=\"Docs\", selectable=False),\n        TreeNode(id=\"intro\", label=\"Overview\", parent_id=\"docs\"),\n        TreeNode(id=\"api\", label=\"API\", parent_id=\"docs\", selectable=False),\n        TreeNode(id=\"tree\", label=\"Tree\", parent_id=\"api\"),\n        TreeNode(id=\"form\", label=\"Form\", parent_id=\"api\"),\n    ],\n)"
+  },
+  {
+    "title": "icon=\"python\"",
+    "category": "Components",
+    "code": "from prefab_ui.components import Tree, TreeNode\n\nTree(\n    aria_label=\"Keep every branch open\",\n    collapsible=False,\n    value=\"tree\",\n    nodes=[\n        TreeNode(id=\"docs\", label=\"Docs\", selectable=False),\n        TreeNode(id=\"intro\", label=\"Overview\", parent_id=\"docs\"),\n        TreeNode(id=\"api\", label=\"API\", parent_id=\"docs\", selectable=False),\n        TreeNode(id=\"tree\", label=\"Tree\", parent_id=\"api\"),\n        TreeNode(id=\"form\", label=\"Form\", parent_id=\"api\"),\n    ],\n)"
+  },
+  {
+    "title": "icon=\"python\"",
+    "category": "Components",
+    "code": "from prefab_ui.components import Tree, TreeNode\n\nTree(\n    aria_label=\"Hide the carets\",\n    show_carets=False,\n    default_expanded=[\"docs\", \"api\"],\n    nodes=[\n        TreeNode(id=\"docs\", label=\"Docs\", selectable=False),\n        TreeNode(id=\"intro\", label=\"Overview\", parent_id=\"docs\"),\n        TreeNode(id=\"api\", label=\"API\", parent_id=\"docs\", selectable=False),\n        TreeNode(id=\"tree\", label=\"Tree\", parent_id=\"api\"),\n        TreeNode(id=\"form\", label=\"Form\", parent_id=\"api\"),\n    ],\n)"
+  },
+  {
+    "title": "icon=\"python\"",
+    "category": "Components",
+    "code": "from prefab_ui.components import Tree, TreeNode\n\nTree(\n    aria_label=\"Choose icons\",\n    default_expanded=[\"repo\"],\n    nodes=[\n        TreeNode(id=\"repo\", label=\"prefab\", icon=\"github\", selectable=False),\n        TreeNode(id=\"src\", label=\"src\", parent_id=\"repo\", selectable=False),\n        TreeNode(id=\"main\", label=\"main.py\", parent_id=\"src\", icon=\"file-code\"),\n        TreeNode(id=\"readme\", label=\"README.md\", parent_id=\"repo\", icon=\"book-open\"),\n        TreeNode(id=\"config\", label=\"config.json\", parent_id=\"repo\", icon=\"braces\"),\n    ],\n)"
+  },
+  {
+    "title": "icon=\"python\"",
+    "category": "Components",
+    "code": "from prefab_ui.components import Tree, TreeNode\n\nTree(\n    aria_label=\"Hide the guide lines\",\n    show_lines=False,\n    default_expanded=[\"docs\", \"api\"],\n    nodes=[\n        TreeNode(id=\"docs\", label=\"Docs\", selectable=False),\n        TreeNode(id=\"intro\", label=\"Overview\", parent_id=\"docs\"),\n        TreeNode(id=\"api\", label=\"API\", parent_id=\"docs\", selectable=False),\n        TreeNode(id=\"tree\", label=\"Tree\", parent_id=\"api\"),\n        TreeNode(id=\"form\", label=\"Form\", parent_id=\"api\"),\n    ],\n)"
+  },
+  {
+    "title": "icon=\"python\"",
+    "category": "Components",
+    "code": "from prefab_ui.components import Tree, TreeNode\n\nTree(\n    aria_label=\"Use a text outline\",\n    show_icons=False,\n    default_expanded=[\"docs\", \"api\"],\n    nodes=[\n        TreeNode(id=\"docs\", label=\"Docs\", selectable=False),\n        TreeNode(id=\"intro\", label=\"Overview\", parent_id=\"docs\"),\n        TreeNode(id=\"api\", label=\"API\", parent_id=\"docs\", selectable=False),\n        TreeNode(id=\"tree\", label=\"Tree\", parent_id=\"api\"),\n        TreeNode(id=\"form\", label=\"Form\", parent_id=\"api\"),\n    ],\n)"
   },
   {
     "title": "Tree",

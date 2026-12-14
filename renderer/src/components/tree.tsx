@@ -1,4 +1,5 @@
-import { ChevronRight } from "lucide-react";
+import { useIcon } from "@/lib/icons";
+import { ChevronRight, FileText, Folder, FolderOpen } from "lucide-react";
 import { useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { cn } from "@/lib/utils";
 import {
@@ -10,6 +11,8 @@ import type { TreeNodeWire } from "../schemas/tree";
 
 interface TreeProps extends AccessibleNameProps {
   nodes?: TreeNodeWire[];
+  collapsible?: boolean;
+  showCarets?: boolean;
   defaultExpanded?: string[];
   value?: string;
   onValueChange?: (id: string) => void;
@@ -20,6 +23,7 @@ interface TreeProps extends AccessibleNameProps {
 interface Branch {
   id: string;
   label: string;
+  icon?: string;
   selectable: boolean;
   children: Branch[];
   parent?: Branch;
@@ -54,6 +58,7 @@ function buildForest(nodes: unknown): { roots: Branch[]; invalid: boolean } {
     branches.set(node.id, {
       id: node.id,
       label: node.label,
+      icon: typeof node.icon === "string" ? node.icon : undefined,
       selectable: node.selectable !== false,
       children: [],
     });
@@ -94,7 +99,8 @@ function flatten(roots: Branch[], expanded?: ReadonlySet<string>): Branch[] {
 }
 
 interface TreeInteraction {
-  expanded: ReadonlySet<string>;
+  expanded?: ReadonlySet<string>;
+  showCarets: boolean;
   selected: string | undefined;
   tabStop: string | undefined;
   setRow: (id: string, element: HTMLLIElement | null) => void;
@@ -108,7 +114,10 @@ interface TreeInteraction {
 function TreeItem({ branch, tree }: { branch: Branch; tree: TreeInteraction }) {
   const { id, label, children, selectable } = branch;
   const isParent = children.length > 0;
-  const isOpen = isParent && tree.expanded.has(id);
+  const isOpen = isParent && (tree.expanded?.has(id) ?? true);
+  const Icon =
+    useIcon(branch.icon) ??
+    (isOpen ? FolderOpen : isParent ? Folder : FileText);
 
   return (
     <li
@@ -126,28 +135,33 @@ function TreeItem({ branch, tree }: { branch: Branch; tree: TreeInteraction }) {
     >
       <div
         className="pf-tree-row"
-        data-interactive={selectable || isParent || undefined}
+        data-interactive={
+          selectable || (isParent && tree.expanded !== undefined) || undefined
+        }
         onClick={() => {
           tree.focus(id);
           tree.activate(branch);
         }}
       >
-        <span
-          className="pf-tree-chevron"
-          aria-hidden="true"
-          data-branch={isParent || undefined}
-          onClick={
-            isParent
-              ? (event) => {
-                  event.stopPropagation();
-                  tree.focus(id);
-                  tree.toggle(id);
-                }
-              : undefined
-          }
-        >
-          {isParent && <ChevronRight />}
-        </span>
+        {tree.showCarets && (
+          <span
+            className="pf-tree-chevron"
+            aria-hidden="true"
+            data-branch={isParent || undefined}
+            onClick={
+              isParent
+                ? (event) => {
+                    event.stopPropagation();
+                    tree.focus(id);
+                    tree.toggle(id);
+                  }
+                : undefined
+            }
+          >
+            {isParent && <ChevronRight strokeWidth={2.5} />}
+          </span>
+        )}
+        <Icon className="pf-tree-icon" aria-hidden="true" />
         <span className="pf-tree-label">{label}</span>
       </div>
       {isOpen && (
@@ -164,15 +178,18 @@ function TreeItem({ branch, tree }: { branch: Branch; tree: TreeInteraction }) {
 export function PrefabTree({
   nodes,
   defaultExpanded,
+  collapsible = true,
+  showCarets = true,
   value,
   onValueChange,
   id,
   className,
   ...accessibleName
 }: TreeProps) {
-  const [expanded, setExpanded] = useState(
+  const [openIds, setExpanded] = useState(
     () => new Set(Array.isArray(defaultExpanded) ? defaultExpanded : []),
   );
+  const expanded = collapsible ? openIds : undefined;
   const [internalValue, setInternalValue] = useState<string>();
   const [focusedId, setFocusedId] = useState<string>();
   const rows = useRef(new Map<string, HTMLLIElement>());
@@ -199,6 +216,7 @@ export function PrefabTree({
   }
 
   function toggle(id: string) {
+    if (!collapsible) return;
     setExpanded((previous) => {
       const next = new Set(previous);
       if (!next.delete(id)) next.add(id);
@@ -207,10 +225,10 @@ export function PrefabTree({
   }
 
   function activate(branch: Branch) {
-    if (!branch.selectable) {
-      if (branch.children.length > 0) toggle(branch.id);
-      return;
+    if (branch.children.length && (!showCarets || !branch.selectable)) {
+      toggle(branch.id);
     }
+    if (!branch.selectable) return;
 
     if (branch.id !== selected) {
       if (value === undefined) setInternalValue(branch.id);
@@ -229,7 +247,8 @@ export function PrefabTree({
       return;
     const index = visibleIndices.get(branch.id);
     if (index === undefined) return;
-    const isOpen = branch.children.length > 0 && expanded.has(branch.id);
+    const isOpen =
+      branch.children.length > 0 && (expanded?.has(branch.id) ?? true);
 
     switch (event.key) {
       case "ArrowDown":
@@ -243,7 +262,7 @@ export function PrefabTree({
         else if (branch.children.length > 0) toggle(branch.id);
         break;
       case "ArrowLeft":
-        if (isOpen) toggle(branch.id);
+        if (isOpen && collapsible) toggle(branch.id);
         else focus(branch.parent?.id);
         break;
       case "Home":
@@ -282,6 +301,7 @@ export function PrefabTree({
 
   const tree: TreeInteraction = {
     expanded,
+    showCarets: collapsible && showCarets,
     selected,
     tabStop,
     setRow(id, element) {
@@ -296,7 +316,13 @@ export function PrefabTree({
   };
 
   return (
-    <div className={cn("pf-tree", className)}>
+    <div
+      className={cn(
+        "pf-tree",
+        !tree.showCarets && "pf-tree-no-carets",
+        className,
+      )}
+    >
       <ul
         aria-label={accessibleName["aria-labelledby"] ? undefined : "Tree"}
         {...getAccessibleNameProps(accessibleName)}

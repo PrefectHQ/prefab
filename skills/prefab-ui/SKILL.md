@@ -211,7 +211,11 @@ the color).
 
 Use `Tree` for single selection from flat parent/child records. IDs are
 unique strings. Omit `parent_id` on roots. Use `selectable=False` for
-branches that only expand. The selected ID is available in `.rx` and as
+branches that only expand. Folders open and close with their branches.
+Leaves show a document. Set `TreeNode(icon="users", ...)` for a custom Lucide icon. Use `default_expanded` for initial branch IDs, or `collapsible=False` to keep
+all levels open. With `show_carets=False`, activating a branch toggles it.
+Set `show_icons=False` or `show_lines=False` to simplify the outline.
+The selected ID is available in `.rx` and as
 `$event` in `on_change`. A reactive `nodes` list uses wire keys (`parentId`).
 
 ```python

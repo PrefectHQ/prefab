@@ -189,3 +189,64 @@ test("uses stable IDs for reactive nodes and leaves focus where the user put it"
   await page.keyboard.press("Tab");
   await expect(notes).toBeFocused();
 });
+
+test("shows branch state and custom icons without changing accessible names", async ({
+  page,
+}) => {
+  await showTree(page, {
+    type: "Tree",
+    nodes: [
+      { id: "work", label: "Work" },
+      { id: "todo", label: "Tasks", parentId: "work", icon: "check" },
+      { id: "notes", label: "Notes", parentId: "work" },
+    ],
+  });
+  const work = page.getByRole("treeitem", { name: "Work", exact: true });
+  const icon = work.locator(":scope > .pf-tree-row > .pf-tree-icon");
+  await expect(icon).toHaveClass(/lucide-folder\b/);
+  await work.locator(".pf-tree-chevron").click();
+  await expect(icon).toHaveClass(/lucide-folder-open/);
+  const tasks = page.getByRole("treeitem", { name: "Tasks" });
+  await expect(tasks.locator(".pf-tree-icon")).toHaveClass(/lucide-check/);
+  await expect(tasks.locator(".pf-tree-icon")).toHaveAttribute(
+    "aria-hidden",
+    "true",
+  );
+  await expect(
+    page.getByRole("treeitem", { name: "Notes" }).locator(".pf-tree-icon"),
+  ).toHaveClass(/lucide-file-text/);
+  await tasks.locator(".pf-tree-icon").click();
+  await expect(tasks).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowLeft");
+  await expect(work).toHaveAttribute("aria-expanded", "false");
+  await expect(icon).not.toHaveClass(/lucide-folder-open/);
+});
+
+test("keeps a fixed outline expanded during keyboard navigation", async ({
+  page,
+}) => {
+  await showTree(page, { type: "Tree", nodes: branches, collapsible: false });
+  const library = page.getByRole("treeitem", { name: "Library" });
+  await expect(page.locator(".pf-tree-chevron")).toHaveCount(0);
+  await library.getByText("Library").click();
+  await library.press("ArrowRight");
+  await expect(library.getByRole("treeitem", { name: "Notes" })).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(library).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(library).toHaveAttribute("aria-expanded", "true");
+});
+
+test("activates a selectable branch without visible carets", async ({
+  page,
+}) => {
+  await showTree(page, { type: "Tree", nodes: branches, showCarets: false });
+  const archive = page.getByRole("treeitem", { name: "Archive" });
+  await expect(page.locator(".pf-tree-chevron")).toHaveCount(0);
+  await archive.getByText("Archive").click();
+  await expect(archive).toHaveAttribute("aria-selected", "true");
+  await expect(archive).toHaveAttribute("aria-expanded", "true");
+  await archive.press("Enter");
+  await expect(archive).toHaveAttribute("aria-expanded", "false");
+});
