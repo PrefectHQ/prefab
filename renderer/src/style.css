@@ -3,6 +3,17 @@
   @apply p-6;
 }
 
+/* MARK: Themed interaction and display text */
+.pf-action-cursor,
+.pf-button {
+  cursor: var(--pf-action-cursor, pointer);
+}
+
+.pf-display-text,
+.pf-card-title {
+  font-family: var(--pf-display-font, inherit);
+}
+
 /* MARK: Inline code — bg-muted fallback, overridden by gradients.css for accent tinting */
 .pf-code {
   @apply bg-muted;
@@ -113,7 +124,7 @@
 
 /* MARK: Badge */
 .pf-badge {
-  @apply h-5 gap-1 rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium transition-all has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&>svg]:size-3!;
+  @apply h-[var(--pf-badge-height,calc(var(--spacing)*5))] gap-1 rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium transition-all has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&>svg]:size-3!;
 }
 
 .pf-badge-variant-default {
@@ -167,7 +178,7 @@
 
 /* MARK: Button */
 .pf-button {
-  @apply inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all disabled:pointer-events-none disabled:opacity-50 shrink-0 outline-none select-none text-center focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 rounded-lg border border-transparent bg-clip-padding text-sm font-medium focus-visible:ring-[3px] aria-invalid:ring-[3px] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4;
+  @apply inline-flex items-center justify-center gap-1.5 transition-all disabled:pointer-events-none disabled:opacity-50 shrink-0 outline-none select-none text-center focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 rounded-lg border border-transparent bg-clip-padding text-sm font-medium focus-visible:ring-[3px] aria-invalid:ring-[3px] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4;
 }
 
 .pf-button-variant-default {
@@ -299,6 +310,18 @@
   @apply ring-foreground/10 bg-card text-card-foreground gap-4 overflow-hidden rounded-xl text-sm ring-1 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl;
   padding-top: var(--card-padding-y, 1rem);
   padding-bottom: var(--card-padding-y, 1rem);
+}
+
+.pf-card-variant-outline {
+  @apply bg-transparent ring-border;
+}
+
+.pf-card-variant-muted {
+  @apply bg-muted/50;
+}
+
+.pf-card-variant-destructive {
+  @apply bg-destructive/10 ring-destructive/40;
 }
 
 .pf-card-header {
@@ -955,15 +978,15 @@
 
 /* MARK: Progress */
 .pf-progress {
-  @apply bg-muted h-1.5 rounded-full;
+  @apply bg-muted h-[var(--pf-progress-thickness,calc(var(--spacing)*1.5))] rounded-full;
 }
 
 .pf-progress-vertical {
-  @apply h-40 w-1.5;
+  @apply h-40 w-[var(--pf-progress-thickness,calc(var(--spacing)*1.5))];
 }
 
 .pf-progress-track {
-  @apply bg-muted h-1.5 rounded-full;
+  @apply bg-muted h-[var(--pf-progress-thickness,calc(var(--spacing)*1.5))] rounded-full;
 }
 
 .pf-progress-size-sm,
@@ -1275,7 +1298,7 @@
 }
 
 .pf-slider-track {
-  @apply bg-muted rounded-full data-horizontal:h-1.5 data-horizontal:w-full data-vertical:h-full data-vertical:w-1.5;
+  @apply bg-muted rounded-full data-horizontal:h-[var(--pf-slider-track-thickness,calc(var(--spacing)*1.5))] data-horizontal:w-full data-vertical:h-full data-vertical:w-[var(--pf-slider-track-thickness,calc(var(--spacing)*1.5))];
 }
 
 .pf-slider-size-sm .pf-slider-track {

@@ -58,7 +58,7 @@ function ComboboxItemRow({ item }: { item: ComboboxItemData }) {
       value={item.value}
       disabled={item.disabled}
       className={cn(
-        "pf-combobox-item relative flex cursor-pointer select-none items-center",
+        "pf-combobox-item relative flex pf-action-cursor select-none items-center",
         item.disabled && "pointer-events-none opacity-50",
       )}
     >

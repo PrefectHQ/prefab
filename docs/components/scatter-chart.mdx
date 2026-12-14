@@ -137,6 +137,13 @@ ScatterChart(
 </CodeGroup>
 </ComponentPreview>
 
+## Point radius
+
+Set `--pf-scatter-point-radius` to a CSS length to resize fixed-size points.
+Use `css_class="[--pf-scatter-point-radius:8px]"` on one chart or set the
+property in your theme's CSS for all fixed-size scatter charts in that scope.
+Charts with `z_axis` size their bubbles from data.
+
 ## Bubble Chart
 
 Set `z_axis` to a numeric field to scale each point's size proportionally, turning the scatter into a bubble chart. This encodes a third dimension directly in the visualization -- larger bubbles represent higher values of the z-axis field. Useful for comparing entities that have three measurable attributes.
@@ -212,7 +219,7 @@ ScatterChart(
 </ParamField>
 
 <ParamField body="z_axis" type="str | None" default="None">
-  Data key for bubble size. When set, point radii scale proportionally to this field's values.
+  Data key that controls bubble area.
 </ParamField>
 
 <ParamField body="height" type="int" default="300">

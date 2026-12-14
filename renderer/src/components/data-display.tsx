@@ -272,7 +272,7 @@ export function PrefabDataTable({
                     <TableRow
                       data-state={isSelected ? "selected" : undefined}
                       className={cn(
-                        isClickable && "cursor-pointer",
+                        isClickable && "pf-action-cursor",
                         isExpanded && "border-b-0",
                       )}
                       onClick={

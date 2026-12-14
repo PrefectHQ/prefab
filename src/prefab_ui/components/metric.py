@@ -27,6 +27,8 @@ TrendSentiment = Literal["positive", "negative", "neutral"]
 class Metric(Component):
     """A metric/KPI display showing a headline number with optional change indicator.
 
+    The value uses `--pf-display-font` when the theme sets it.
+
     Args:
         label: The metric name (e.g. "Revenue", "Active Users").
         value: The headline number (e.g. "$42M", 1842, "99.9%").

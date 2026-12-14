@@ -42,6 +42,8 @@ BadgeVariant = (
 class Badge(ContainerComponent):
     """A badge component for displaying status or labels.
 
+    Set `--pf-badge-height` in a theme to change its default height.
+
     Args:
         label: Badge text
         variant: Visual style - "default", "secondary", "destructive", "outline",

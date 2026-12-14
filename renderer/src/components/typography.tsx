@@ -78,6 +78,7 @@ export function Heading({
     <Tag
       {...getAccessibleNameProps(accessibleName)}
       className={cn(
+        "pf-display-text",
         headingStyles[level],
         bold && "font-bold",
         italic && "italic",

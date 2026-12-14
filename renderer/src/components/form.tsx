@@ -92,7 +92,7 @@ export function PrefabRadio({
         className="h-4 w-4 border-border text-primary accent-primary"
       />
       {label && (
-        <Label htmlFor={id} className="cursor-pointer">
+        <Label htmlFor={id} className="pf-action-cursor">
           {label}
         </Label>
       )}
@@ -345,7 +345,7 @@ function RadioOption({
         id={id}
       />
       {item.label && (
-        <Label htmlFor={id} className="cursor-pointer">
+        <Label htmlFor={id} className="pf-action-cursor">
           {item.label}
         </Label>
       )}
@@ -410,7 +410,7 @@ export function PrefabCheckbox({
     return (
       <div className="flex items-center space-x-2">
         {checkbox}
-        <Label htmlFor={id} className="cursor-pointer">
+        <Label htmlFor={id} className="pf-action-cursor">
           {label}
         </Label>
       </div>
@@ -479,7 +479,7 @@ export function PrefabSwitch({
     return (
       <div className={cn("flex items-center space-x-2", className)}>
         {switchEl}
-        <Label htmlFor={id} className="cursor-pointer">
+        <Label htmlFor={id} className="pf-action-cursor">
           {label}
         </Label>
       </div>

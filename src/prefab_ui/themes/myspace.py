@@ -74,7 +74,6 @@ h1, h2, h3, h4,
 /* Cards glow cyan by default. The .pf-neon-* utilities below recolor
    individual cards the way a 2003 profile alternated section colors. */
 .pf-card {{
-  background: rgba(10, 10, 10, 0.92);
   border: 2px solid #00ffff;
   box-shadow: var(--ms-glow-cyan);
   --tw-ring-shadow: 0 0 #0000;

@@ -50,6 +50,8 @@ import type {
   ScatterChartWire,
 } from "@/schemas/chart";
 
+import { renderFixedScatterPoint } from "./scatter-point";
+
 export { PrefabSparkline } from "./sparkline";
 export { PrefabWaterfallChart } from "./waterfall-chart";
 
@@ -702,6 +704,7 @@ export function PrefabScatterChart({
           return (
             <Scatter
               isAnimationActive={animate}
+              shape={zAxis ? undefined : renderFixedScatterPoint}
               key={s.dataKey}
               name={s.label ?? s.dataKey}
               data={

@@ -33,12 +33,17 @@ from typing import Any, Literal, overload
 
 from pydantic import Field
 
-from prefab_ui.components.base import ContainerComponent
+from prefab_ui.components.base import ContainerComponent, _merge_css_classes
 from prefab_ui.rx import RxStr
 
 
 class Card(ContainerComponent):
-    """A card container with border and shadow.
+    """A card container for grouping related content.
+
+    Args:
+        variant: Surface style: `"default"`, `"outline"`, `"muted"`, or `"destructive"`.
+
+    **Example:**
 
     Two usage patterns:
 
@@ -62,7 +67,7 @@ class Card(ContainerComponent):
     stat, etc.), skip the sub-components and add padding directly:
 
     ```python
-    with Card(css_class="p-6"):
+    with Card(variant="muted", css_class="p-6"):
         Metric(label="Revenue", value="$1.2M", delta="+12%")
     ```
 
@@ -79,6 +84,18 @@ class Card(ContainerComponent):
     """
 
     type: Literal["Card"] = "Card"
+    variant: Literal["default", "outline", "muted", "destructive"] = Field(
+        default="default",
+        exclude=True,
+        description="Surface style: default, outline, muted, or destructive",
+    )
+
+    def model_post_init(self, __context: Any) -> None:
+        if self.variant != "default":
+            self.css_class = _merge_css_classes(
+                f"pf-card-variant-{self.variant}", self.css_class
+            )
+        super().model_post_init(__context)
 
 
 class CardHeader(ContainerComponent):
@@ -98,6 +115,8 @@ class CardHeader(ContainerComponent):
 
 class CardTitle(ContainerComponent):
     """Card title text.
+
+    The title uses `--pf-display-font` when the theme sets it.
 
     Can contain a string or child components.
 
