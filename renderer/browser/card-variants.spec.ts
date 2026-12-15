@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { screenshot } from "@visualtests/playwright";
 
 const cases = [
   { label: "Base light", dark: false },
@@ -26,7 +27,7 @@ const cases = [
 for (const { label, dark, ...options } of cases) {
   test(`${label} renders Card surface variants and an explicit background`, async ({
     page,
-  }) => {
+  }, testInfo) => {
     await page.route(
       (url) => url.hostname !== "127.0.0.1",
       (route) => route.abort(),
@@ -53,7 +54,16 @@ for (const { label, dark, ...options } of cases) {
         const view = {
           type: "Column",
           children: [
-            { type: "Card", id: "stock" },
+            {
+              type: "Card",
+              id: "stock",
+              children: [
+                {
+                  type: "CardHeader",
+                  children: [{ type: "CardTitle", content: "Card variants" }],
+                },
+              ],
+            },
             {
               type: "Card",
               id: "outline",
@@ -105,5 +115,17 @@ for (const { label, dark, ...options } of cases) {
       "background-color",
       primary,
     );
+    if (process.env.PREFAB_CAPTURE_VISUALS === "1") {
+      await expect(
+        page.getByText("Card variants", { exact: true }),
+      ).toBeVisible();
+      await screenshot(
+        page,
+        `card/${label.toLowerCase().replaceAll(" ", "-")}`,
+        {
+          outDir: testInfo.outputDir,
+        },
+      );
+    }
   });
 }
