@@ -1,0 +1,64 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Visual test harness</title>
+<style>
+  html,
+  body {
+    margin: 0;
+    background: #fff;
+  }
+  #host {
+    width: 680px;
+  }
+</style>
+<div id="host"></div>
+<script type="module">
+  // Mounts one doc preview the way docs/snippets/component-preview.mdx does, optionally with a
+  // playground theme preset (its CSS and light/dark mode). visual/previews.spec.ts drives it.
+  import { mountPreview } from "/src/embed.tsx";
+  import presets from "/src/playground/themes.json";
+
+  window.__vtMount = (json, { theme, dark } = {}) => {
+    const parsed = JSON.parse(json);
+    let isDark = !!dark;
+    if (theme) {
+      const preset = presets.find((p) => p.name === theme);
+      if (!preset) throw new Error(`unknown theme ${theme}`);
+      parsed.css = [...[].concat(parsed.css ?? []), preset.css];
+      if (preset.mode) isDark = preset.mode === "dark";
+    }
+    if (isDark) document.body.style.background = "#0a0a0a";
+    const host = document.querySelector("#host");
+    mountPreview(host, JSON.stringify(parsed), { dark: isDark });
+  };
+
+  // Resolves once nothing in the preview's shadow roots has changed for `quietMs`: charts animate
+  // with JavaScript, which no CSS can switch off, and Recharts pies wait 400 ms before they start.
+  window.__vtSettled = (quietMs = 800, maxMs = 8000) =>
+    new Promise((resolve) => {
+      let timer;
+      const done = () => {
+        observer.disconnect();
+        clearTimeout(cap);
+        resolve();
+      };
+      const observer = new MutationObserver(() => {
+        clearTimeout(timer);
+        timer = setTimeout(done, quietMs);
+      });
+      for (const el of [
+        document.querySelector("#host"),
+        ...document.body.children,
+      ])
+        if (el.shadowRoot)
+          observer.observe(el.shadowRoot, {
+            subtree: true,
+            childList: true,
+            attributes: true,
+            characterData: true,
+          });
+      timer = setTimeout(done, quietMs);
+      const cap = setTimeout(done, maxMs);
+    });
+  window.__vtThemes = presets.map((p) => p.name);
+</script>

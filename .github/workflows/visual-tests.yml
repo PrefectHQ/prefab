@@ -10,9 +10,9 @@ permissions:
   contents: read
 
 jobs:
-  card-variants:
+  docs-previews:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     container: mcr.microsoft.com/playwright:v1.64.1-noble
     permissions:
       contents: read
@@ -36,17 +36,15 @@ jobs:
 
       - run: npm ci
 
-      - name: Capture card variants
-        run: npm run test:browser -- card-variants.spec.ts
-        env:
-          PREFAB_CAPTURE_VISUALS: "1"
+      - name: Capture docs previews
+        run: npm run test:visual
 
       - uses: actions/upload-artifact@v7.0.1
         if: >-
           github.event_name == 'pull_request' &&
           github.event.pull_request.head.repo.full_name != github.repository
         with:
-          name: renderer-cards
+          name: docs-previews
           path: renderer/test-results/**/*.png
           if-no-files-found: error
           retention-days: 7
@@ -57,4 +55,4 @@ jobs:
           (github.event_name == 'pull_request'
             && github.event.pull_request.head.repo.full_name == github.repository
           || github.event_name != 'pull_request' && github.ref == 'refs/heads/main')
-        run: npx visualtests upload test-results --suite renderer-cards
+        run: npx visualtests upload test-results --suite docs-previews
