@@ -33,7 +33,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:browser": "npm run build:renderer && playwright test"
+    "test:browser": "npm run build:renderer && playwright test",
+    "test:visual": "playwright test -c playwright.visual.config.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -79,6 +80,8 @@
     "@types/node": "^24.19.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@visualtests/cli": "0.1.0",
+    "@visualtests/playwright": "0.1.0",
     "@vitejs/plugin-react-swc": "^4.3.3",
     "jsdom": "^30.1.3",
     "tailwindcss": "^4.3.3",
