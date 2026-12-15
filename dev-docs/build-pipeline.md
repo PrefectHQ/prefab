@@ -230,11 +230,11 @@ Run `PREFAB_CAPTURE_VISUALS=1 npm run test:browser -- card-variants.spec.ts`
 from `renderer/` to capture the card variants in the existing five theme cases.
 Playwright saves the screenshots under `renderer/test-results/`.
 
-CI attaches the screenshots to the workflow run. To enable hosted comparisons, enroll
-the repository in Visualtests and set the GitHub repository variable
-`VISUALTESTS_ENABLED` to `true`. Run **Renderer Visual Tests** on `main` to seed the
-`renderer-cards` baseline. Uploads then run on `main` and same-repository pull
-requests. Fork pull requests run the capture job without uploading.
+Fork pull requests attach the screenshots to the workflow run. To enable hosted
+comparisons, enroll the repository in Visualtests and set the GitHub repository
+variable `VISUALTESTS_ENABLED` to `true`. Run **Renderer Visual Tests** on `main`
+to seed the `renderer-cards` baseline. Visualtests uploads run on `main` and
+same-repository pull requests.
 
 ## Release Checklist
 
