@@ -230,11 +230,10 @@ Run `npm run test:visual` from `renderer/` to capture the docs component preview
 in the default theme and selected previews in the playground themes. Playwright
 saves the screenshots under `renderer/test-results/`.
 
-Fork pull requests attach the screenshots to the workflow run. To enable hosted
-comparisons, enroll the repository in Visualtests and set the GitHub repository
-variable `VISUALTESTS_ENABLED` to `true`. Run **Renderer Visual Tests** on `main`
-to seed the `docs-previews` baseline. Visualtests uploads run on `main` and
-same-repository pull requests.
+Fork pull requests attach the screenshots to the workflow run. The Visualtests
+action uploads the `docs-previews` suite after successful captures on `main` and
+same-repository pull requests. The first successful run on `main` creates the
+baseline. Later pull request runs link to the comparison from the Visualtests check.
 
 ## Release Checklist
 

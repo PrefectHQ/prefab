@@ -127,17 +127,8 @@ async function shoot(
     await expect(page.getByText("23% used", { exact: true })).toBeVisible();
   }
   if (!livePreview) await page.evaluate(() => window.__vtSettled());
-  // Freeze native SVG animations at their first frame so loaders stay visible.
-  await page.locator("#host svg").evaluateAll((images) => {
-    for (const image of images) {
-      if (image instanceof SVGSVGElement && image.querySelector("animate")) {
-        image.pauseAnimations();
-        image.setCurrentTime(0);
-      }
-    }
-  });
   const capture = await screenshot(page, name, {
-    outDir: testInfo.outputDir,
+    testInfo,
     fullPage: true,
     // The audio/video controls and embedded players depend on the runner or provider.
     mask: [page.locator("video, iframe, audio")],
