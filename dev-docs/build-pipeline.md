@@ -230,10 +230,10 @@ Run `npm run test:visual` from `renderer/` to capture the docs component preview
 in the default theme and selected previews in the playground themes. Playwright
 saves the screenshots under `renderer/test-results/`.
 
-The Visualtests action uploads the `docs-previews` suite after successful captures
-on `main` and same-repository pull requests. The first successful run on `main`
-creates the baseline. Later pull request runs link to the comparison from the
-Visualtests check.
+The workflow runs on pushes to `main`, same-repository pull requests targeting
+`main`, and manual runs on `main`. After capture succeeds, the Visualtests action
+uploads the `docs-previews` suite. The first successful upload on `main` creates
+the baseline, and the Visualtests check links to later pull request comparisons.
 
 ## Release Checklist
 

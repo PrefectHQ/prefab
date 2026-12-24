@@ -84,6 +84,9 @@ async function shoot(
   const livePreview = LIVE_PREVIEWS.has(preview.name);
   if (livePreview) {
     await page.clock.install({ time: new Date("2026-01-01T00:00:00.000Z") });
+  } else {
+    // Keep calendar dates fixed while leaving chart and settling timers running.
+    await page.clock.setFixedTime(PREVIEW_TIME);
   }
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/visual/harness.html");

@@ -10,6 +10,7 @@ export default defineConfig({
     baseURL: "http://127.0.0.1:3350",
     viewport: { width: 680, height: 200 },
     deviceScaleFactor: 1,
+    timezoneId: "UTC",
   },
   webServer: {
     command: "npm run dev -- --host 127.0.0.1 --port 3350",
