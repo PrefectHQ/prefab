@@ -40,16 +40,6 @@ jobs:
       - name: Capture docs previews
         run: npm run test:visual
 
-      - uses: actions/upload-artifact@v7.0.1
-        if: >-
-          github.event_name == 'pull_request' &&
-          github.event.pull_request.head.repo.full_name != github.repository
-        with:
-          name: docs-previews
-          path: renderer/test-results/**/*.png
-          if-no-files-found: error
-          retention-days: 7
-
       - name: Upload visual comparisons
         if: >-
           github.actor != 'dependabot[bot]' &&
