@@ -1,0 +1,47 @@
+name: Renderer Visual Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  docs-previews:
+    if: >-
+      github.actor != 'dependabot[bot]' &&
+      (github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container: mcr.microsoft.com/playwright:v1.64.1-noble
+    permissions:
+      contents: read
+      id-token: write
+      actions: read
+    defaults:
+      run:
+        working-directory: renderer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 201
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: renderer/package-lock.json
+
+      - run: npm ci
+
+      - name: Capture docs previews
+        run: npm run test:visual
+
+      - name: Upload visual comparisons
+        uses: visualtests-dev/action/upload@791b4ed0fb1d1e2237c55f0a814f648a046ff2d7
+        with:
+          working-directory: renderer
+          suite: docs-previews
+          require-sidecars: true

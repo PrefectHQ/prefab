@@ -224,6 +224,21 @@ prefab dev build-renderers
 
 Local docs serve chunks from `docs/_renderer/` directly (the `localhost` path in the CDN entry loader). After a fresh clone, run `prefab dev build-docs` to copy chunks from `renderer/dist/`.
 
+### Renderer visual tests
+
+Run `npm run test:visual` from `renderer/` to capture the docs component previews
+in the default theme and selected previews in the playground themes. Playwright
+saves the screenshots under `renderer/test-results/`.
+
+The workflow runs on pushes to `main`, pull requests targeting `main`, and manual
+runs on `main`. After capture succeeds, the Visualtests action uploads the
+`docs-previews` suite. The first successful upload on `main` creates the baseline.
+
+Fork pull requests upload previews when **Allow fork PR uploads** is enabled in
+Visualtests and the GitHub App has read access to Actions. The action uses a small
+GitHub artifact to authenticate the run and sends screenshots directly to
+Visualtests. Fork previews are advisory.
+
 ## Release Checklist
 
 Before cutting a release with renderer changes:
