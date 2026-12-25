@@ -11,7 +11,6 @@ jobs:
   docs-previews:
     if: >-
       github.actor != 'dependabot[bot]' &&
-      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) &&
       (github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -19,6 +18,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      actions: read
     defaults:
       run:
         working-directory: renderer
@@ -40,7 +40,7 @@ jobs:
         run: npm run test:visual
 
       - name: Upload visual comparisons
-        uses: visualtests-dev/action/upload@7bfb4f3e72ac724732298d87c87934659f7a6c62
+        uses: visualtests-dev/action/upload@74d9c819e4829794d039831c029f6bab8b793665
         with:
           working-directory: renderer
           suite: docs-previews

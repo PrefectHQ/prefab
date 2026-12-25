@@ -230,10 +230,14 @@ Run `npm run test:visual` from `renderer/` to capture the docs component preview
 in the default theme and selected previews in the playground themes. Playwright
 saves the screenshots under `renderer/test-results/`.
 
-The workflow runs on pushes to `main`, same-repository pull requests targeting
-`main`, and manual runs on `main`. After capture succeeds, the Visualtests action
-uploads the `docs-previews` suite. The first successful upload on `main` creates
-the baseline, and the Visualtests check links to later pull request comparisons.
+The workflow runs on pushes to `main`, pull requests targeting `main`, and manual
+runs on `main`. After capture succeeds, the Visualtests action uploads the
+`docs-previews` suite. The first successful upload on `main` creates the baseline.
+
+Fork pull requests upload previews when **Allow fork PR uploads** is enabled in
+Visualtests and the GitHub App has read access to Actions. The action uses a small
+GitHub artifact to authenticate the run and sends screenshots directly to
+Visualtests. Fork previews are advisory.
 
 ## Release Checklist
 
